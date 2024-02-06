@@ -1,0 +1,22 @@
+{
+  "$id": "#api/v1/demo/data",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "data": {
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "maxItems": 1
+    }
+  },
+  "required": [ "number" ]
+}

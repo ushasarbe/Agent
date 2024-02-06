@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/node16/tsconfig.json",
+
+  "compilerOptions": {
+    "outDir": "build",
+    "sourceMap": true,
+
+    "baseUrl": "src",
+    "paths": {
+      "#baseRoutes/*": [ "routes/_base/*" ],
+      "#libs/*": [ "libs/*" ],
+      "#logic/*": [ "logic/*" ],
+      "#middleware/*": [ "middleware/*" ],
+      "#templates/*": [ "templates/*" ],
+      "#utils/*": [ "utils/*" ]
+    },
+
+    "noImplicitAny": false,
+    "removeComments": true,
+    "preserveConstEnums": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+
+    "jsx": "react",
+    "allowJs": true,
+
+    "pretty": true,
+    "importHelpers": true
+  },
+  "include": [ "src/**/*" ],
+  "exclude": [ "node_modules", "**/*.spec.ts", "build/**/*", "ignored/**/*" ]
+}

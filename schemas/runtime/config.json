@@ -1,0 +1,48 @@
+{
+  "$id": "#runtime/config",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "secrets": {
+      "type": "object",
+      "properties": {
+        "auth": {
+          "type": "string"
+        },
+        "authCert": {
+          "type": "string"
+        },
+        "private": {
+          "type": "string"
+        },
+        "privateCert": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": [ "auth" ]
+            },
+            {
+              "required": [ "authCert" ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "required": [ "secret" ]
+            },
+            {
+              "required": [ "secretCert" ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "required": [ "secrets" ]
+}

@@ -1,0 +1,32 @@
+{
+  "editor.formatOnSave": true,
+  "editor.rulers": [ 140 ],
+  "eslint.enable": true,
+  "files.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/.DS_Store": true,
+    "**/*.js.map": true,
+    "**/*.css.map": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/release": true,
+    "**/index.d.ts": true,
+    "yarn.lock": true
+  },
+  "todo-tree.general.tags": [
+    "FIXME",
+    "HOTFIX",
+    "INFO",
+    "NOTICE",
+    "TODO",
+    "TS",
+    "[ ]",
+    "[x]",
+    "[X]"
+  ],
+  "typescript.tsdk": "./node_modules/typescript/lib"
+}

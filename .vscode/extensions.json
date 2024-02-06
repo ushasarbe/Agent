@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "gruntfuggly.todo-tree",
+    "mariusschulz.yarn-lock-syntax",
+    "ms-azuretools.vscode-docker",
+    "syler.sass-indented",
+    "humao.rest-client"
+  ]
+}

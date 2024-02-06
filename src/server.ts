@@ -1,0 +1,116 @@
+import bodyParser from 'body-parser';
+import compression from 'compression';
+import express, { Request, Response, NextFunction } from 'express';
+import RoutesList from 'express-routes-catalogue';
+import httpStatus from 'http-status-codes';
+import morgan from 'morgan';
+import responsetime from 'response-time';
+// import favicon from 'serve-favicon';
+
+import createRoutes from './routes';
+
+import { Logger } from '#utils/logger';
+const logger = new Logger(__filename);
+
+/**
+ * The server.
+ *
+ * @class Server
+ */
+export class Server {
+  public app: express.Application;
+
+  /**
+   * Bootstrap the application.
+   *
+   * @class Server
+   * @method bootstrap
+   * @static
+   * @return {Server} Returns the newly created Server.
+   */
+  public static bootstrap(isDevMode: boolean): Server {
+    return new Server(isDevMode);
+  }
+
+  /**
+   * Constructor.
+   *
+   * @class Server
+   * @constructor
+   */
+  constructor(isDevMode: boolean) {
+    // create expressjs application
+    this.app = express();
+
+    // configure application
+    this.config(isDevMode);
+
+    // configure paths
+    this.paths();
+
+    // add routes
+    createRoutes(this.app);
+
+    // print all routes
+    if (isDevMode) RoutesList.terminal(this.app);
+  }
+
+  /**
+   * Configure application
+   *
+   * @class Server
+   * @method config
+   */
+  private config(isDevMode: boolean) {
+    //
+    this.app.enable('trust proxy');
+
+    // disable the express response
+    this.app.disable('x-powered-by');
+
+    // enable compression middleware
+    this.app.use(compression());
+
+    // enable X-Response-Time
+    this.app.use(responsetime());
+
+    // configure pug
+    this.app.set('views', 'views');
+    this.app.set('view engine', 'pug');
+
+    // use logger middlware
+    this.app.use(morgan('dev', isDevMode ? {} : { skip: this.morganSkip }));
+
+    // use json form parser middlware
+    this.app.use(bodyParser.json());
+
+    // use query string parser middlware
+    this.app.use(bodyParser.urlencoded({ extended: true }));
+
+    // catch 404 and forward to error handler
+    this.app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+      logger.error(err.message || err);
+      res.status(httpStatus.NOT_FOUND).json({
+        message: 'error: ' + (err.message || 'error-unknown'),
+      });
+    });
+  }
+
+  private morganSkip(req: Request, res: Response): boolean {
+    // TODO: Whitelist and Blacklist URLs
+    return res.statusCode < 400;
+  }
+
+  /**
+   * Create paths
+   *
+   * @class Server
+   * @method routes
+   */
+  private paths() {
+    // add static paths
+    this.app.use(express.static('public'));
+
+    // this.app.use(favicon('public/favicon.ico'));
+  }
+}
