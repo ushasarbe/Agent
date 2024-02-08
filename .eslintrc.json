@@ -8,12 +8,11 @@
     "project": "tsconfig.json",
     "sourceType": "module"
   },
-  "extends": [
-    // "plugin:@typescript-eslint/recommended",
+  "extends": [ // "plugin:@typescript-eslint/recommended",
     "prettier",
     "prettier/@typescript-eslint"
   ],
-  "plugins": ["@typescript-eslint", "eslint-plugin-import"],
+  "plugins": [ "@typescript-eslint", "eslint-plugin-import" ],
   "rules": {
     "@typescript-eslint/interface-name-prefix": "off",
     "@typescript-eslint/member-ordering": [
@@ -34,11 +33,14 @@
     ],
     "@typescript-eslint/no-empty-interface": "off",
     "@typescript-eslint/no-var-requires": "error",
-    "@typescript-eslint/quotes": ["error", "single"],
+    "@typescript-eslint/quotes": [ "error", "single" ],
     "camelcase": "error",
     "comma-dangle": [
       "error",
-      { "objects": "only-multiline", "arrays": "only-multiline" }
+      {
+        "objects": "only-multiline",
+        "arrays": "only-multiline"
+      }
     ],
     "curly": "off",
     "id-blacklist": [
@@ -81,6 +83,6 @@
     "no-bitwise": "error",
     "no-console": "error",
     "no-underscore-dangle": "error",
-    "one-var": ["off", "never"]
+    "one-var": [ "off", "never" ]
   }
 }
