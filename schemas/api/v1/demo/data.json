@@ -10,6 +10,7 @@
       "maximum": 10
     },
     "data": {
+      "type": "array",
       "items": {
         "type": "string",
         "format": "uuid"
