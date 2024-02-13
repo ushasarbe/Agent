@@ -1,7 +1,7 @@
 import bodyParser from 'body-parser';
 import compression from 'compression';
 import express, { Request, Response, NextFunction } from 'express';
-import RoutesList from 'express-routes-catalogue';
+import getEndpoints from 'express-list-endpoints';
 import httpStatus from 'http-status-codes';
 import morgan from 'morgan';
 import responsetime from 'response-time';
@@ -52,7 +52,7 @@ export class Server {
     createRoutes(this.app);
 
     // print all routes
-    if (isDevMode) RoutesList.terminal(this.app);
+    if (isDevMode) console.log(getEndpoints(this.app));
   }
 
   /**
