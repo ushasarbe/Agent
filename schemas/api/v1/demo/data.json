@@ -16,7 +16,7 @@
         "format": "uuid"
       },
       "minItems": 0,
-      "maxItems": 1
+      "maxItems": 4
     }
   },
   "required": [ "number" ]
