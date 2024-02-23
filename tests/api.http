@@ -2,6 +2,19 @@
 
 GET http://localhost:3000/api/v1/demo
 
+### Zmq GET 
+GET http://localhost:3000/api/v1/zmq
+
+### Demo PUT
+
+### Working 1
+
+PUT http://localhost:3000/api/v1/zmq
+content-type: application/json
+
+{
+  "message": "Hi Priya"
+}
 
 ### Demo GET All
 GET http://localhost:3000/api/v1/storage

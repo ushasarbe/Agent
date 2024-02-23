@@ -1,0 +1,12 @@
+{
+  "$id": "#api/v1/zmq/data",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [ "message" ]
+}
