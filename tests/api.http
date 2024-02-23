@@ -13,7 +13,7 @@ PUT http://localhost:3000/api/v1/zmq
 content-type: application/json
 
 {
-  "message": "Hi Priya"
+  "message": "getconfig"
 }
 
 ### Demo GET All

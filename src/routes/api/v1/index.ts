@@ -9,7 +9,6 @@ import { Zmq } from './zmq';
 import { StatusRoute } from './status';
 
 const storageInstance = Storage.getInstance();
-//const zeroMQRequester = ZeroMQRequester.getInstance();
 export default (urlBase: string, app: Application): void => {
   app.use(url.resolve(urlBase, 'demo'), new DemoRoute().use(Router()));
   app.use(url.resolve(urlBase, 'storage'), storageInstance.use(Router()));
