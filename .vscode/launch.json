@@ -16,6 +16,7 @@
       "outputCapture": "std",
       "env": {
         "CONFIGFILE": "config/config.json",
+        "CONFIGDIR": "${workspaceRoot}",
         "LOG_LEVEL": "debug"
       }
     }

@@ -25,7 +25,9 @@ class Environment {
 
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
-    this.configFile = path.join(appRoot.path, process.env.CONFIGFILE || 'config/config.json');
+    const snapshotRegEx = new RegExp('/snapshot/.*', 'i'); // INFO To override default folder when using snaphot (yao-pkg)
+    const configPath = process.env.CONFIGDIR || snapshotRegEx.test(appRoot.path) ? '.' : appRoot.path;
+    this.configFile = path.join(configPath, process.env.CONFIGFILE || 'config/config.json');
 
     this.development = this.env === 'development';
     this.production = this.env === 'production';
@@ -60,6 +62,10 @@ class Environment {
     return `NODE_ENV=${environment.env}`;
   }
 
+  public configBanner(): string {
+    return `ConfigFile=${environment.configFile}`;
+  }
+
   private resolveConfig(): Configuration {
     const configEnv = process.env.EXPRESS_CONFIG;
 
@@ -69,7 +75,7 @@ class Environment {
   }
 
   private loadVersion(): SemVer {
-    const p = fs.readJsonSync('package.json');
+    const p = fs.readJsonSync(path.join(appRoot.path, 'package.json'));
 
     return new SemVer(p.version);
   }

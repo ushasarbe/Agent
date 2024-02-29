@@ -10,7 +10,4 @@ repos:
     rev: v8.56.0
     hooks:
       - id: eslint
-  - repo: https://github.com/hhatto/autopep8
-    rev: v2.0.4
-    hooks:
-      - id: autopep8
+

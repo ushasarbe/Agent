@@ -1,15 +1,5 @@
 // NOTICE: Required to enable module aliases, Do not move lines
-import moduleAlias from 'module-alias';
-import path from 'path';
-moduleAlias.addAliases({
-  '#baseRoutes': path.resolve(__dirname, 'routes', '_base'),
-  '#libs': path.resolve(__dirname, 'libs'),
-  '#logic': path.resolve(__dirname, 'logic'),
-  '#middleware': path.resolve(__dirname, 'middleware'),
-  '#shared': path.resolve(__dirname, '..', 'shared'),
-  '#templates': path.resolve(__dirname, '..', 'shared', 'templates'),
-  '#utils': path.resolve(__dirname, 'utils'),
-});
+import 'module-alias/register';
 
 import { ajv } from '#libs/schemas';
 import express from 'express';
@@ -20,6 +10,7 @@ import { Logger } from '#utils/logger';
 
 const logger = new Logger(__filename);
 logger.info(environment.systemBanner());
+logger.info(environment.configBanner());
 
 /**
  * Express instance.
