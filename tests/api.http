@@ -2,19 +2,8 @@
 
 GET http://localhost:3000/api/v1/demo
 
-### Zmq GET 
+### Zmq GET Status
 GET http://localhost:3000/api/v1/zmq/status
-
-### Demo PUT
-
-### Working 1
-
-PUT http://localhost:3000/api/v1/zmq
-content-type: application/json
-
-{
-  "operation": "getconfig"
-}
 
 ### Demo GET All
 GET http://localhost:3000/api/v1/storage

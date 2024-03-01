@@ -32,57 +32,29 @@ export class Zmq extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    router.get('/', (req: Request, res: Response, next: NextFunction) => this.get(req, res, next));
-    router.put(
-      '/',
-      BaseAPIRoute.validation.validateBody('api/v1/zmq/data'),
-      (req: Request, res: Response, next: NextFunction) => this.put(req, res, next)
-    );
-
+    router.get('/status', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
     return router;
   }
 
-  private get(req: Request, res: Response, next: NextFunction): void {
-    const method = 'get';
+  private async getStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = 'getStatus';
 
     try {
-      res.json({
-        message: 'get demo',
-        data: {},
-      });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async put(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      // const { operation } = req.body;
-      const { operation } = req.body;
-      //console.log("you have passed this message",operation);
-
-      // if (!operation)  {
-      //   res.json({
-      //     operation: 'Message is required in the request body.'
-      //   });
-      // }
-      if (!operation) {
+      // Send ZMQ request with { "operation": "getconfig" }
+      const message = { operation: 'getconfig' };
+      if (!message) {
         res.status(400).json({
-          message: 'Operation and Config are required in the request body.',
+          message: 'Operation is required in get method.',
         });
         return;
       }
-      const message = JSON.stringify({ operation });
-      console.log("You have passed this message", message);
-      // const resultString = result.toString('utf-8');  // Assuming utf-8 encoding, adjust if needed
-      // console.log(resultString);
-
-      await this.zeroMQRequester.request(message);
+      //const operation = JSON.stringify({message});
+      console.log("You have passed this message", JSON.stringify(message));
+      await this.zeroMQRequester.request(JSON.stringify(message));
 
       res.json({ success: true, message: 'Message sent successfully.' });
     } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: 'Internal server error.' });
+      this.defaultError(logger, method, res, error);
     }
   }
 }
