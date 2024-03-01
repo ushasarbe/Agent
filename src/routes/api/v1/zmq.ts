@@ -57,14 +57,26 @@ export class Zmq extends BaseAPIRoute {
 
   private async put(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { message } = req.body;
-      console.log("you have passed this message",message);
+      // const { operation } = req.body;
+      const { operation } = req.body;
+      //console.log("you have passed this message",operation);
 
-      if (!message)  {
-        res.json({
-          message: 'Message is required in the request body.'
+      // if (!operation)  {
+      //   res.json({
+      //     operation: 'Message is required in the request body.'
+      //   });
+      // }
+      if (!operation) {
+        res.status(400).json({
+          message: 'Operation and Config are required in the request body.',
         });
+        return;
       }
+      const message = JSON.stringify({ operation });
+      console.log("You have passed this message", message);
+      // const resultString = result.toString('utf-8');  // Assuming utf-8 encoding, adjust if needed
+      // console.log(resultString);
+
       await this.zeroMQRequester.request(message);
 
       res.json({ success: true, message: 'Message sent successfully.' });

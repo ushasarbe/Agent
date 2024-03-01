@@ -3,7 +3,7 @@
 GET http://localhost:3000/api/v1/demo
 
 ### Zmq GET 
-GET http://localhost:3000/api/v1/zmq
+GET http://localhost:3000/api/v1/zmq/status
 
 ### Demo PUT
 
@@ -13,7 +13,7 @@ PUT http://localhost:3000/api/v1/zmq
 content-type: application/json
 
 {
-  "message": "getconfig"
+  "operation": "getconfig"
 }
 
 ### Demo GET All

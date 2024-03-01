@@ -4,9 +4,9 @@
   "$async": true,
   "type": "object",
   "properties": {
-    "message": {
+    "operation": {
       "type": "string"
     }
   },
-  "required": [ "message" ]
+  "required": ["operation"]
 }

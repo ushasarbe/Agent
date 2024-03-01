@@ -4,7 +4,7 @@ export class ZeroMQRequester {
   private static instance: ZeroMQRequester;
    // Define a constant for the address and port
    private static readonly SERVER_ADDRESS = "tcp://localhost";
-   private static readonly SERVER_PORT = "6000";
+   private static readonly SERVER_PORT = "5556";
 
 
   private constructor() {
@@ -20,6 +20,7 @@ export class ZeroMQRequester {
 
 public async request(message: string): Promise<void> {
     try {
+      console.log("inside request");
       const socket = new Request();
       const serverUrl = `${ZeroMQRequester.SERVER_ADDRESS}:${ZeroMQRequester.SERVER_PORT}`;
       socket.connect(serverUrl);
@@ -27,8 +28,9 @@ public async request(message: string): Promise<void> {
 
       await socket.send(message);
       const [result] = await socket.receive();
-
-      console.log(result);
+      const resultString = result.toString('utf-8');  // Assuming utf-8 encoding, adjust if needed
+      console.log(resultString);  
+      //console.log(result);
     //   return result.toString();
     } catch (error) {
       console.error(error);
