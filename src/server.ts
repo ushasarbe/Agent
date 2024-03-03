@@ -1,9 +1,11 @@
+import appRoot from 'app-root-path';
 import bodyParser from 'body-parser';
 import compression from 'compression';
-import express, { Request, Response, NextFunction } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import getEndpoints from 'express-list-endpoints';
 import httpStatus from 'http-status-codes';
 import morgan from 'morgan';
+import path from 'path';
 import responsetime from 'response-time';
 // import favicon from 'serve-favicon';
 
@@ -75,7 +77,7 @@ export class Server {
     this.app.use(responsetime());
 
     // configure pug
-    this.app.set('views', 'views');
+    this.app.set('views', path.join(appRoot.path, 'views'));
     this.app.set('view engine', 'pug');
 
     // use logger middlware

@@ -1,8 +1,8 @@
 import Ajv from 'ajv';
 import AjvErrors from 'ajv-errors';
+import AjvFormats from 'ajv-formats';
 import AjvKeywords from 'ajv-keywords';
 import AjvMergePatch from 'ajv-merge-patch';
-import AjvFormats from 'ajv-formats';
 import appRoot from 'app-root-path';
 import path from 'path';
 import recursiveReadSync from 'recursive-readdir-sync';
@@ -64,19 +64,21 @@ export class Schemas {
   private loadSchemas() {
     const method = 'Validation';
 
+    const schemasPath = path.join(appRoot.path, 'schemas');
+
     logger.start(method);
-    logger.debug(method, 'Start loading validation schemas');
+    logger.info(method, 'Start loading validation schemas %s', schemasPath);
     let counter = 0;
 
-    recursiveReadSync('schemas')
+    recursiveReadSync(schemasPath)
       .filter((file) => {
         return file.indexOf('.') !== 0 && file.split('.').pop() === 'json';
       })
       .forEach((file) => {
-        ajv.addSchema(require(path.join(appRoot.path, file)));
+        ajv.addSchema(require(file));
         ++counter;
       });
-    logger.debug(method, 'Finished loading %d validation schemas', counter);
+    logger.info(method, 'Finished loading %d validation schemas', counter);
     logger.stopDebug(method);
   }
 }
