@@ -2,8 +2,12 @@
 
 GET http://localhost:3000/api/v1/demo
 
+
+### Zmq GET All Status
+GET http://localhost:3000/api/v1/zmq
+
 ### Zmq GET Status
-GET http://localhost:3000/api/v1/zmq/status
+GET http://localhost:3000/api/v1/zmq/satfe
 
 ### Demo GET All
 GET http://localhost:3000/api/v1/storage

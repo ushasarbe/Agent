@@ -4,7 +4,7 @@ export class ZeroMQRequester {
   private static instance: ZeroMQRequester;
   // Define a constant for the address and port
   private static readonly SERVER_ADDRESS = 'tcp://localhost';
-  private static readonly SERVER_PORT = '5556';
+  //private static readonly SERVER_PORT = '6000';
 
   private constructor() {}
 
@@ -16,11 +16,21 @@ export class ZeroMQRequester {
     return ZeroMQRequester.instance;
   }
 
-  public async request(message: string): Promise<void> {
+  public async request(message: string, module: string): Promise<void> {
     try {
       console.log('inside request');
+      const portMap: Record<string, string> = {
+        satfe: '6000', // Replace '6000' with the actual port for 'satfe'
+        // Add other module-port mappings as needed
+      };
+      const port = portMap[module];
+      if (!port) {
+        console.error(`Module is not present in the map: ${module}`);
+        return;
+      }
       const socket = new Request();
-      const serverUrl = `${ZeroMQRequester.SERVER_ADDRESS}:${ZeroMQRequester.SERVER_PORT}`;
+      //const serverUrl = `${ZeroMQRequester.SERVER_ADDRESS}:${ZeroMQRequester.SERVER_PORT}`;
+      const serverUrl = `${ZeroMQRequester.SERVER_ADDRESS}:${port}`;
       socket.connect(serverUrl);
       console.log(`client is connected to ${serverUrl}`);
 
