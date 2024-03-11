@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response, Router } from 'express';
 
 import { BaseAPIRoute } from '#baseRoutes/baseAPIRoute';
-import { ZeroMQRequester } from '#libs/bpmsManager'; 
+import { BpmsManager } from '#libs/bpmsManager'; 
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
@@ -17,11 +17,11 @@ export class Zmq extends BaseAPIRoute {
    * @class UserRoute
    * @constructor
    */
-  private zeroMQRequester: ZeroMQRequester;
+  private BpmsManager: BpmsManager;
 
   constructor() {
     super();
-    this.zeroMQRequester = ZeroMQRequester.getInstance();
+    this.BpmsManager = BpmsManager.getInstance();
   }
 
   /**
@@ -59,7 +59,7 @@ export class Zmq extends BaseAPIRoute {
         return;
       }
       console.log("You have passed this message", JSON.stringify(message));
-      await this.zeroMQRequester.request(JSON.stringify(message),module);
+      await this.BpmsManager.request(JSON.stringify(message),module);
 
       res.json({ success: true, message: 'Message sent successfully.' });
     } catch (error) {
@@ -92,7 +92,7 @@ export class Zmq extends BaseAPIRoute {
       // Create an array of promises for each module
       const requests = Object.entries(modulesAndPorts).map(async ([module, port]) => {
         console.log(`Sending request for ${module} to port ${port}`);
-        await this.zeroMQRequester.request(JSON.stringify(message), module);
+        await this.BpmsManager.request(JSON.stringify(message), module);
       });
 
       // Execute all requests simultaneously
