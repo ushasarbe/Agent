@@ -1,5 +1,7 @@
-### Zmq GET All Status
-GET http://localhost:3000/api/v1/zmq
+### Status GET All Status
+GET http://localhost:3000/api/v1/status
 
-### Zmq GET Status
-GET http://localhost:3000/api/v1/zmq/satfe
+### Status GET Status
+GET http://localhost:3000/api/v1/status/satfe
+
+# /api/v1/bpms/status

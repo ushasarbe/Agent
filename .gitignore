@@ -1,7 +1,7 @@
 # Outputs
 /build
 /release
-/dist
+/disti
 
 # Logs
 logs
@@ -11,7 +11,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # Misc
-/ignored
+.ignored
 .DS_Store
 Thumbs.db
 

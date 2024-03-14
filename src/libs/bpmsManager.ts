@@ -1,47 +1,21 @@
-import { Request } from 'zeromq';
+import { BaseManager } from '#libs/managers/baseManager';
 
-export class BpmsManager {
+
+export class BpmsManager extends BaseManager {
   private static instance: BpmsManager;
-  // Define a constant for the address and port
-  private static readonly SERVER_ADDRESS = 'tcp://localhost';
-  //private static readonly SERVER_PORT = '6000';
 
-  private constructor() {}
+  private constructor(serverUri: string, serverPort: string) {
+    super(serverUri, serverPort);
+  }
 
   public static getInstance(): BpmsManager {
     if (!BpmsManager.instance) {
-      BpmsManager.instance = new BpmsManager();
+        BpmsManager.instance = new BpmsManager('tcp://localhost','8000');
     }
-
     return BpmsManager.instance;
   }
 
-  public async request(message: string, module: string): Promise<void> {
-    try {
-      console.log('inside request');
-      const portMap: Record<string, string> = {
-        satfe: '6000', // Replace '6000' with the actual port for 'satfe'
-        // Add other module-port mappings as needed
-      };
-      const port = portMap[module];
-      if (!port) {
-        console.error(`Module is not present in the map: ${module}`);
-        return;
-      }
-      const socket = new Request();
-      //const serverUrl = `${BpmsManager.SERVER_ADDRESS}:${BpmsManager.SERVER_PORT}`;
-      const serverUrl = `${BpmsManager.SERVER_ADDRESS}:${port}`;
-      socket.connect(serverUrl);
-      console.log(`client is connected to ${serverUrl}`);
-
-      await socket.send(message);
-      const [result] = await socket.receive();
-      const resultString = result.toString('utf-8'); // Assuming utf-8 encoding, adjust if needed
-      console.log(resultString);
-      //console.log(result);
-      //   return result.toString();
-    } catch (error) {
-      console.error(error);
-    }
+  public async requestStatus(message: string, module: string): Promise<void> {
+    await this.sendRequest(message);
   }
 }

@@ -28,5 +28,10 @@
     "[x]",
     "[X]"
   ],
-  "typescript.tsdk": "./node_modules/typescript/lib"
+  "typescript.tsdk": "./node_modules/typescript/lib",
+  "rest-client.environmentVariables": {
+    "$shared": {
+      "host": "localhost:3000"
+    }
+  }
 }
