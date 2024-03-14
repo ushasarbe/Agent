@@ -1,5 +1,6 @@
 import { Request } from 'zeromq';
-
+import { Logger } from '#utils/logger';
+const logger = new Logger(__filename);
 export abstract class BaseManager {
   protected readonly serverUri: string;
   protected readonly serverPort: string;
@@ -9,17 +10,18 @@ export abstract class BaseManager {
     this.serverPort = serverPort;
   }
 
-  protected async sendRequest(message: string): Promise<void> {
+  protected async sendRequest(): Promise<void> {
     try {
       const socket = new Request();
       const serverUrl = `${this.serverUri}:${this.serverPort}`;
       socket.connect(serverUrl);
-      console.log(`Client is connected to ${serverUrl}`);
-
-      await socket.send(message);
+      logger.info(`Client is connected to ${serverUrl}`);
+      const message = { operation: 'getconfig' };
+      const messageJSON = JSON.stringify(message);
+      await socket.send(messageJSON);
       const [result] = await socket.receive();
       const resultString = result.toString('utf-8');
-      console.log(resultString);
+      logger.info(resultString);
     } catch (error) {
       console.error(error);
     }

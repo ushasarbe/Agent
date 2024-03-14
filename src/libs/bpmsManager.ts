@@ -15,7 +15,7 @@ export class BpmsManager extends BaseManager {
     return BpmsManager.instance;
   }
 
-  public async requestStatus(message: string, module: string): Promise<void> {
-    await this.sendRequest(message);
+  public async requestStatus(module: string): Promise<void> {
+    await this.sendRequest();
   }
 }

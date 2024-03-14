@@ -53,18 +53,18 @@ export class Status extends BaseAPIRoute {
     const method = 'getStatus';
 
     try {
-        const message = { operation: 'getconfig' };
+        //const message = { operation: 'getconfig' };
         const module = req.params.module as string;
 
         switch (module) {
             case "satfe":
-                await this.SatFeManager.requestStatus(JSON.stringify(message), module);
+                await this.SatFeManager.requestStatus(module);
                 break;
             case "bbufe":
-                await this.BbuFeManager.requestStatus(JSON.stringify(message), module);
+                await this.BbuFeManager.requestStatus(module);
                 break;
             case "bpmsmanager":
-                await this.BpmsManager.requestStatus(JSON.stringify(message), module);
+                await this.BpmsManager.requestStatus(module);
                 break;
             default:
                 res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid module provided.' });
@@ -85,13 +85,12 @@ export class Status extends BaseAPIRoute {
 
     try {
         logger.info("inside getall");
-        const message = { operation: 'getconfig' };
 
         // Define an array of asynchronous functions to call getStatus for each module
         const asyncFunctions = [
-            async () => this.SatFeManager.requestStatus(JSON.stringify(message),'satfe'),
-            async () => this.BbuFeManager.requestStatus(JSON.stringify(message),'bbufe'),
-            async () => this.BpmsManager.requestStatus(JSON.stringify(message),'bpmsmanager'),
+            async () => this.SatFeManager.requestStatus('satfe'),
+            async () => this.BbuFeManager.requestStatus('bbufe'),
+            async () => this.BpmsManager.requestStatus('bpmsmanager'),
             
         ];
 
