@@ -88,15 +88,15 @@ export class Status extends BaseAPIRoute {
 
         // Define an array of asynchronous functions to call getStatus for each module
         const asyncFunctions = [
-            async () => this.SatFeManager.requestStatus('satfe'),
-            async () => this.BbuFeManager.requestStatus('bbufe'),
-            async () => this.BpmsManager.requestStatus('bpmsmanager'),
-            
-        ];
+          this.SatFeManager.requestStatus("satfe"),
+          this.BbuFeManager.requestStatus("bbufe"),
+          this.BpmsManager.requestStatus("bpmsmanager"),
+      ];
 
-        await Promise.all(asyncFunctions);
-
-        res.json({ success: true, message: 'Messages sent successfully.' });
+      const results = await Promise.all(asyncFunctions);
+        logger.info("after asyncfunction execution");
+        
+        res.json({ success: true, results: results, message: 'Messages sent successfully.' });
     } catch (error) {
         this.defaultError(logger, method, res, error);
     }
