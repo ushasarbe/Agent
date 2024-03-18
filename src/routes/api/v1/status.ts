@@ -2,9 +2,9 @@ import { NextFunction, Request, Response, Router } from 'express';
 import httpStatus from 'http-status-codes';
 
 import { BaseAPIRoute } from '#baseRoutes/baseAPIRoute';
-import { SatFeManager } from '#libs/satFeManager'; 
-import { BbuFeManager } from '#libs/bbuFeManager';
-import { BpmsManager } from '#libs/bpmsManager'; 
+import { SatFeManager } from '#libs/managers/satFeManager'; 
+import { BbuFeManager } from '#libs/managers/bbuFeManager';
+import { BpmsManager } from '#libs/managers/bpmsManager'; 
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
@@ -42,9 +42,9 @@ export class Status extends BaseAPIRoute {
    */
   public use(router: Router): Router {
     router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
+    router.post('/', (req: Request, res: Response, next: NextFunction) => this.post(req, res, next));
     router.get('/', (req: Request, res: Response, next: NextFunction) => this.getAll(req, res, next)
   );
-  
     return router;
   }
   
@@ -53,38 +53,36 @@ export class Status extends BaseAPIRoute {
     const method = 'getStatus';
 
     try {
-        //const message = { operation: 'getconfig' };
         const module = req.params.module as string;
-
+        let result;
         switch (module) {
             case "satfe":
-                await this.SatFeManager.requestStatus(module);
+                result = await this.SatFeManager.requestStatus(module);
+                logger.debug("value of result",result);
                 break;
             case "bbufe":
-                await this.BbuFeManager.requestStatus(module);
+                result = await this.BbuFeManager.requestStatus(module);
+
                 break;
             case "bpmsmanager":
-                await this.BpmsManager.requestStatus(module);
+                result = await this.BpmsManager.requestStatus(module);
                 break;
             default:
-                res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid module provided.' });
+                res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid module provided.',module });
                 return;
         }
 
-        res.json({ success: true, message: 'Message sent successfully.' });
+        res.json({ success: true, data: result });
     } catch (error) {
         this.defaultError(logger, method, res, error);
     }
 }
 
-
-
-
   private async getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getAll';
 
     try {
-        logger.info("inside getall");
+        logger.debug("inside getall");
 
         // Define an array of asynchronous functions to call getStatus for each module
         const asyncFunctions = [
@@ -94,12 +92,26 @@ export class Status extends BaseAPIRoute {
       ];
 
       const results = await Promise.all(asyncFunctions);
-        logger.info("after asyncfunction execution");
+        logger.debug("after asyncfunction execution");
         
-        res.json({ success: true, results: results, message: 'Messages sent successfully.' });
+        res.json({ success: true, data: results });
     } catch (error) {
         this.defaultError(logger, method, res, error);
     }
+}
+
+private async post(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = 'post';
+
+  try {
+    // Extract data from the request body
+    const postData = req.body;
+    logger.debug("data in post request payload",JSON.stringify(postData));
+    const result = await this.BpmsManager.requestContactDescriptor("bpmsmanager",postData);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    this.defaultError(logger, method, res, error);
+  }
 }
 
 

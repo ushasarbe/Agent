@@ -4,4 +4,48 @@ GET http://localhost:3000/api/v1/status
 ### Status GET Status
 GET http://localhost:3000/api/v1/status/satfe
 
-# /api/v1/bpms/status
+### POST FOR CONTACT DESCRIPTOR 
+POST http://localhost:3000/api/v1/status
+content-type: application/json
+ 
+{
+  "data": {
+    "ContactID": 123,
+    "SatelliteID": 456,
+    "SatelliteQVStartOfContact": "2024-02-14T12:00:00Z",
+    "SatelliteQVEndOfContact": "2024-02-14T13:00:00Z",
+    "GWID": "ABC123",
+    "SatellitePositionDataType": "TLE",
+    "SatellitePositionData": "some TLE data",
+    "QVDLCenterFrequency": 1000.5,
+    "QVULCenterFrequency": 2000.5,
+    "SatelliteType": "BW3",
+    "SatelliteDLLatency": 50,
+    "SatelliteULLatency": 60,
+    "BPMSSatFEPortID": 789,
+    "BPMSSatFEOutputPower": 30.5
+  }
+}
+
+### POST FOR CONTACT STATUS 
+POST http://localhost:3000/api/v1/status
+content-type: application/json
+ 
+{
+  "data": {
+    "ContactID": 123,
+    "SatelliteID": 456,
+    "SatelliteQVStartOfContact": "2024-02-14T12:00:00Z",
+    "SatelliteQVEndOfContact": "2024-02-14T13:00:00Z",
+    "GWID": "ABC123",
+    "State": "available",
+    "SatFEInputPower":20.5,
+    "SatFEOutputPower":21.5,
+    "QVMCLockStatus": "Not Locked",
+    "QVMCSynchronizationStatus": "Synced",
+    "QV_M_C_BER": 10,
+    "QV_M_C_InputPower": 50,
+    "QV_M_C_FreqError": 2,
+    "NumberOfActiveChannels": 8
+}
+}

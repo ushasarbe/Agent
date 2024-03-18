@@ -18,4 +18,7 @@ export class BpmsManager extends BaseManager {
   public async requestStatus(module: string): Promise<void> {
     await this.sendRequest();
   }
+  public async requestContactDescriptor(module: string, data: any): Promise<void> {
+    await this.sendRequest();
+  }
 }

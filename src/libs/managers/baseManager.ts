@@ -4,27 +4,30 @@ const logger = new Logger(__filename);
 export abstract class BaseManager {
   protected readonly serverUri: string;
   protected readonly serverPort: string;
+  protected static readonly GET_CONFIG_MESSAGE = { operation: 'getconfig' }; //will change { operation: 'getconfig' } to { operation: 'update-system-config' }
+  protected serverUrl: string;
 
   protected constructor(serverUri: string, serverPort: string) {
     this.serverUri = serverUri;
     this.serverPort = serverPort;
+    this.serverUrl = `${serverUri}:${serverPort}`;
   }
 
-  protected async sendRequest(): Promise<void> {
+  protected async sendRequest(): Promise<any> {
     try {
       const socket = new Request();
-      const serverUrl = `${this.serverUri}:${this.serverPort}`;
-      socket.connect(serverUrl);
-      logger.info(`Client is connected to ${serverUrl}`);
-      const message = { operation: 'getconfig' };
-      const messageJSON = JSON.stringify(message);
+      socket.connect(this.serverUrl);
+      logger.debug(`Client is connected to ${this.serverUrl}`);
+      const messageJSON = JSON.stringify(BaseManager.GET_CONFIG_MESSAGE);
       await socket.send(messageJSON);
       const [result] = await socket.receive();
-      const resultString = result.toString('utf-8');
-      logger.info(resultString);
+      logger.debug(result.toString('utf-8'));
+      return JSON.parse(result.toString('utf-8'));
     } catch (error) {
       console.error(error);
+      return null;
     }
   }
+
 
 }

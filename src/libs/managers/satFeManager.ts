@@ -18,4 +18,5 @@ export class SatFeManager extends BaseManager {
   public async requestStatus(module: string): Promise<void> {
     await this.sendRequest();
   }
+  
 }
