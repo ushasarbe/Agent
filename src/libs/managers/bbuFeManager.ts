@@ -15,8 +15,8 @@ export class BbuFeManager extends BaseManager {
     return BbuFeManager.instance;
   }
 
-  public async requestStatus(module: string): Promise<void> {
-    await this.sendRequest();
+  public async requestStatus(): Promise<void> {
+    await this.sendStatus();
   }
  
 }

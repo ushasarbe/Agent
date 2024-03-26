@@ -42,8 +42,12 @@ export class Status extends BaseAPIRoute {
    */
   public use(router: Router): Router {
     router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
-    router.post('/', (req: Request, res: Response, next: NextFunction) => this.post(req, res, next));
+    router.post('/contactDescriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
+    router.post('/contactStatus', (req: Request, res: Response, next: NextFunction) => this.postContactSt(req, res, next));
+    router.post('/beamDescriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
+    router.post('/beamStatus', (req: Request, res: Response, next: NextFunction) => this.postBeamSt(req, res, next));
     router.get('/', (req: Request, res: Response, next: NextFunction) => this.getAll(req, res, next)
+
   );
     return router;
   }
@@ -57,15 +61,14 @@ export class Status extends BaseAPIRoute {
         let result;
         switch (module) {
             case "satfe":
-                result = await this.SatFeManager.requestStatus(module);
-                logger.debug("value of result",result);
+                result = await this.SatFeManager.requestStatus();
                 break;
             case "bbufe":
-                result = await this.BbuFeManager.requestStatus(module);
+                result = await this.BbuFeManager.requestStatus();
 
                 break;
             case "bpmsmanager":
-                result = await this.BpmsManager.requestStatus(module);
+                result = await this.BpmsManager.requestStatus();
                 break;
             default:
                 res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid module provided.',module });
@@ -83,12 +86,11 @@ export class Status extends BaseAPIRoute {
 
     try {
         logger.debug("inside getall");
-
         // Define an array of asynchronous functions to call getStatus for each module
         const asyncFunctions = [
-          this.SatFeManager.requestStatus("satfe"),
-          this.BbuFeManager.requestStatus("bbufe"),
-          this.BpmsManager.requestStatus("bpmsmanager"),
+          this.SatFeManager.requestStatus(),
+          this.BbuFeManager.requestStatus(),
+          this.BpmsManager.requestStatus(),
       ];
 
       const results = await Promise.all(asyncFunctions);
@@ -97,23 +99,65 @@ export class Status extends BaseAPIRoute {
         res.json({ success: true, data: results });
     } catch (error) {
         this.defaultError(logger, method, res, error);
-    }
+    } 
 }
 
-private async post(req: Request, res: Response, next: NextFunction): Promise<any> {
+private async postContactDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
   const method = 'post';
 
   try {
     // Extract data from the request body
     const postData = req.body;
+    if (!req.body) {
+      logger.debug("inside if");
+      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+    }
     logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestContactDescriptor("bpmsmanager",postData);
+    const result = await this.BpmsManager.requestContactDescriptor("UPDATE_CONTACT", postData);
     res.json({ success: true, data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
   }
 }
 
+private async postContactSt(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = 'post';
 
+  try {
+    const result = await this.BpmsManager.requestSts("STATUS_CONTACT");
+    res.json({ success: true, data: result });
+  } catch (error) {
+    this.defaultError(logger, method, res, error);
+  }
+}
+
+private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = 'post';
+
+  try {
+    // Extract data from the request body
+    const postData = req.body;
+    if (!req.body) {
+      logger.debug("inside if");
+      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+    }
+    logger.debug("data in post request payload",JSON.stringify(postData));
+    const result = await this.BpmsManager.requestContactDescriptor("UPDATE_BEAM", postData);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    this.defaultError(logger, method, res, error);
+  }
+}
+
+private async postBeamSt(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = 'post';
+
+  try {
+    const result = await this.BpmsManager.requestSts("STATUS_BEAM");
+    res.json({ success: true, data: result });
+  } catch (error) {
+    this.defaultError(logger, method, res, error);
+  }
+}
 }
 

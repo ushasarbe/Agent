@@ -4,48 +4,66 @@ GET http://localhost:3000/api/v1/status
 ### Status GET Status
 GET http://localhost:3000/api/v1/status/satfe
 
-### POST FOR CONTACT DESCRIPTOR 
-POST http://localhost:3000/api/v1/status
+### POST FOR CONTACT STATUS 
+POST http://localhost:3000/api/v1/status/contactStatus
+content-type: application/json
+
+### POST FOR BEAM STATUS 
+POST http://localhost:3000/api/v1/status/beamStatus
+content-type: application/json
+
+### POST FOR BEAM DESCRIPTOR 
+POST http://localhost:3000/api/v1/status/beamDescriptor
 content-type: application/json
  
 {
   "data": {
-    "ContactID": 123,
-    "SatelliteID": 456,
-    "SatelliteQVStartOfContact": "2024-02-14T12:00:00Z",
-    "SatelliteQVEndOfContact": "2024-02-14T13:00:00Z",
-    "GWID": "ABC123",
-    "SatellitePositionDataType": "TLE",
-    "SatellitePositionData": "some TLE data",
-    "QVDLCenterFrequency": 1000.5,
-    "QVULCenterFrequency": 2000.5,
-    "SatelliteType": "BW3",
-    "SatelliteDLLatency": 50,
-    "SatelliteULLatency": 60,
-    "BPMSSatFEPortID": 789,
-    "BPMSSatFEOutputPower": 30.5
-  }
+    "BeamStartOfContact":"2024-02-14 12:00:00",
+    "BeamQvEndOfContact":"2024-02-14 13:00:00",
+    "SatelliteID":456,
+    "GWID":"ABC123",
+    "BeamDirection": 1,
+    "BeamGeolocationDataType": "TLE",
+    "BeamGeolocationData" : {
+        "tle1": "1 44105U 19018AD  21239.95211409  .00004193  00000-0  12725-3 0  9998",
+        "tle2": "2 44105  97.4343 319.1703 0056895 104.6222 256.1338 15.33063751134651"
+    },
+    "BeamSize": 500,
+    "BeamCellBw": 1,
+    "BeamFrequency": 1000.0,
+    "BeamDlOutputPower": -20,
+    "BeamPolarization": 0,
+    "BeamCellPlmnId": 123,
+    "BeamCellLncelId": 123,
+    "BeamCellMrbtsId": 456,
+    "BeamCellPciId": 789,
+    "BeamCellAnt": 4
+}
 }
 
-### POST FOR CONTACT STATUS 
-POST http://localhost:3000/api/v1/status
+### POST FOR CONTACT DESCRIPTOR 
+POST http://localhost:3000/api/v1/status/contactDescriptor
 content-type: application/json
  
 {
   "data": {
-    "ContactID": 123,
-    "SatelliteID": 456,
-    "SatelliteQVStartOfContact": "2024-02-14T12:00:00Z",
-    "SatelliteQVEndOfContact": "2024-02-14T13:00:00Z",
-    "GWID": "ABC123",
-    "State": "available",
-    "SatFEInputPower":20.5,
-    "SatFEOutputPower":21.5,
-    "QVMCLockStatus": "Not Locked",
-    "QVMCSynchronizationStatus": "Synced",
-    "QV_M_C_BER": 10,
-    "QV_M_C_InputPower": 50,
-    "QV_M_C_FreqError": 2,
-    "NumberOfActiveChannels": 8
+    "ContactID":123,
+    "SatelliteID":456,
+    "SatelliteQvStartOfContact":"2024-02-14 12:00:00",
+    "SatelliteQvEndOfContact":"2024-02-14 13:00:00",
+    "GWID":"ABC123",
+    "SatellitePositionDataType":"TLE",
+    "SatellitePositionData" : {
+        "tle1": "1 44105U 19018AD  21239.95211409  .00004193  00000-0  12725-3 0  9998",
+        "tle2": "2 44105  97.4343 319.1703 0056895 104.6222 256.1338 15.33063751134651"
+    },
+    "QvDlCenterFreq":1000.5,
+    "QvUlCenterFreq":2000.5,
+    "SatelliteType":"BW3",
+    "SatelliteDlLatency":50,
+    "SatelliteUlLatency":60,
+    "BPMSSatFEPortID":789,
+    "BPMSSatFEOutputPower":30.5
 }
 }
+
