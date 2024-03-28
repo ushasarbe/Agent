@@ -18,8 +18,12 @@ export class BpmsManager extends BaseManager {
   public async requestStatus(): Promise<void> {
     await this.sendStatus();
   }
-  public async requestContactDescriptor(operation: string, data:any): Promise<void> {
-    await this.sendContactReq(operation, data);
+  public async requestDescriptor(operation: string, data:any): Promise<void> {
+    const res = await this.sendContactReq(operation, data);
+    console.log("Response from requestDescriptor:", res);
+  
+    // Return the response
+    return res;
   }
   public async requestSts(operation: string): Promise<void> {
     await this.sendStatusReq(operation);

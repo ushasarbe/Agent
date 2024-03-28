@@ -113,8 +113,9 @@ private async postContactDesc(req: Request, res: Response, next: NextFunction): 
       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
     }
     logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestContactDescriptor("UPDATE_CONTACT", postData);
-    res.json({ success: true, data: result });
+    const result = await this.BpmsManager.requestDescriptor("UPDATE_CONTACT", postData);
+    logger.debug("inside postContactDesc value of result", JSON.stringify(result));
+    res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
   }
@@ -125,7 +126,8 @@ private async postContactSt(req: Request, res: Response, next: NextFunction): Pr
 
   try {
     const result = await this.BpmsManager.requestSts("STATUS_CONTACT");
-    res.json({ success: true, data: result });
+    logger.debug("inside postContactSt value of result", JSON.stringify(result));
+    res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
   }
@@ -142,8 +144,9 @@ private async postBeamDesc(req: Request, res: Response, next: NextFunction): Pro
       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
     }
     logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestContactDescriptor("UPDATE_BEAM", postData);
-    res.json({ success: true, data: result });
+    const result = await this.BpmsManager.requestDescriptor("UPDATE_BEAM", postData);
+    logger.debug("inside postBeamDesc value of result", JSON.stringify(result));
+    res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
   }
@@ -154,7 +157,8 @@ private async postBeamSt(req: Request, res: Response, next: NextFunction): Promi
 
   try {
     const result = await this.BpmsManager.requestSts("STATUS_BEAM");
-    res.json({ success: true, data: result });
+    logger.debug("inside postBeamSt value of result", JSON.stringify(result));
+    res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
   }
