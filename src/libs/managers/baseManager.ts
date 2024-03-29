@@ -22,7 +22,6 @@ export abstract class BaseManager {
         await socket.send(messageJSON);
 
         const [result] = await socket.receive();
-        //logger.debug(result.toString('utf-8'));
         logger.debug("Received response inside sendRequest:", result.toString('utf-8'));
 
 
@@ -63,14 +62,7 @@ protected async sendStatusReq(operation: string): Promise<any> {
           operation: operation
       };
       const messageJSON = JSON.stringify(message);
-      //return await this.sendRequest(messageJSON);
-      const response = await this.sendRequest(messageJSON);
-    
-      // Log the response
-      logger.debug("Response from sendRequest:", response);
-  
-      // Return the response
-      return response;
+      return await this.sendRequest(messageJSON);
   } catch (error) {
       console.error(error);
       return null;

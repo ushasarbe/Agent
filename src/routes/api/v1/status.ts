@@ -126,7 +126,7 @@ private async postContactSt(req: Request, res: Response, next: NextFunction): Pr
 
   try {
     const result = await this.BpmsManager.requestSts("STATUS_CONTACT");
-    logger.debug("inside postContactSt value of result", JSON.stringify(result));
+    logger.debug("inside postContactSt value of result", result);
     res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
@@ -157,7 +157,7 @@ private async postBeamSt(req: Request, res: Response, next: NextFunction): Promi
 
   try {
     const result = await this.BpmsManager.requestSts("STATUS_BEAM");
-    logger.debug("inside postBeamSt value of result", JSON.stringify(result));
+    logger.debug("inside postBeamSt value of result", result);
     res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);

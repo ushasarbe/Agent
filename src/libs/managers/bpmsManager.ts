@@ -21,11 +21,11 @@ export class BpmsManager extends BaseManager {
   public async requestDescriptor(operation: string, data:any): Promise<void> {
     const res = await this.sendContactReq(operation, data);
     console.log("Response from requestDescriptor:", res);
-  
-    // Return the response
     return res;
   }
   public async requestSts(operation: string): Promise<void> {
-    await this.sendStatusReq(operation);
+    const res = await this.sendStatusReq(operation);
+    console.log("Response from requestSts:", res);
+    return res;
   }
 }
