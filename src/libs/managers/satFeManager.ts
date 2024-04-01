@@ -16,7 +16,9 @@ export class SatFeManager extends BaseManager {
   }
 
   public async requestStatus(): Promise<void> {
-    await this.sendStatus();
+    const res = await this.sendStatus();
+    console.log("Response from requestStatus:", res);
+    return res;
   }
   
 }

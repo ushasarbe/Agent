@@ -75,7 +75,7 @@ export class Status extends BaseAPIRoute {
                 return;
         }
 
-        res.json({ success: true, data: result });
+        res.json({ data: result });
     } catch (error) {
         this.defaultError(logger, method, res, error);
     }
