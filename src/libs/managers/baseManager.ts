@@ -6,11 +6,13 @@ export abstract class BaseManager {
   protected readonly serverPort: string;
   protected static readonly GET_CONFIG_MESSAGE = { operation: 'getconfig' };   
   protected serverUrl: string;
+  
 
   protected constructor(serverUri: string, serverPort: string) {
     this.serverUri = serverUri;
     this.serverPort = serverPort;
     this.serverUrl = `${serverUri}:${serverPort}`;
+    
   }
 
   protected async sendRequest(messageJSON: string): Promise<any> {

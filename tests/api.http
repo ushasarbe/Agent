@@ -4,6 +4,7 @@ GET http://localhost:3000/api/v1/status
 ### Status GET Status
 GET http://localhost:3000/api/v1/status/satfe
 
+
 ### POST FOR CONTACT STATUS 
 POST http://localhost:3000/api/v1/status/contactStatus
 content-type: application/json
@@ -67,3 +68,91 @@ content-type: application/json
 }
 }
 
+### POST FOR GWSTATION DESCRIPTOR 
+POST http://localhost:3000/api/v1/status/gwStationDescriptor
+content-type: application/json
+ 
+{
+  "data": {
+    "GWId": "ABC123",
+    "GWLocation": {
+        "latitude": -20,
+        "longitude": -152
+    },
+    "GWDlLatency": "1000",
+    "GWUlLatency": "1000",
+    "SatFePortAllocation": "123"
+}
+}
+
+### POST FOR SYSTEM CONFIG 
+POST http://localhost:3000/api/v1/status/systemConfig
+content-type: application/json
+ 
+{
+  "data": {
+    "NtpServerIp": "192.168.2.10",
+    "SocIp": "192.168.2.10",
+    "SyncSourceSelection": 0,
+    "BbufeInterfaceConfig": {
+        "Enable": 1,
+        "InterfaceId": 123,
+        "InterfaceType": 0,
+        "NumberOfAxC": 10,
+        "AxCFreqMapping": 2.5,
+        "AxCCellMapping": 0
+    },
+    "SatfeInterfaceConfig": {
+        "Enable": 1,
+        "InterfaceId": 123,
+        "InterfaceType": 0,
+        "InterfaceCentreFreq": 2,
+        "OutputPower": -20
+    }
+}
+}
+
+
+### POST FOR SYSTEM STATUS 
+POST http://localhost:3000/api/v1/status/systemStatus
+content-type: application/json
+
+
+### POST FOR BBUFE INTERFACE STATUS 
+POST http://localhost:3000/api/v1/status/bbufeIntStatus
+content-type: application/json
+
+### POST FOR SATFE INTERFACE STATUS 
+POST http://localhost:3000/api/v1/status/satfeIntStatus
+content-type: application/json
+
+
+### POST FOR OPERATIONAL CONFIG 
+POST http://localhost:3000/api/v1/status/operationalConfig
+content-type: application/json
+ 
+{
+  "data": {
+    "BpmsSchedulerEnable": 1,
+    "ClearBpmsScheduler": 1
+}
+}
+
+
+### POST FOR HANDOVER TRIGGER 
+POST http://localhost:3000/api/v1/status/handoverTrigger
+content-type: application/json
+ 
+{
+  "data": {
+    "SettingCellPciId": 123,
+    "HandoverSchedule": "2024-02-14 12:00:00",
+    "RisingCellPciId": 13,
+    "CellGeographicId": 20,
+    "CellOverlapTimerDuration": 200
+}
+}
+
+### POST FOR HANDOVER TRIGGER STATUS 
+POST http://localhost:3000/api/v1/status/handoverTriggerStatus
+content-type: application/json
