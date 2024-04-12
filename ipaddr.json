@@ -1,3 +1,3 @@
 {
-  "serverUri": "tcp://localhost"
+  "serverUri": "tcp://0.0.0.0"
 }
