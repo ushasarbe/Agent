@@ -50,34 +50,6 @@ content-type: application/json
 # POST http://localhost:3000/api/v1/status/beamStatus
 # content-type: application/json
 
-### POST FOR BEAM DESCRIPTOR 
-POST http://localhost:3000/api/v1/status/beamDescriptor
-content-type: application/json
- 
-{
-  "data": {
-    "BeamStartOfContact":"2024-02-14 12:00:00",
-    "BeamQvEndOfContact":"2024-02-14 13:00:00",
-    "SatelliteID":456,
-    "GWID":"ABC123",
-    "BeamDirection": 1,
-    "BeamGeolocationDataType": "TLE",
-    "BeamGeolocationData" : {
-        "tle1": "1 44105U 19018AD  21239.95211409  .00004193  00000-0  12725-3 0  9998",
-        "tle2": "2 44105  97.4343 319.1703 0056895 104.6222 256.1338 15.33063751134651"
-    },
-    "BeamSize": 500,
-    "BeamCellBw": 1,
-    "BeamFrequency": 1000.0,
-    "BeamDlOutputPower": -20,
-    "BeamPolarization": 0,
-    "BeamCellPlmnId": 123,
-    "BeamCellLncelId": 123,
-    "BeamCellMrbtsId": 456,
-    "BeamCellPciId": 789,
-    "BeamCellAnt": 4
-}
-}
 
 ### POST FOR CONTACT DESCRIPTOR 
 POST http://localhost:3000/api/v1/config/contactDescriptor

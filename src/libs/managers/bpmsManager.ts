@@ -18,7 +18,7 @@ export class BpmsManager extends BaseManager {
 
   public static getInstance(): BpmsManager {
     if (!BpmsManager.instance) {
-      const configPath = path.join(process.cwd(), 'config.json');
+      const configPath = path.join(process.cwd(), 'ipaddr.json');
       const config: Config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
       const defaultPort = '5555'; // Default port if not provided in the config file
       BpmsManager.instance = new BpmsManager(config.serverUri, defaultPort);

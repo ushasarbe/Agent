@@ -19,7 +19,7 @@ export class BbuFeManager extends BaseManager {
 
   public static getInstance(): BbuFeManager {
     if (!BbuFeManager.instance) {
-      const configPath = path.join(process.cwd(), 'config.json');
+      const configPath = path.join(process.cwd(), 'ipaddr.json');
       const config: Config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
       const defaultPort = '7000'; // Default port if not provided in the config file
       BbuFeManager.instance = new BbuFeManager(config.serverUri, defaultPort);
