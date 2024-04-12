@@ -34,6 +34,10 @@ export class BpmsManager extends BaseManager {
     const res = await this.sendContactReq(operation, data);
     return res;
   }
+  public async requestStst(operation: string, id: string): Promise<void> {
+    const res = await this.sendStatusReqt(operation, id);
+    return res;
+  }
   public async requestSts(operation: string): Promise<void> {
     const res = await this.sendStatusReq(operation);
     return res;

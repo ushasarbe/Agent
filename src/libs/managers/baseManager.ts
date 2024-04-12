@@ -58,6 +58,22 @@ protected async sendContactReq(operation: string, data: any): Promise<any> {
   }
 }
 
+protected async sendStatusReqt(operation: string, id: string): Promise<any> {
+  try {
+      const message = {
+          operation: operation,
+          id: id
+      };
+      // logger.debug("inside sendStatusReqt");
+      
+      const messageJSON = JSON.stringify(message);
+      return await this.sendRequest(messageJSON);
+  } catch (error) {
+      console.error(error);
+      return null;
+  }
+}
+
 protected async sendStatusReq(operation: string): Promise<any> {
   try {
       const message = {

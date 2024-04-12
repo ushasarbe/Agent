@@ -4,14 +4,51 @@ GET http://localhost:3000/api/v1/status
 ### Status GET Status
 GET http://localhost:3000/api/v1/status/satfe
 
+### STATUS FOR GET CONTACT Status  
+GET http://localhost:3000/api/v1/status/cStatus?contact_id=123
 
-### POST FOR CONTACT STATUS 
-POST http://localhost:3000/api/v1/status/contactStatus
-content-type: application/json
+### GET FOR BEAM STATUS 
+GET http://localhost:3000/api/v1/status/bStatus?beam_id=123
 
-### POST FOR BEAM STATUS 
-POST http://localhost:3000/api/v1/status/beamStatus
+
+### POST FOR BEAM DESCRIPTOR 
+POST http://localhost:3000/api/v1/config/beamDescriptor
 content-type: application/json
+ 
+{
+  "data": {
+    "BeamStartOfContact":"2024-02-14 12:00:00",
+    "BeamQvEndOfContact":"2024-02-14 13:00:00",
+    "SatelliteID":456,
+    "GWID":"ABC123",
+    "BeamDirection": 1,
+    "BeamGeolocationDataType": "TLE",
+    "BeamGeolocationData" : {
+        "tle1": "1 44105U 19018AD  21239.95211409  .00004193  00000-0  12725-3 0  9998",
+        "tle2": "2 44105  97.4343 319.1703 0056895 104.6222 256.1338 15.33063751134651"
+    },
+    "BeamSize": 500,
+    "BeamCellBw": 1,
+    "BeamFrequency": 1000.0,
+    "BeamDlOutputPower": -20,
+    "BeamPolarization": 0,
+    "BeamCellPlmnId": 123,
+    "BeamCellLncelId": 123,
+    "BeamCellMrbtsId": 456,
+    "BeamCellPciId": 789,
+    "BeamCellAnt": 4
+}
+}
+
+
+
+# ### POST FOR CONTACT STATUS 
+# POST http://localhost:3000/api/v1/status/contactStatus
+# content-type: application/json
+
+# ### POST FOR BEAM STATUS 
+# POST http://localhost:3000/api/v1/status/beamStatus
+# content-type: application/json
 
 ### POST FOR BEAM DESCRIPTOR 
 POST http://localhost:3000/api/v1/status/beamDescriptor
@@ -43,7 +80,7 @@ content-type: application/json
 }
 
 ### POST FOR CONTACT DESCRIPTOR 
-POST http://localhost:3000/api/v1/status/contactDescriptor
+POST http://localhost:3000/api/v1/config/contactDescriptor
 content-type: application/json
  
 {
@@ -69,7 +106,7 @@ content-type: application/json
 }
 
 ### POST FOR GWSTATION DESCRIPTOR 
-POST http://localhost:3000/api/v1/status/gwStationDescriptor
+POST http://localhost:3000/api/v1/config/gwStationDescriptor
 content-type: application/json
  
 {
@@ -86,7 +123,7 @@ content-type: application/json
 }
 
 ### POST FOR SYSTEM CONFIG 
-POST http://localhost:3000/api/v1/status/systemConfig
+POST http://localhost:3000/api/v1/config/systemConfig
 content-type: application/json
  
 {
@@ -128,7 +165,7 @@ content-type: application/json
 
 
 ### POST FOR OPERATIONAL CONFIG 
-POST http://localhost:3000/api/v1/status/operationalConfig
+POST http://localhost:3000/api/v1/config/operationalConfig
 content-type: application/json
  
 {
@@ -140,7 +177,7 @@ content-type: application/json
 
 
 ### POST FOR HANDOVER TRIGGER 
-POST http://localhost:3000/api/v1/status/handoverTrigger
+POST http://localhost:3000/api/v1/config/handoverTrigger
 content-type: application/json
  
 {

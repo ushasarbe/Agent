@@ -41,13 +41,15 @@ export class Status extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    
+    router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
+    router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
     router.post('/contactDescriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
-    router.post('/contactStatus', (req: Request, res: Response, next: NextFunction) => this.postContactSt(req, res, next));
-    //router.get('/contactStatus', (req: Request, res: Response, next: NextFunction) => this.postContactSt(req, res, next));
+    //router.post('/contactStatus', (req: Request, res: Response, next: NextFunction) => this.postContactSt(req, res, next));
+    //router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
     router.post('/beamDescriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
-    router.post('/beamStatus', (req: Request, res: Response, next: NextFunction) => this.postBeamSt(req, res, next));
+    //router.post('/beamStatus', (req: Request, res: Response, next: NextFunction) => this.postBeamSt(req, res, next));
+    //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.post('/gwStationDescriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
     router.post('/systemConfig', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
     router.post('/systemStatus', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
@@ -64,7 +66,7 @@ export class Status extends BaseAPIRoute {
 
   private async getStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getStatus';
-
+    logger.debug("inside get status");
     try {
         const module = req.params.module as string;
         let result;
@@ -117,7 +119,10 @@ private async postContactDesc(req: Request, res: Response, next: NextFunction): 
   try {
     // Extract data from the request body
     const postData = req.body;
+    logger.debug("inside post contact desc");
+    logger.debug("value of contct desc", postData);
     if (!req.body) {
+
       logger.debug("inside if");
       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
     }
@@ -130,17 +135,55 @@ private async postContactDesc(req: Request, res: Response, next: NextFunction): 
   }
 }
 
-private async postContactSt(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+//getContactSt
+private async getCstatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = 'get';
+  logger.debug("inside getContact status");
 
   try {
-    const result = await this.BpmsManager.requestSts("STATUS_CONTACT");
+    const contact_id: string = req.query.contact_id as string;
+     // Check if contact_id is provided
+     logger.debug("value of contact id", contact_id);
+     if (!contact_id) {
+      return res.status(400).json({ message: 'contact_id is required as a query parameter' });
+    }
+    const result = await this.BpmsManager.requestStst("STATUS_CONTACT" , contact_id);
     logger.debug("inside postContactSt value of result", result);
     res.json({ data: result });
   } catch (error) {
     this.defaultError(logger, method, res, error);
   }
 }
+
+private async getBstatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = 'getBstatus';
+
+  try {
+    const beam_id: string = req.query.beam_id as string;
+     // Check if beam_id is provided
+     logger.debug("value of beam id", beam_id);
+     if (!beam_id) {
+      return res.status(400).json({ message: 'beam_id is required as a query parameter' });
+    }
+    const result = await this.BpmsManager.requestStst("STATUS_BEAM" , beam_id);
+    logger.debug("inside postBeamSt value of result", result);
+    res.json({ data: result });
+  } catch (error) {
+    this.defaultError(logger, method, res, error);
+  }
+}
+
+// private async postContactSt(req: Request, res: Response, next: NextFunction): Promise<any> {
+//   const method = 'post';
+
+//   try {
+//     const result = await this.BpmsManager.requestSts("STATUS_CONTACT");
+//     logger.debug("inside postContactSt value of result", result);
+//     res.json({ data: result });
+//   } catch (error) {
+//     this.defaultError(logger, method, res, error);
+//   }
+// }
 
 private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
   const method = 'post';
@@ -161,17 +204,17 @@ private async postBeamDesc(req: Request, res: Response, next: NextFunction): Pro
   }
 }
 
-private async postBeamSt(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+// private async postBeamSt(req: Request, res: Response, next: NextFunction): Promise<any> {
+//   const method = 'post';
 
-  try {
-    const result = await this.BpmsManager.requestSts("STATUS_BEAM");
-    logger.debug("inside postBeamSt value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
+//   try {
+//     const result = await this.BpmsManager.requestSts("STATUS_BEAM");
+//     logger.debug("inside postBeamSt value of result", result);
+//     res.json({ data: result });
+//   } catch (error) {
+//     this.defaultError(logger, method, res, error);
+//   }
+// }
 
 private async postgwStationDescriptor(req: Request, res: Response, next: NextFunction): Promise<any> {
   const method = 'post';
