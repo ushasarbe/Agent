@@ -21,7 +21,7 @@ export class SatFeManager extends BaseManager {
     if (!SatFeManager.instance) {
       const configPath = path.join(process.cwd(), 'ipaddr.json');
       const config: Config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-      const defaultPort = '6000'; // Default port if not provided in the config file
+      const defaultPort = '5556'; // Default port if not provided in the config file
       SatFeManager.instance = new SatFeManager(config.serverUri, defaultPort);
     }
     return SatFeManager.instance;
@@ -31,5 +31,5 @@ export class SatFeManager extends BaseManager {
     const res = await this.sendStatus();
     return res;
   }
-  
+
 }

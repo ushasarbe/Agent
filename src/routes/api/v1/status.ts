@@ -45,11 +45,7 @@ export class Status extends BaseAPIRoute {
     router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
     router.post('/contactDescriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
-    //router.post('/contactStatus', (req: Request, res: Response, next: NextFunction) => this.postContactSt(req, res, next));
-    //router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
     router.post('/beamDescriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
-    //router.post('/beamStatus', (req: Request, res: Response, next: NextFunction) => this.postBeamSt(req, res, next));
-    //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.post('/gwStationDescriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
     router.post('/systemConfig', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
     router.post('/systemStatus', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
@@ -286,7 +282,7 @@ private async postbbufeIntStatus(req: Request, res: Response, next: NextFunction
 
 private async postsatfeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
   const method = 'post';
-
+  console.log("inside post satfe");
   try {
     const result = await this.BpmsManager.requestSts("STATUS_SATFE_INTF");
     logger.debug("inside postsatfeIntStatus value of result", result);

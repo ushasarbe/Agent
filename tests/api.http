@@ -5,10 +5,10 @@ GET http://localhost:3000/api/v1/status
 GET http://localhost:3000/api/v1/status/satfe
 
 ### STATUS FOR GET CONTACT Status  
-GET http://localhost:3000/api/v1/status/cStatus?contact_id=123
+GET http://localhost:3000/api/v1/status/cStatus?contact_id=111
 
 ### GET FOR BEAM STATUS 
-GET http://localhost:3000/api/v1/status/bStatus?beam_id=123
+GET http://localhost:3000/api/v1/status/bStatus?beam_id=163
 
 
 ### POST FOR BEAM DESCRIPTOR 
@@ -99,26 +99,26 @@ POST http://localhost:3000/api/v1/config/systemConfig
 content-type: application/json
  
 {
-  "data": {
-    "NtpServerIp": "192.168.2.10",
-    "SocIp": "192.168.2.10",
-    "SyncSourceSelection": 0,
-    "BbufeInterfaceConfig": {
-        "Enable": 1,
-        "InterfaceId": 123,
-        "InterfaceType": 0,
-        "NumberOfAxC": 10,
-        "AxCFreqMapping": 2.5,
-        "AxCCellMapping": 0
-    },
-    "SatfeInterfaceConfig": {
-        "Enable": 1,
-        "InterfaceId": 123,
-        "InterfaceType": 0,
-        "InterfaceCentreFreq": 2,
-        "OutputPower": -20
+    "data": {
+      "NtpServerIp": "192.168.2.10",
+      "SocIp": "192.168.2.10",
+      "SyncSourceSelection": 0,
+      "BbufeInterfaceConfig": {
+          "Enable": 1,
+          "InterfaceId": 123,
+          "InterfaceType": 0,
+          "NumberOfAxC": 10,
+          "AxCFreqMapping": 2.5,
+          "AxCCellMapping": 0
+      },
+      "SatfeInterfaceConfig": {
+          "Enable": 1,
+          "InterfaceId": 123,
+          "InterfaceType": 0,
+          "InterfaceCentreFreq": 2,
+          "OutputPower": -20
+      }
     }
-}
 }
 
 
