@@ -1,7 +1,10 @@
 # Outputs
 /build
 /release
-/disti
+/dist
+
+# We use only yarn
+package-lock.json
 
 # Logs
 logs
