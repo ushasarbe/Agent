@@ -17,7 +17,7 @@ sudo update-binfmts \
 --fix-binary yes
 ```
 
-Edit file `` to point to sysroot
+Edit file `/etc/qemu-binfmt.conf` to point to sysroot
 
 ```shell
 EXTRA_OPTS="-L/usr/aarch64-linux-gnu"
@@ -38,31 +38,29 @@ We have few GET request and few POST request as per our recent requirement.
 
 ### GET API
 
-    1. REST API  for each element (bpms, satfe and bbufe) have a GET /status API which should get a status JSON from each element over ZMQ and just return it for now. So user needs to hit this url
+1. REST API for each element (bpms, satfe and bbufe) have a GET /status API which should get a status JSON from each element over ZMQ and just return it for now. So user needs to hit this url
 
-        ```http
-        ### Status GET All Status
-        GET http://localhost:3000/api/v1/status
-        ```
+   ```http
+   ### Status GET All Status
+   GET http://localhost:3000/api/v1/status
+   ```
 
-     without any request payload(means no any additional data needs to be provided to hit the URL)
+   without any request payload(means no any additional data needs to be provided to hit the URL)
 
-    Hitting the above get URL will simply return the user a json response that means user got connected to all the module(i.e satfe, bbufe,bpms manager).
+   Hitting the above get URL will simply return the user a json response that means user got connected to all the module(i.e satfe, bbufe,bpms manager).
 
+2. Similarly we have one more GET API for establishing the connection with individual module at a time.
 
-    ii) Similarly we have one more GET API for establishing the connection with individual module at a time.
+   ```http
+   GET http://localhost:3000/api/v1/status/satfe
+   ```
 
-    ### Status GET Status
-    GET http://localhost:3000/api/v1/status/satfe
+   User needs to hit the above url in case he/she wants to get connected to satfe and if he/she wants to get connected with bbufe so user needs to replace satfe with bbufe to get connected to the module.
+   Same is applicable for bpms manager as well.
 
-    User needs to hit the above url in case he/she wants to get connected to satfe and if he/she wants to get connected with bbufe so user needs to replace satfe with bbufe to get connected to the module.
-    Same is applicable for bpms manager as well.
+   In this case also no any additional data needs to be provided to hit the URL.
 
-    In this case also no any additional data needs to be provided to hit the URL.
+## POST API
 
-
-    POST API:---
-    -----------------------------------
-    AS per the document BPMS - ICD Rev 0.3 - WIP.docx added RestAPI support for contacts and beams configuration.
-
-# So created POST API for contact descriptor, contact status, beam descriptor and beam status.
+AS per the document BPMS - ICD Rev 0.3 - WIP.docx added RestAPI support for contacts and beams configuration.
+So created POST API for contact descriptor, contact status, beam descriptor and beam status.
