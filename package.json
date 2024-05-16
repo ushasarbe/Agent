@@ -34,8 +34,7 @@
       "schemas/**/*.json",
       "styles/**/*.scss",
       "views/**/*.pug",
-      "public/**/*",
-      "node_modules/zeromq"
+      "public/**/*"
     ],
     "targets": [
       "node20-linux-arm64"
