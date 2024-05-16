@@ -2,12 +2,10 @@ import appRoot from 'app-root-path';
 import bodyParser from 'body-parser';
 import compression from 'compression';
 import express, { NextFunction, Request, Response } from 'express';
-import getEndpoints from 'express-list-endpoints';
 import httpStatus from 'http-status-codes';
 import morgan from 'morgan';
 import path from 'path';
 import responsetime from 'response-time';
-// import favicon from 'serve-favicon';
 
 import createRoutes from './routes';
 
@@ -54,7 +52,13 @@ export class Server {
     createRoutes(this.app);
 
     // print all routes
-    if (isDevMode) console.log(getEndpoints(this.app));
+    try {
+      if (isDevMode) {
+        const expressListEndpoints = require('express-list-endpoints');
+
+        console.log(expressListEndpoints(this.app));
+      }
+    } catch (_) {}
   }
 
   /**
@@ -93,7 +97,7 @@ export class Server {
     this.app.use((err: any, req: Request, res: Response, next: NextFunction) => {
       logger.error(err.message || err);
       res.status(httpStatus.NOT_FOUND).json({
-        message: 'error: ' + (err.message || 'error-unknown'),
+        message: `error: ${err.message || 'error-unknown'}`,
       });
     });
   }
