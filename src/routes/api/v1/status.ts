@@ -41,8 +41,9 @@ export class Status extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
+    //router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
     //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
+    router.get('/contact', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
     router.get('/beam', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
     router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
@@ -138,13 +139,14 @@ private async getCstatus(req: Request, res: Response, next: NextFunction): Promi
   logger.debug("inside getContact status");
 
   try {
-    const contact_id: string = req.query.contact_id as string;
+    //const contact_id: string = req.query.contact_id as string;
+    const contactId: string = req.query.id as string;
      // Check if contact_id is provided
-     logger.debug("value of contact id", contact_id);
-     if (!contact_id) {
+     logger.debug("value of contact id", contactId);
+     if (!contactId) {
       return res.status(400).json({ message: 'contact_id is required as a query parameter' });
     }
-    const result = await this.BpmsManager.requestStst("STATUS_CONTACT" , contact_id);
+    const result = await this.BpmsManager.requestStst("STATUS_CONTACT" , contactId);
     logger.debug("inside postContactSt value of result", result);
     res.json({ data: result });
   } catch (error) {
@@ -234,24 +236,24 @@ private async postgwStationDescriptor(req: Request, res: Response, next: NextFun
 }
 //postsystemConfig
 
-private async postsystemConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+// private async postsystemConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
+//   const method = 'post';
 
-  try {
-    // Extract data from the request body
-    const postData = req.body;
-    if (!req.body) {
-      logger.debug("inside if postsystemConfig");
-      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
-    }
-    logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestDescriptor("UPDATE_SYSCONFIG", postData);
-    logger.debug("inside postsystemConfig value of result", JSON.stringify(result));
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
+//   try {
+//     // Extract data from the request body
+//     const postData = req.body;
+//     if (!req.body) {
+//       logger.debug("inside if postsystemConfig");
+//       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+//     }
+//     logger.debug("data in post request payload",JSON.stringify(postData));
+//     const result = await this.BpmsManager.requestDescriptor("UPDATE_SYSCONFIG", postData);
+//     logger.debug("inside postsystemConfig value of result", JSON.stringify(result));
+//     res.json({ data: result });
+//   } catch (error) {
+//     this.defaultError(logger, method, res, error);
+//   }
+// }
 
 //postsystemstatus
 private async postsystemStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
@@ -317,24 +319,24 @@ private async postoperationalConfig(req: Request, res: Response, next: NextFunct
 
 //posthandoverTrigger
 
-private async posthandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+// private async posthandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
+//   const method = 'post';
 
-  try {
-    // Extract data from the request body
-    const postData = req.body;
-    if (!req.body) {
-      logger.debug("inside if posthandoverTrigger");
-      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
-    }
-    logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestDescriptor("UPDATE_HAND_TRIGGER", postData);
-    logger.debug("inside posthandoverTrigger value of result", JSON.stringify(result));
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
+//   try {
+//     // Extract data from the request body
+//     const postData = req.body;
+//     if (!req.body) {
+//       logger.debug("inside if posthandoverTrigger");
+//       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+//     }
+//     logger.debug("data in post request payload",JSON.stringify(postData));
+//     const result = await this.BpmsManager.requestDescriptor("UPDATE_HAND_TRIGGER", postData);
+//     logger.debug("inside posthandoverTrigger value of result", JSON.stringify(result));
+//     res.json({ data: result });
+//   } catch (error) {
+//     this.defaultError(logger, method, res, error);
+//   }
+// }
 
 //posthandoverTriggerStatus
 

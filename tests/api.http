@@ -7,6 +7,9 @@ GET http://localhost:3000/api/v1/status/satfe
 ### STATUS FOR GET CONTACT Status  
 GET http://localhost:3000/api/v1/status/cStatus?contact_id=111
 
+### STATUS FOR GET CONTACT Status  
+GET http://localhost:3000/api/v1/status/contact?id=5
+
 ### GET FOR BEAM STATUS 
 GET http://localhost:3000/api/v1/status/bStatus?beam_id=163
 //http://localhost:3000/api/v1/status/beam?id=5
