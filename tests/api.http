@@ -99,7 +99,7 @@ content-type: application/json
 }
 
 ### POST FOR SYSTEM CONFIG 
-POST http://localhost:3000/api/v1/config/system-config
+POST http://localhost:3000/api/v1/config/system
 content-type: application/json
  
 {
@@ -127,21 +127,21 @@ content-type: application/json
 
 
 ### POST FOR SYSTEM STATUS 
-POST http://localhost:3000/api/v1/status/system-status
+POST http://localhost:3000/api/v1/status/system
 content-type: application/json
 
 
 ### POST FOR BBUFE INTERFACE STATUS 
-POST http://localhost:3000/api/v1/status/bbufe-int-status
+POST http://localhost:3000/api/v1/status/bbufe-interface
 content-type: application/json
 
 ### POST FOR SATFE INTERFACE STATUS 
-POST http://localhost:3000/api/v1/status/satfe-int-status
+POST http://localhost:3000/api/v1/status/satfe-interface
 content-type: application/json
 
 
 ### POST FOR OPERATIONAL CONFIG 
-POST http://localhost:3000/api/v1/config/operational-config
+POST http://localhost:3000/api/v1/config/operational
 content-type: application/json
  
 {
@@ -167,5 +167,5 @@ content-type: application/json
 }
 
 ### POST FOR HANDOVER TRIGGER STATUS 
-POST http://localhost:3000/api/v1/status/handover-trigger-status
+POST http://localhost:3000/api/v1/status/handover-trigger
 content-type: application/json

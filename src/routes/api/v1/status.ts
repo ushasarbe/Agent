@@ -48,13 +48,13 @@ export class Status extends BaseAPIRoute {
     router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
     router.post('/beam-descriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
     router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
-    router.post('/system-config', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
-    router.post('/system-status', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
-    router.post('/bbufe-int-status', (req: Request, res: Response, next: NextFunction) => this.postbbufeIntStatus(req, res, next));
-    router.post('/satfe-int-status', (req: Request, res: Response, next: NextFunction) => this.postsatfeIntStatus(req, res, next));
-    router.post('/operational-config', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
-    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
-    router.post('/handover-trigger-status', (req: Request, res: Response, next: NextFunction) => this.posthandoverTriggerStatus(req, res, next));
+    //router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
+    router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
+    router.post('/bbufe-interface', (req: Request, res: Response, next: NextFunction) => this.postbbufeIntStatus(req, res, next));
+    router.post('/satfe-interface', (req: Request, res: Response, next: NextFunction) => this.postsatfeIntStatus(req, res, next));
+    router.post('/operational', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
+    //router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
+    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTriggerStatus(req, res, next));
     router.get('/', (req: Request, res: Response, next: NextFunction) => this.getAll(req, res, next)
 
   );

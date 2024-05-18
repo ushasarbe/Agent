@@ -49,9 +49,9 @@ export class Config extends BaseAPIRoute {
     //router.post('/beamStatus', (req: Request, res: Response, next: NextFunction) => this.postBeamSt(req, res, next));
     //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
-    router.post('/system-config', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
+    router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
     
-    router.post('/operational-config', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
+    router.post('/operational', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
     router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
   
     return router;
