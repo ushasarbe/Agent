@@ -42,18 +42,19 @@ export class Status extends BaseAPIRoute {
    */
   public use(router: Router): Router {
     router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
-    router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
+    //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
+    router.get('/beam', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
     router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
-    router.post('/contactDescriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
-    router.post('/beamDescriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
-    router.post('/gwStationDescriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
-    router.post('/systemConfig', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
-    router.post('/systemStatus', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
-    router.post('/bbufeIntStatus', (req: Request, res: Response, next: NextFunction) => this.postbbufeIntStatus(req, res, next));
-    router.post('/satfeIntStatus', (req: Request, res: Response, next: NextFunction) => this.postsatfeIntStatus(req, res, next));
-    router.post('/operationalConfig', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
-    router.post('/handoverTrigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
-    router.post('/handoverTriggerStatus', (req: Request, res: Response, next: NextFunction) => this.posthandoverTriggerStatus(req, res, next));
+    router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
+    router.post('/beam-descriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
+    router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
+    router.post('/system-config', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
+    router.post('/system-status', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
+    router.post('/bbufe-int-status', (req: Request, res: Response, next: NextFunction) => this.postbbufeIntStatus(req, res, next));
+    router.post('/satfe-int-status', (req: Request, res: Response, next: NextFunction) => this.postsatfeIntStatus(req, res, next));
+    router.post('/operational-config', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
+    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
+    router.post('/handover-trigger-status', (req: Request, res: Response, next: NextFunction) => this.posthandoverTriggerStatus(req, res, next));
     router.get('/', (req: Request, res: Response, next: NextFunction) => this.getAll(req, res, next)
 
   );
@@ -155,13 +156,14 @@ private async getBstatus(req: Request, res: Response, next: NextFunction): Promi
   const method = 'getBstatus';
 
   try {
-    const beam_id: string = req.query.beam_id as string;
+    //const beam_id: string = req.query.beam_id as string;
+    const beamId: string = req.query.id as string;
      // Check if beam_id is provided
-     logger.debug("value of beam id", beam_id);
-     if (!beam_id) {
+     logger.debug("value of beam id", beamId);
+     if (!beamId) {
       return res.status(400).json({ message: 'beam_id is required as a query parameter' });
     }
-    const result = await this.BpmsManager.requestStst("STATUS_BEAM" , beam_id);
+    const result = await this.BpmsManager.requestStst("STATUS_BEAM" , beamId);
     logger.debug("inside postBeamSt value of result", result);
     res.json({ data: result });
   } catch (error) {

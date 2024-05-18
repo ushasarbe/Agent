@@ -9,10 +9,14 @@ GET http://localhost:3000/api/v1/status/cStatus?contact_id=111
 
 ### GET FOR BEAM STATUS 
 GET http://localhost:3000/api/v1/status/bStatus?beam_id=163
+//http://localhost:3000/api/v1/status/beam?id=5
+
+### STATUS FOR GET CONTACT Status  
+GET http://localhost:3000/api/v1/status/beam?id=5
 
 
 ### POST FOR BEAM DESCRIPTOR 
-POST http://localhost:3000/api/v1/config/beamDescriptor
+POST http://localhost:3000/api/v1/config/beam-descriptor
 content-type: application/json
  
 {
@@ -52,7 +56,7 @@ content-type: application/json
 
 
 ### POST FOR CONTACT DESCRIPTOR 
-POST http://localhost:3000/api/v1/config/contactDescriptor
+POST http://localhost:3000/api/v1/config/contact-descriptor
 content-type: application/json
  
 {
@@ -78,7 +82,7 @@ content-type: application/json
 }
 
 ### POST FOR GWSTATION DESCRIPTOR 
-POST http://localhost:3000/api/v1/config/gwStationDescriptor
+POST http://localhost:3000/api/v1/config/gwstation-descriptor
 content-type: application/json
  
 {
@@ -95,7 +99,7 @@ content-type: application/json
 }
 
 ### POST FOR SYSTEM CONFIG 
-POST http://localhost:3000/api/v1/config/systemConfig
+POST http://localhost:3000/api/v1/config/system-config
 content-type: application/json
  
 {
@@ -123,21 +127,21 @@ content-type: application/json
 
 
 ### POST FOR SYSTEM STATUS 
-POST http://localhost:3000/api/v1/status/systemStatus
+POST http://localhost:3000/api/v1/status/system-status
 content-type: application/json
 
 
 ### POST FOR BBUFE INTERFACE STATUS 
-POST http://localhost:3000/api/v1/status/bbufeIntStatus
+POST http://localhost:3000/api/v1/status/bbufe-int-status
 content-type: application/json
 
 ### POST FOR SATFE INTERFACE STATUS 
-POST http://localhost:3000/api/v1/status/satfeIntStatus
+POST http://localhost:3000/api/v1/status/satfe-int-status
 content-type: application/json
 
 
 ### POST FOR OPERATIONAL CONFIG 
-POST http://localhost:3000/api/v1/config/operationalConfig
+POST http://localhost:3000/api/v1/config/operational-config
 content-type: application/json
  
 {
@@ -149,7 +153,7 @@ content-type: application/json
 
 
 ### POST FOR HANDOVER TRIGGER 
-POST http://localhost:3000/api/v1/config/handoverTrigger
+POST http://localhost:3000/api/v1/config/handover-trigger
 content-type: application/json
  
 {
@@ -163,5 +167,5 @@ content-type: application/json
 }
 
 ### POST FOR HANDOVER TRIGGER STATUS 
-POST http://localhost:3000/api/v1/status/handoverTriggerStatus
+POST http://localhost:3000/api/v1/status/handover-trigger-status
 content-type: application/json
