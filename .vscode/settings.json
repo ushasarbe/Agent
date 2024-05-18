@@ -29,6 +29,21 @@
     "[X]"
   ],
   "typescript.tsdk": "./node_modules/typescript/lib",
+  "[cpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[c]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[hpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[h]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
   "rest-client.environmentVariables": {
     "$shared": {
       "host": "localhost:3000"

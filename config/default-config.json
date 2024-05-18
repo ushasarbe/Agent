@@ -1,0 +1,7 @@
+{
+  "$schema": "../schemas/runtime/config.json",
+  "secrets": {
+    "auth": "DO NOT USE IN PRODUCTION Big Secret auth",
+    "secret": "DO NOT USE IN PRODUCTION Big Secret secret"
+  }
+}
