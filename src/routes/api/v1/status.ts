@@ -10,9 +10,10 @@ import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
 /**
- *
- *
- * @class Status
+ * @openapi
+ * tags:
+ *   name: v1/Status
+ *   description: Status for various modules and objects
  */
 export class Status extends BaseAPIRoute {
   /**
@@ -76,6 +77,30 @@ export class Status extends BaseAPIRoute {
     return router;
   }
 
+  /**
+   * @openapi
+   *
+   *  /api/v1/status/module/module:
+   *    get:
+   *      summary: Status for specific module
+   *      tags:
+   *        - v1/Status
+   *      produces:
+   *        - application/json
+   *      parameters:
+   *        - name: module
+   *          in: path
+   *          description: Module name
+   *          required: true
+   *          type: string
+   *          enum:
+   *            - bpmsmanager
+   *            - bbufe
+   *            - satfe
+   *      responses:
+   *        200:
+   *          description: Status of module
+   */
   private async getModule(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getModule';
 
@@ -108,6 +133,20 @@ export class Status extends BaseAPIRoute {
     }
   }
 
+  /**
+   * @openapi
+   *
+   *  /api/v1/status/module:
+   *    get:
+   *      summary: Status for all modules
+   *      tags:
+   *        - v1/Status
+   *      produces:
+   *        - application/json
+   *      responses:
+   *        200:
+   *          description: Status of module
+   */
   private async getModules(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getModules';
 

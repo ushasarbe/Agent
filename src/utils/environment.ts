@@ -24,6 +24,8 @@ class Environment {
   public readonly port: any;
   public readonly host: string;
 
+  public readonly packaged: boolean;
+
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
     const snapshotRegEx = new RegExp('/snapshot/.*', 'i'); // INFO To override default folder when using snaphot (yao-pkg)
@@ -43,6 +45,7 @@ class Environment {
 
     this.version = this.loadVersion();
     this.description = this.loadDescription();
+    this.packaged = __dirname.startsWith('/snapshot/');
   }
 
   public get config(): Configuration {

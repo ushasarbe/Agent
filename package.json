@@ -30,19 +30,24 @@
     "alias": "run-script-os",
     "alias:win32": "yarn exec tsc-alias.cmd",
     "alias:default": "yarn exec tsc-alias",
+    "jsdoc": "run-script-os",
+    "jsdoc:win32": "yarn exec swagger-jsdoc.cmd -- -d build/utils/swaggerOptions.js -o build/swagger.json 'src/routes/**/*.ts'",
+    "jsdoc:default": "yarn exec swagger-jsdoc -- -d build/utils/swaggerOptions.js -o build/swagger.json 'src/routes/**/*.ts'",
     "pkg": "run-script-os",
     "pkg:win32": "yarn exec pkg.cmd -- -C GZip .",
     "pkg:default": "yarn exec pkg -- -C GZip .",
-    "pack": "yarn concurrently -m 1 yarn:alias yarn:pkg yarn:copy-prebuilds",
-    "repack": "yarn concurrently -m 1 yarn:rebuild yarn:pack"
+    "pack": "yarn concurrently -m 1 yarn:build yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds",
+    "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds"
   },
   "pkg": {
     "scripts": [
-      "build/**/*.js"
+      "build/**/*.js",
+      "build/swagger.json"
     ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
+      "node_modules/swagger-ui-dist/**/*",
       "styles/**/*.scss",
       "views/**/*.pug",
       "public/**/*"

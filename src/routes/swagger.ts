@@ -1,10 +1,17 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import appRoot from 'app-root-path';
+import path from 'path';
+import fs from 'fs';
 
 import { BaseRoute } from '#baseRoutes/baseRoute';
 
 import { environment } from '#utils/environment';
+import * as swaggerOptions from '#utils/swaggerOptions';
+
+import { Logger } from '#utils/logger';
+const logger = new Logger(__filename);
 
 /**
  * /docs route
@@ -12,6 +19,14 @@ import { environment } from '#utils/environment';
  * @class SwaggerRoute
  */
 export class SwaggerRoute extends BaseRoute {
+  static readonly options = {
+    definition: {
+      ...swaggerOptions,
+    },
+
+    apis: [path.join(appRoot.path, 'src', 'routes', '**', '*.ts')],
+  };
+
   protected readonly swaggerSpec;
 
   /**
@@ -22,7 +37,24 @@ export class SwaggerRoute extends BaseRoute {
    */
   constructor() {
     super();
-    this.swaggerSpec = swaggerJsdoc(SwaggerRoute.options);
+
+    const method = 'constructor';
+
+    if (environment.packaged) {
+      const specFile = path.join(appRoot.path, 'build', 'swagger.json');
+
+      if (fs.existsSync(specFile)) {
+        logger.info(method, 'Loading swaggerSpec from %s', specFile);
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        this.swaggerSpec = require(specFile);
+      } else {
+        logger.warn(method, 'No swaggerSpec at %s', specFile);
+        this.swaggerSpec = swaggerJsdoc(SwaggerRoute.options);
+      }
+    } else {
+      logger.info(method, 'Generating swaggerSpec from code');
+      this.swaggerSpec = swaggerJsdoc(SwaggerRoute.options);
+    }
   }
 
   /**
@@ -45,27 +77,4 @@ export class SwaggerRoute extends BaseRoute {
   private getSwaggerJson(req: Request, res: Response, next: NextFunction): void {
     res.json(this.swaggerSpec);
   }
-
-  protected static readonly options = {
-    definition: {
-      openapi: '3.0.0',
-      info: {
-        title: 'BPMS API',
-        description: environment.description,
-        contact: {
-          url: 'https://dev.azure.com/astscience/BPMS/_git/bpms-webserver',
-        },
-        version: environment.version.version,
-      },
-      servers: [
-        {
-          url: 'http://localhost:3000/',
-          description: 'Local server',
-        },
-      ],
-      failOnErrors: true,
-    },
-
-    apis: ['./src/routes/*.ts'],
-  };
 }
