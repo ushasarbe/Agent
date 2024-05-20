@@ -20,7 +20,7 @@ export class RootRoute extends BaseRenderRoute {
    */
   constructor() {
     super();
-    this.title = 'Express Demo API';
+    this.title = environment.description;
   }
 
   /**

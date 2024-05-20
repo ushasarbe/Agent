@@ -32,5 +32,11 @@
     "importHelpers": true
   },
   "include": [ "src/**/*" ],
-  "exclude": [ "node_modules", "**/*.spec.ts", "build/**/*", "ignored/**/*" ]
+  "exclude": [
+    "node_modules",
+    "**/*.spec.ts",
+    "build/**/*",
+    "dist/**/*",
+    "ignored/**/*"
+  ]
 }

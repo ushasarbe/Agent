@@ -10,4 +10,6 @@ repos:
     rev: v8.56.0
     hooks:
       - id: eslint
-
+        files: \.[jt]sx?$ # *.js, *.jsx, *.ts and *.tsx
+        types: [file]
+        args: ["--fix"]

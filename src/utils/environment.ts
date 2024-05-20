@@ -19,6 +19,7 @@ class Environment {
   public readonly logLevel: string;
 
   public readonly version: SemVer;
+  public readonly description: string;
 
   public readonly port: any;
   public readonly host: string;
@@ -41,6 +42,7 @@ class Environment {
     this.host = process.env.IP || '';
 
     this.version = this.loadVersion();
+    this.description = this.loadDescription();
   }
 
   public get config(): Configuration {
@@ -78,6 +80,12 @@ class Environment {
     const p = fs.readJsonSync(path.join(appRoot.path, 'package.json'));
 
     return new SemVer(p.version);
+  }
+
+  private loadDescription(): string {
+    const p = fs.readJsonSync(path.join(appRoot.path, 'package.json'));
+
+    return p.description;
   }
 
   private serverPort(): number | string | boolean {
