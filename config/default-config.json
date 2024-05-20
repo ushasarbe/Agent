@@ -1,7 +1,11 @@
 {
-  "$schema": "../schemas/runtime/config.json",
   "secrets": {
     "auth": "DO NOT USE IN PRODUCTION Big Secret auth",
     "secret": "DO NOT USE IN PRODUCTION Big Secret secret"
+  },
+  "endpoints": {
+    "bpms": "tcp://localhost:5555",
+    "satfe": "tcp://localhost:5556",
+    "bbufe": "tcp://localhost:5557"
   }
 }

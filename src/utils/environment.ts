@@ -50,10 +50,10 @@ class Environment {
   }
 
   public async validateConfig(): Promise<{ valid: boolean; validate: string; errors?: any }> {
-    const validate = 'runtime/config';
+    const validate = '/runtime/config';
 
     try {
-      configData = await ajv.validate(`#${validate}`, this.resolveConfig());
+      configData = await ajv.validate(`${validate}`, this.resolveConfig());
       return { valid: true, validate };
     } catch (errors) {
       return { valid: false, validate, errors };

@@ -37,7 +37,7 @@ export class Schemas {
     return (
       this.cache[validate] ||
       (this.cache[validate] = async (data: object): Promise<object> => {
-        const schema = ajv.getSchema(`#${validate}`);
+        const schema = ajv.getSchema(`${validate}`);
 
         if (!schema)
           return Promise.reject({
@@ -50,7 +50,7 @@ export class Schemas {
           .catch((errors) => {
             logger.warn(method, '(%s) %s', validate, ajv.errorsText(errors.errors));
             return Promise.reject({
-              message: `error-validate-${validate}`,
+              message: `error-validate: ${validate}`,
             });
           });
       })
@@ -75,6 +75,7 @@ export class Schemas {
         return file.indexOf('.') !== 0 && file.split('.').pop() === 'json';
       })
       .forEach((file) => {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
         ajv.addSchema(require(file));
         ++counter;
       });

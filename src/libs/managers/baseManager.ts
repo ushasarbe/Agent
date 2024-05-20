@@ -1,91 +1,64 @@
 import { Request } from 'zeromq';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
+
+export type ResponseZeroMQ = Object | undefined;
+
 export abstract class BaseManager {
-  protected readonly serverUri: string;
-  protected readonly serverPort: string;
-  protected static readonly GET_CONFIG_MESSAGE = { operation: 'getconfig' };   
-  protected serverUrl: string;
-  
+  readonly serverUri: string;
+  readonly connectTimeout = 3000; // TODO Move to configuration and init in constructor
+  readonly receiveTimeout = 3000; // TODO Move to configuration and init in constructor
 
-  protected constructor(serverUri: string, serverPort: string) {
+  protected constructor(serverUri: string) {
     this.serverUri = serverUri;
-    this.serverPort = serverPort;
-    this.serverUrl = `${serverUri}:${serverPort}`;
-    
   }
 
-  protected async sendRequest(messageJSON: string): Promise<any> {
-    try {
-        const socket = new Request();
-        socket.connect(this.serverUrl);
-        logger.debug(`Client is connected to ${this.serverUrl}`);
+  protected async sendStatus(): Promise<any> {
+    const message = { operation: 'getconfig' };
 
-        await socket.send(messageJSON);
-
-        const [result] = await socket.receive();
-        logger.debug("Received response inside sendRequest:", result.toString('utf-8'));
-
-
-        return JSON.parse(result.toString('utf-8'));
-    } catch (error) {
-        console.error(error);
-        return null;
-    }
-}
-
-protected async sendStatus(): Promise<any> {
-  try {
-    const messageJSON = JSON.stringify(BaseManager.GET_CONFIG_MESSAGE);
-      return await this.sendRequest(messageJSON);
-  } catch (error) {
-      console.error(error);
-      return null;
+    return this.sendRequest(message);
   }
-}
 
-protected async sendContactReq(operation: string, data: any): Promise<any> {
-  try {
-      const message = {
-          operation: operation,
-          data: data
-      };
-      const messageJSON = JSON.stringify(message);
-      return await this.sendRequest(messageJSON);
-  } catch (error) {
-      console.error(error);
-      return null;
+  protected async sendContactReqData(operation: string, data: any): Promise<ResponseZeroMQ> {
+    const message = {
+      operation: operation,
+      data: data,
+    };
+
+    return this.sendRequest(message);
   }
-}
 
-protected async sendStatusReqt(operation: string, id: string): Promise<any> {
-  try {
-      const message = {
-          operation: operation,
-          id: id
-      };
-      // logger.debug("inside sendStatusReqt");
-      
-      const messageJSON = JSON.stringify(message);
-      return await this.sendRequest(messageJSON);
-  } catch (error) {
-      console.error(error);
-      return null;
+  protected async sendStatusReqId(operation: string, id: string): Promise<ResponseZeroMQ> {
+    const message = {
+      operation: operation,
+      id: id,
+    };
+
+    return this.sendRequest(message);
   }
-}
 
-protected async sendStatusReq(operation: string): Promise<any> {
-  try {
-      const message = {
-          operation: operation
-      };
-      const messageJSON = JSON.stringify(message);
-      return await this.sendRequest(messageJSON);
-  } catch (error) {
-      console.error(error);
-      return null;
+  protected async sendStatusReq(operation: string): Promise<ResponseZeroMQ> {
+    const message = {
+      operation: operation,
+    };
+
+    return this.sendRequest(message);
   }
-}
 
+  private async sendRequest(message: Object): Promise<ResponseZeroMQ> {
+    const method = 'sendRequest';
 
+    const request = new Request({
+      connectTimeout: this.connectTimeout,
+      receiveTimeout: this.receiveTimeout,
+    });
+
+    request.connect(this.serverUri);
+    logger.silly(method, 'Client is connected to %s', this.serverUri);
+
+    await request.send(JSON.stringify(message));
+
+    const [response] = await request.receive();
+    return JSON.parse(response.toString('utf-8'));
+  }
 }
