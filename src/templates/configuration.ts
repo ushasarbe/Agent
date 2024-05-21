@@ -5,10 +5,16 @@ export type Secrets = Readonly<{
   readonly secretCert?: string;
 }>;
 
+export type Endpoint = Readonly<{
+  uri: string;
+  connect_timeout?: number;
+  receive_timeout?: number;
+}>;
+
 export type Endpoints = Readonly<{
-  bbufe: string;
-  bpms: string;
-  satfe: string;
+  bbufe: Endpoint;
+  bpms: Endpoint;
+  satfe: Endpoint;
 }>;
 
 export type Configuration = Readonly<{

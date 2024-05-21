@@ -12,7 +12,7 @@ const logger = new Logger(__filename);
 /**
  * @openapi
  * tags:
- *   name: v1/Status
+ *   name: Status (V1)
  *   description: Status for various modules and objects
  */
 export class Status extends BaseAPIRoute {
@@ -61,46 +61,82 @@ export class Status extends BaseAPIRoute {
       this.postHandoverTriggerStatus(req, res, next)
     );
 
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/contact/{id}:
+     *    get:
+     *      summary: Status for a contact
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Contact ID
+     *          required: true
+     *          type: integer
+     *          minimum: 1
+     *      responses:
+     *        200:
+     *          description: Status of contact
+     */
     router.get(
       '/contact/:id',
       Status.validation.validateParams('/api/v1/status/contact'),
       (req: Request, res: Response, next: NextFunction) => this.getContact(req, res, next)
     );
 
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/module/{module}:
+     *    get:
+     *      summary: Status for specific module
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: module
+     *          in: path
+     *          description: Module name
+     *          required: true
+     *          type: string
+     *          enum:
+     *            - bpmsmanager
+     *            - bbufe
+     *            - satfe
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
     router.get(
       '/module/:module',
       Status.validation.validateParams('/api/v1/status/module'),
       (req: Request, res: Response, next: NextFunction) => this.getModule(req, res, next)
     );
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/module:
+     *    get:
+     *      summary: Status for all modules
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
     router.get('/module', (req: Request, res: Response, next: NextFunction) => this.getModules(req, res, next));
 
     return router;
   }
 
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/module/module:
-   *    get:
-   *      summary: Status for specific module
-   *      tags:
-   *        - v1/Status
-   *      produces:
-   *        - application/json
-   *      parameters:
-   *        - name: module
-   *          in: path
-   *          description: Module name
-   *          required: true
-   *          type: string
-   *          enum:
-   *            - bpmsmanager
-   *            - bbufe
-   *            - satfe
-   *      responses:
-   *        200:
-   *          description: Status of module
-   */
   private async getModule(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getModule';
 
@@ -133,20 +169,6 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/module:
-   *    get:
-   *      summary: Status for all modules
-   *      tags:
-   *        - v1/Status
-   *      produces:
-   *        - application/json
-   *      responses:
-   *        200:
-   *          description: Status of module
-   */
   private async getModules(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getModules';
 

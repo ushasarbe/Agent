@@ -7,16 +7,12 @@ const logger = new Logger(__filename);
 export class BbuFeManager extends BaseManager {
   private static instance: BbuFeManager;
 
-  private constructor(serverUri: string) {
-    super(serverUri);
-  }
-
   public static getInstance(): BbuFeManager {
     const method = 'getInstance';
 
     if (!BbuFeManager.instance) {
       BbuFeManager.instance = new BbuFeManager(config.endpoints.bbufe);
-      logger.info(method, 'Created BbuFeManager towards %s', config.endpoints.bbufe);
+      logger.info(method, 'Created towards %s', config.endpoints.bbufe.uri);
     }
     return BbuFeManager.instance;
   }

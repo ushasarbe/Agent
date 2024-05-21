@@ -42,7 +42,7 @@
     "editor.defaultFormatter": "xaver.clang-format"
   },
   "[json]": {
-    "editor.defaultFormatter": "xaver.clang-format"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
 
   "rest-client.previewOption": "exchange",

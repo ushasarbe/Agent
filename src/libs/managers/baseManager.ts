@@ -1,16 +1,15 @@
 import { Request } from 'zeromq';
 import { Logger } from '#utils/logger';
+import { Endpoint } from '#templates/configuration';
 const logger = new Logger(__filename);
 
 export type ResponseZeroMQ = Object | undefined;
 
 export abstract class BaseManager {
-  readonly serverUri: string;
-  readonly connectTimeout = 3000; // TODO Move to configuration and init in constructor
-  readonly receiveTimeout = 3000; // TODO Move to configuration and init in constructor
+  readonly server: Endpoint;
 
-  protected constructor(serverUri: string) {
-    this.serverUri = serverUri;
+  protected constructor(server: Endpoint) {
+    this.server = server;
   }
 
   protected async sendStatus(): Promise<any> {
@@ -49,12 +48,12 @@ export abstract class BaseManager {
     const method = 'sendRequest';
 
     const request = new Request({
-      connectTimeout: this.connectTimeout,
-      receiveTimeout: this.receiveTimeout,
+      ...(this.server.connect_timeout && { connectTimeout: this.server.connect_timeout }),
+      ...(this.server.receive_timeout && { receiveTimeout: this.server.receive_timeout }),
     });
 
-    request.connect(this.serverUri);
-    logger.silly(method, 'Client is connected to %s', this.serverUri);
+    request.connect(this.server.uri);
+    logger.silly(method, 'Client is connected to %s', this.server.uri);
 
     await request.send(JSON.stringify(message));
 

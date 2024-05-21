@@ -2,6 +2,6 @@
   "$id": "/definitions/contact-id",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$async": true,
-  "type": "number",
+  "type": "integer",
   "minimum": 1
 }

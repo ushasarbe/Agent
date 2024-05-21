@@ -65,7 +65,7 @@ export class Config extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_CONTACT', postData);
 
-      logger.debug(method, 'inside postContactDesc value of result %s', JSON.stringify(result));
+      logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -80,7 +80,7 @@ export class Config extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_BEAM', postData);
 
-      logger.debug(method, 'inside postBeamDesc value of result %s', JSON.stringify(result));
+      logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -94,8 +94,8 @@ export class Config extends BaseAPIRoute {
       const postData = req.body;
 
       const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_GWDESC', postData);
-      logger.debug(method, 'inside postgwStationDescriptor value of result %s', JSON.stringify(result));
 
+      logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -109,8 +109,8 @@ export class Config extends BaseAPIRoute {
       const postData = req.body;
 
       const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_SYSCONFIG', postData);
-      logger.debug(method, 'inside postsystemConfig value of result %s', JSON.stringify(result));
 
+      logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -125,7 +125,7 @@ export class Config extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_OPR_CONFIG', postData);
 
-      logger.debug(method, 'inside postOperational value of result %s', JSON.stringify(result));
+      logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -140,7 +140,7 @@ export class Config extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_HAND_TRIGGER', postData);
 
-      logger.debug(method, 'inside posthandoverTrigger value of result %s', JSON.stringify(result));
+      logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
       this.defaultError(logger, method, res, error);
