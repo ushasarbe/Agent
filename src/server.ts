@@ -54,9 +54,10 @@ export class Server {
     // print all routes
     try {
       if (isDevMode) {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const expressListEndpoints = require('express-list-endpoints');
 
-        console.log(expressListEndpoints(this.app));
+        logger.silly('endpoints', JSON.stringify(expressListEndpoints(this.app), undefined, 2));
       }
     } catch (_) {}
   }

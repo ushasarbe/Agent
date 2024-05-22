@@ -6,7 +6,7 @@ import { environment } from '#utils/environment';
 
 const logger = winston.createLogger({
   level: environment.logLevel,
-  levels: winston.config.syslog.levels,
+  levels: winston.config.npm.levels,
   format: winston.format.combine(winston.format.colorize({ all: true }), winston.format.splat()),
   transports: [
     new winston.transports.Console({
@@ -130,7 +130,7 @@ export class Logger {
   }
 
   public warn(method: string, ...args) {
-    this.log('warning', method, ...args);
+    this.log('warn', method, ...args);
   }
 
   public error(method: string, ...args) {
@@ -146,7 +146,7 @@ export class Logger {
   }
 
   public stopWarn(id: string) {
-    this.stop('warning', id);
+    this.stop('warn', id);
   }
 
   public stopError(id: string) {

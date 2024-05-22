@@ -19,9 +19,12 @@ class Environment {
   public readonly logLevel: string;
 
   public readonly version: SemVer;
+  public readonly description: string;
 
   public readonly port: any;
   public readonly host: string;
+
+  public readonly packaged: boolean;
 
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
@@ -41,6 +44,8 @@ class Environment {
     this.host = process.env.IP || '';
 
     this.version = this.loadVersion();
+    this.description = this.loadDescription();
+    this.packaged = __dirname.startsWith('/snapshot/');
   }
 
   public get config(): Configuration {
@@ -48,10 +53,10 @@ class Environment {
   }
 
   public async validateConfig(): Promise<{ valid: boolean; validate: string; errors?: any }> {
-    const validate = 'runtime/config';
+    const validate = '/runtime/config';
 
     try {
-      configData = await ajv.validate(`#${validate}`, this.resolveConfig());
+      configData = await ajv.validate(`${validate}`, this.resolveConfig());
       return { valid: true, validate };
     } catch (errors) {
       return { valid: false, validate, errors };
@@ -78,6 +83,12 @@ class Environment {
     const p = fs.readJsonSync(path.join(appRoot.path, 'package.json'));
 
     return new SemVer(p.version);
+  }
+
+  private loadDescription(): string {
+    const p = fs.readJsonSync(path.join(appRoot.path, 'package.json'));
+
+    return p.description;
   }
 
   private serverPort(): number | string | boolean {

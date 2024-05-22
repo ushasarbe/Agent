@@ -1,6 +1,6 @@
 import { Random, RandomType } from '#libs/random';
 
-import { Secrets } from '#templates/configuration';
+import { Secrets, Endpoints } from '#templates/configuration';
 import { environment } from '#utils/environment';
 
 type TokenSecret = string | Buffer;
@@ -12,11 +12,14 @@ interface TokenSecrets {
 
 class Config {
   public readonly secrets: TokenSecrets;
+  public readonly endpoints: Endpoints;
 
   constructor() {
     const configData = environment.config;
 
     this.secrets = this.loadSecrets(configData.secrets);
+
+    this.endpoints = configData.endpoints;
   }
 
   private loadSecrets(secrets: Secrets): TokenSecrets {

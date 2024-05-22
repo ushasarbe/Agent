@@ -1,35 +1,38 @@
 # BPMS REST API WebServer
 
-## Preparing for pkg
+## Config
 
-For reference see [QEMU](https://wiki.debian.org/QemuUserEmulation)
+The bpms-webserver application requires a config file.
+See [default-config.json](config/default-config.json) for example.
 
-```shell
-sudo apt install binfmt-support qemu-user-static dpkg-cross
-sudo update-binfmts --package qemu-user-static --remove qemu-aarch64 /usr/bin/qemu-aarch64-static
-sudo update-binfmts \
---package qemu-user-static \
---install qemu-aarch64 /usr/bin/qemu-aarch64-static \
---magic '\x7f\x45\x4c\x46\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\xb7\x00' \
---mask '\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff' \
---offset 0 \
---credential yes \
---fix-binary yes
-```
+Run `yarn run init-config` to locally init `config/config.json`
 
-Edit file `/etc/qemu-binfmt.conf` to point to sysroot
+## Target application
+
+### Pacakge target applicaiton
+
+> Make sure to follow [Preparing Host](#preparing-host) if there are any errors
 
 ```shell
-EXTRA_OPTS="-L/usr/aarch64-linux-gnu"
-```
-
-## Building target application
-
-```shell
+yarn --frozen-lockfile install
 yarn run repack
 ```
 
-Target file will be stored in `dist` folder
+Resulting target files will be stored in `dist/`.
+
+### Manual install on target
+
+Copy the contents of `dist/` as is to the target.
+
+Folder structure on **Target** should look as follows:
+
+```shell
+.
+├── bpms-webserver
+└── prebuilds
+    └── linux-arm64
+        └── node.napi.glibc.node
+```
 
 ## Testing
 
@@ -60,7 +63,30 @@ We have few GET request and few POST request as per our recent requirement.
 
    In this case also no any additional data needs to be provided to hit the URL.
 
-## POST API
+### POST API
 
 AS per the document BPMS - ICD Rev 0.3 - WIP.docx added RestAPI support for contacts and beams configuration.
 So created POST API for contact descriptor, contact status, beam descriptor and beam status.
+
+## Preparing Host
+
+For reference see [QEMU](https://wiki.debian.org/QemuUserEmulation)
+
+```shell
+sudo apt install binfmt-support qemu-user-static dpkg-cross
+sudo update-binfmts --package qemu-user-static --remove qemu-aarch64 /usr/bin/qemu-aarch64-static
+sudo update-binfmts \
+--package qemu-user-static \
+--install qemu-aarch64 /usr/bin/qemu-aarch64-static \
+--magic '\x7f\x45\x4c\x46\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\xb7\x00' \
+--mask '\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff' \
+--offset 0 \
+--credential yes \
+--fix-binary yes
+```
+
+Edit file `/etc/qemu-binfmt.conf` to point to sysroot
+
+```shell
+EXTRA_OPTS="-L/usr/aarch64-linux-gnu"
+```

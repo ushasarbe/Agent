@@ -41,6 +41,7 @@ class WWW {
   private readonly httpServer: http.Server;
 
   private constructor(isDevMode: boolean) {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     this.app = require('./server').Server.bootstrap(isDevMode).app;
     this.app.set('port', environment.port);
 

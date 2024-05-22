@@ -1,0 +1,22 @@
+@baseUrl = {{scheme}}://{{host}}/api/{{version}}/status
+
+@contentType = application/json
+
+### Get Modules status
+
+# @name getModulesStatus
+
+GET {{baseUrl}}/module HTTP/1.1
+
+### Get Module bbufe Status
+
+# @name getModuleBbuFeStatus
+
+GET {{baseUrl}}/module/bbufe HTTP/1.1
+
+
+### Get Contact status
+
+# @name getContactStatus
+
+GET {{baseUrl}}/contact/5 HTTP/1.1

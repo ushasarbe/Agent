@@ -29,8 +29,31 @@
     "[X]"
   ],
   "typescript.tsdk": "./node_modules/typescript/lib",
+  "[cpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[c]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[hpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[h]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "rest-client.previewOption": "exchange",
+
   "rest-client.environmentVariables": {
     "$shared": {
+      "version": "v1",
+      "scheme": "https"
+    },
+    "local": {
+      "scheme": "http",
       "host": "localhost:3000"
     }
   }

@@ -2,354 +2,350 @@ import { NextFunction, Request, Response, Router } from 'express';
 import httpStatus from 'http-status-codes';
 
 import { BaseAPIRoute } from '#baseRoutes/baseAPIRoute';
-import { SatFeManager } from '#libs/managers/satFeManager'; 
+import { SatFeManager } from '#libs/managers/satFeManager';
 import { BbuFeManager } from '#libs/managers/bbuFeManager';
-import { BpmsManager } from '#libs/managers/bpmsManager'; 
+import { BpmsManager } from '#libs/managers/bpmsManager';
+
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
 /**
- *
- *
- * @class DemoRoute
+ * @openapi
+ * tags:
+ *   name: Status (V1)
+ *   description: Status for various modules and objects
  */
 export class Status extends BaseAPIRoute {
   /**
    * Constructor
    *
-   * @class UserRoute
+   * @class Status
    * @constructor
    */
-  
-  private SatFeManager: SatFeManager;
-  private BbuFeManager: BbuFeManager;
-  private BpmsManager: BpmsManager;
 
   constructor() {
     super();
-    
-    this.SatFeManager = SatFeManager.getInstance();
-    this.BbuFeManager = BbuFeManager.getInstance();
-    this.BpmsManager = BpmsManager.getInstance();
   }
 
   /**
    * Create the route.
    *
-   * @class DemoRoute
+   * @class Status
    * @method use
    * @static
    */
   public use(router: Router): Router {
-    //router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
-    //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
-    router.get('/contact', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
     router.get('/beam', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
-    router.get('/:module', (req: Request, res: Response, next: NextFunction) => this.getStatus(req, res, next));
-    router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) => this.postContactDesc(req, res, next));
-    router.post('/beam-descriptor', (req: Request, res: Response, next: NextFunction) => this.postBeamDesc(req, res, next));
-    router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) => this.postgwStationDescriptor(req, res, next));
+    router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) =>
+      this.postContactDesc(req, res, next)
+    );
+    router.post('/beam-descriptor', (req: Request, res: Response, next: NextFunction) =>
+      this.postBeamDesc(req, res, next)
+    );
+    router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) =>
+      this.postgwStationDescriptor(req, res, next)
+    );
     //router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
     router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
-    router.post('/bbufe-interface', (req: Request, res: Response, next: NextFunction) => this.postbbufeIntStatus(req, res, next));
-    router.post('/satfe-interface', (req: Request, res: Response, next: NextFunction) => this.postsatfeIntStatus(req, res, next));
-    router.post('/operational', (req: Request, res: Response, next: NextFunction) => this.postoperationalConfig(req, res, next));
+    router.post('/bbufe-interface', (req: Request, res: Response, next: NextFunction) =>
+      this.postbbufeIntStatus(req, res, next)
+    );
+    router.post('/satfe-interface', (req: Request, res: Response, next: NextFunction) =>
+      this.postSatfeIntStatus(req, res, next)
+    );
+    router.post('/operational', (req: Request, res: Response, next: NextFunction) =>
+      this.postOperationalConfig(req, res, next)
+    );
     //router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
-    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTriggerStatus(req, res, next));
-    router.get('/', (req: Request, res: Response, next: NextFunction) => this.getAll(req, res, next)
+    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
+      this.postHandoverTriggerStatus(req, res, next)
+    );
 
-  );
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/contact/{id}:
+     *    get:
+     *      summary: Status for a contact
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Contact ID
+     *          required: true
+     *          type: integer
+     *          minimum: 1
+     *      responses:
+     *        200:
+     *          description: Status of contact
+     */
+    router.get(
+      '/contact/:id',
+      Status.validation.validateParams('/api/v1/status/contact'),
+      (req: Request, res: Response, next: NextFunction) => this.getContact(req, res, next)
+    );
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/module/{module}:
+     *    get:
+     *      summary: Status for specific module
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: module
+     *          in: path
+     *          description: Module name
+     *          required: true
+     *          type: string
+     *          enum:
+     *            - bpmsmanager
+     *            - bbufe
+     *            - satfe
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
+    router.get(
+      '/module/:module',
+      Status.validation.validateParams('/api/v1/status/module'),
+      (req: Request, res: Response, next: NextFunction) => this.getModule(req, res, next)
+    );
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/module:
+     *    get:
+     *      summary: Status for all modules
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
+    router.get('/module', (req: Request, res: Response, next: NextFunction) => this.getModules(req, res, next));
+
     return router;
   }
 
-  private async getStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getStatus';
-    logger.debug("inside get status");
+  private async getModule(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = 'getModule';
+
     try {
-        const module = req.params.module as string;
-        let result;
-        switch (module) {
-            case "satfe":
-                result = await this.SatFeManager.requestStatus();
-                break;
-            case "bbufe":
-                result = await this.BbuFeManager.requestStatus();
+      const module = req.params.module as string;
+      let result;
 
-                break;
-            case "bpmsmanager":
-                result = await this.BpmsManager.requestStatus();
-                break;
-            default:
-                res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid module provided.',module });
-                return;
-        }
+      switch (module) {
+        case 'satfe':
+          result = await SatFeManager.getInstance().requestStatus();
+          break;
 
-        res.json({ data: result });
+        case 'bbufe':
+          result = await BbuFeManager.getInstance().requestStatus();
+          break;
+
+        case 'bpmsmanager':
+          result = await BpmsManager.getInstance().requestStatus();
+          break;
+
+        default:
+          res.status(httpStatus.BAD_REQUEST).json({ message: 'Unknown module provided', module });
+          return;
+      }
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
     } catch (error) {
-        this.defaultError(logger, method, res, error);
+      this.defaultError(logger, method, res, error);
     }
-}
+  }
 
-  private async getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getAll';
+  private async getModules(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = 'getModules';
 
     try {
-        logger.debug("inside getall");
-        // Define an array of asynchronous functions to call getStatus for each module
-        const asyncFunctions = [
-          this.SatFeManager.requestStatus(),
-          this.BbuFeManager.requestStatus(),
-          this.BpmsManager.requestStatus(),
+      let success = true;
+
+      // Define an array of asynchronous functions to call getStatus for each module
+      const asyncFunctions = [
+        SatFeManager.getInstance()
+          .requestStatus()
+          .catch((error) => {
+            success = false;
+            return { message: `satfe ${error.message}` };
+          }),
+        BbuFeManager.getInstance()
+          .requestStatus()
+          .catch((error) => {
+            success = false;
+            return { message: `bbufe ${error.message}` };
+          }),
+        BpmsManager.getInstance()
+          .requestStatus()
+          .catch((error) => {
+            success = false;
+            return { message: `bpmsmanager ${error.message}` };
+          }),
       ];
 
-      const results = await Promise.all(asyncFunctions);
-        logger.debug("after asyncfunction execution");
-        
-        res.json({ success: true, data: results });
+      const result = await Promise.all(asyncFunctions);
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ success, data: result });
     } catch (error) {
-        this.defaultError(logger, method, res, error);
-    } 
-}
-
-private async postContactDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
-
-  try {
-    // Extract data from the request body
-    const postData = req.body;
-    logger.debug("inside post contact desc");
-    logger.debug("value of contct desc", postData);
-    if (!req.body) {
-
-      logger.debug("inside if");
-      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+      this.defaultError(logger, method, res, error);
     }
-    logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestDescriptor("UPDATE_CONTACT", postData);
-    logger.debug("inside postContactDesc value of result", JSON.stringify(result));
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
   }
-}
 
-//getContactSt
-private async getCstatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'get';
-  logger.debug("inside getContact status");
+  private async postContactDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'post';
 
-  try {
-    //const contact_id: string = req.query.contact_id as string;
-    const contactId: string = req.query.id as string;
-     // Check if contact_id is provided
-     logger.debug("value of contact id", contactId);
-     if (!contactId) {
-      return res.status(400).json({ message: 'contact_id is required as a query parameter' });
+    try {
+      const data = req.body;
+
+      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_CONTACT', data);
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
     }
-    const result = await this.BpmsManager.requestStst("STATUS_CONTACT" , contactId);
-    logger.debug("inside postContactSt value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
   }
-}
 
-private async getBstatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'getBstatus';
+  private async getContact(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = 'getContact';
 
-  try {
-    //const beam_id: string = req.query.beam_id as string;
-    const beamId: string = req.query.id as string;
-     // Check if beam_id is provided
-     logger.debug("value of beam id", beamId);
-     if (!beamId) {
-      return res.status(400).json({ message: 'beam_id is required as a query parameter' });
+    try {
+      const id = req.query.id as string;
+
+      const result = await BpmsManager.getInstance().requestStst('STATUS_CONTACT', id);
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
     }
-    const result = await this.BpmsManager.requestStst("STATUS_BEAM" , beamId);
-    logger.debug("inside postBeamSt value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
   }
-}
 
-// private async postContactSt(req: Request, res: Response, next: NextFunction): Promise<any> {
-//   const method = 'post';
+  private async getBstatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'getBstatus';
 
-//   try {
-//     const result = await this.BpmsManager.requestSts("STATUS_CONTACT");
-//     logger.debug("inside postContactSt value of result", result);
-//     res.json({ data: result });
-//   } catch (error) {
-//     this.defaultError(logger, method, res, error);
-//   }
-// }
+    try {
+      const beamId = req.query.id as string;
 
-private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+      const result = await BpmsManager.getInstance().requestStst('STATUS_BEAM', beamId);
 
-  try {
-    // Extract data from the request body
-    const postData = req.body;
-    if (!req.body) {
-      logger.debug("inside if");
-      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
     }
-    logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestDescriptor("UPDATE_BEAM", postData);
-    logger.debug("inside postBeamDesc value of result", JSON.stringify(result));
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
   }
-}
 
-// private async postBeamSt(req: Request, res: Response, next: NextFunction): Promise<any> {
-//   const method = 'post';
+  private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'post';
 
-//   try {
-//     const result = await this.BpmsManager.requestSts("STATUS_BEAM");
-//     logger.debug("inside postBeamSt value of result", result);
-//     res.json({ data: result });
-//   } catch (error) {
-//     this.defaultError(logger, method, res, error);
-//   }
-// }
+    try {
+      // Extract data from the request body
+      const data = req.body;
 
-private async postgwStationDescriptor(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_BEAM', data);
 
-  try {
-    // Extract data from the request body
-    const postData = req.body;
-    if (!req.body) {
-      logger.debug("inside if postgwStationDescriptor");
-      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
     }
-    logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestDescriptor("UPDATE_GWDESC", postData);
-    logger.debug("inside postgwStationDescriptor value of result", JSON.stringify(result));
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
   }
-}
-//postsystemConfig
 
-// private async postsystemConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-//   const method = 'post';
+  private async postgwStationDescriptor(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'post';
 
-//   try {
-//     // Extract data from the request body
-//     const postData = req.body;
-//     if (!req.body) {
-//       logger.debug("inside if postsystemConfig");
-//       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
-//     }
-//     logger.debug("data in post request payload",JSON.stringify(postData));
-//     const result = await this.BpmsManager.requestDescriptor("UPDATE_SYSCONFIG", postData);
-//     logger.debug("inside postsystemConfig value of result", JSON.stringify(result));
-//     res.json({ data: result });
-//   } catch (error) {
-//     this.defaultError(logger, method, res, error);
-//   }
-// }
+    try {
+      const data = req.body;
 
-//postsystemstatus
-private async postsystemStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
+      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_GWDESC', data);
 
-  try {
-    const result = await this.BpmsManager.requestSts("STATUS_SYSTEM");
-    logger.debug("inside postsystemstatus value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
-
-//postbbufeIntStatus
-
-private async postbbufeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
-
-  try {
-    const result = await this.BpmsManager.requestSts("STATUS_BBUFE_INTF");
-    logger.debug("inside postbbufeIntStatus value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
-
-//postsatfeIntStatus
-
-private async postsatfeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
-  console.log("inside post satfe");
-  try {
-    const result = await this.BpmsManager.requestSts("STATUS_SATFE_INTF");
-    logger.debug("inside postsatfeIntStatus value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
-
-//postoperationalConfig
-
-private async postoperationalConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
-
-  try {
-    // Extract data from the request body
-    const postData = req.body;
-    if (!req.body) {
-      logger.debug("inside if postoperationalConfig");
-      return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
     }
-    logger.debug("data in post request payload",JSON.stringify(postData));
-    const result = await this.BpmsManager.requestDescriptor("UPDATE_OPR_CONFIG", postData);
-    logger.debug("inside postoperationalConfig value of result", JSON.stringify(result));
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
+  }
+
+  private async postsystemStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'postsystemStatus';
+
+    try {
+      const result = await BpmsManager.getInstance().requestSts('STATUS_SYSTEM');
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async postbbufeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'postbbufeIntStatus';
+
+    try {
+      const result = await BpmsManager.getInstance().requestSts('STATUS_BBUFE_INTF');
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async postSatfeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'postsatfeIntStatus';
+
+    try {
+      const result = await BpmsManager.getInstance().requestSts('STATUS_SATFE_INTF');
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async postOperationalConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'postOperationalConfig';
+
+    try {
+      const data = req.body;
+
+      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_OPR_CONFIG', data);
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async postHandoverTriggerStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'postHandoverTriggerStatus';
+
+    try {
+      const result = await BpmsManager.getInstance().requestSts('STATUS_HAND_TRIGGER');
+
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
   }
 }
-
-//posthandoverTrigger
-
-// private async posthandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
-//   const method = 'post';
-
-//   try {
-//     // Extract data from the request body
-//     const postData = req.body;
-//     if (!req.body) {
-//       logger.debug("inside if posthandoverTrigger");
-//       return res.status(httpStatus.BAD_REQUEST).json({ message: 'The "data" field is required.' });
-//     }
-//     logger.debug("data in post request payload",JSON.stringify(postData));
-//     const result = await this.BpmsManager.requestDescriptor("UPDATE_HAND_TRIGGER", postData);
-//     logger.debug("inside posthandoverTrigger value of result", JSON.stringify(result));
-//     res.json({ data: result });
-//   } catch (error) {
-//     this.defaultError(logger, method, res, error);
-//   }
-// }
-
-//posthandoverTriggerStatus
-
-private async posthandoverTriggerStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-  const method = 'post';
-
-  try {
-    const result = await this.BpmsManager.requestSts("STATUS_HAND_TRIGGER");
-    logger.debug("inside posthandoverTriggerStatus value of result", result);
-    res.json({ data: result });
-  } catch (error) {
-    this.defaultError(logger, method, res, error);
-  }
-}
-}
-
