@@ -1,0 +1,12 @@
+{
+  "$id": "/api/v1/status/beam",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "/definitions/beam-id"
+    }
+  },
+  "required": ["id"]
+}

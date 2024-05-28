@@ -32,17 +32,13 @@ export class Config extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/contact', (req: Request, res: Response, next: NextFunction) =>
       this.postContactDesc(req, res, next)
     );
-    //router.post('/contactStatus', (req: Request, res: Response, next: NextFunction) => this.postContactSt(req, res, next));
-    //router.get('/cStatus', (req: Request, res: Response, next: NextFunction) => this.getCstatus(req, res, next));
-    router.post('/beam-descriptor', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/beam', (req: Request, res: Response, next: NextFunction) =>
       this.postBeamDesc(req, res, next)
     );
-    //router.post('/beamStatus', (req: Request, res: Response, next: NextFunction) => this.postBeamSt(req, res, next));
-    //router.get('/bStatus', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
-    router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/gwstation', (req: Request, res: Response, next: NextFunction) =>
       this.postgwStationDescriptor(req, res, next)
     );
     router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
@@ -62,8 +58,10 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_CONTACT', postData);
+      const operation = `create:config/contact`;
+      
+      logger.debug("value of operation ", operation);
+      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -77,8 +75,9 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_BEAM', postData);
+      const operation = `create:config/beam`;
+      logger.debug("value of operation ", operation);
+      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -92,8 +91,9 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_GWDESC', postData);
+      const operation = `create:config/gwstation`;
+      logger.debug("value of operation ", operation);
+      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -107,8 +107,9 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_SYSCONFIG', postData);
+      const operation = `create:config/system`;
+      logger.debug("value of operation ", operation);
+      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -122,8 +123,9 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_OPR_CONFIG', postData);
+      const operation = `create:config/operational`;
+      logger.debug("value of operation ", operation);
+      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -137,8 +139,9 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_HAND_TRIGGER', postData);
+      const operation = `create:config/handover-trigger`;
+      logger.debug("value of operation ", operation);
+      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });

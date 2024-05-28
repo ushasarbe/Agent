@@ -35,30 +35,16 @@ export class Status extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    router.get('/beam', (req: Request, res: Response, next: NextFunction) => this.getBstatus(req, res, next));
-    router.post('/contact-descriptor', (req: Request, res: Response, next: NextFunction) =>
-      this.postContactDesc(req, res, next)
+    
+    router.get('/system', (req: Request, res: Response, next: NextFunction) => this.getSystem(req, res, next));
+    router.get('/bbufe-interface', (req: Request, res: Response, next: NextFunction) =>
+      this.getBbufeInterface(req, res, next)
     );
-    router.post('/beam-descriptor', (req: Request, res: Response, next: NextFunction) =>
-      this.postBeamDesc(req, res, next)
+    router.get('/satfe-interface', (req: Request, res: Response, next: NextFunction) =>
+      this.getSatfeInterface(req, res, next)
     );
-    router.post('/gwstation-descriptor', (req: Request, res: Response, next: NextFunction) =>
-      this.postgwStationDescriptor(req, res, next)
-    );
-    //router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
-    router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemStatus(req, res, next));
-    router.post('/bbufe-interface', (req: Request, res: Response, next: NextFunction) =>
-      this.postbbufeIntStatus(req, res, next)
-    );
-    router.post('/satfe-interface', (req: Request, res: Response, next: NextFunction) =>
-      this.postSatfeIntStatus(req, res, next)
-    );
-    router.post('/operational', (req: Request, res: Response, next: NextFunction) =>
-      this.postOperationalConfig(req, res, next)
-    );
-    //router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) => this.posthandoverTrigger(req, res, next));
-    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
-      this.postHandoverTriggerStatus(req, res, next)
+    router.get('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
+      this.getHandoverTrigger(req, res, next)
     );
 
     /**
@@ -87,6 +73,13 @@ export class Status extends BaseAPIRoute {
       Status.validation.validateParams('/api/v1/status/contact'),
       (req: Request, res: Response, next: NextFunction) => this.getContact(req, res, next)
     );
+    router.get(
+      '/beam/:id',
+      Status.validation.validateParams('/api/v1/status/beam'),
+      (req: Request, res: Response, next: NextFunction) => this.getBeam(req, res, next)
+    );
+  
+
 
     /**
      * @openapi
@@ -206,43 +199,13 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async postContactDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'post';
-
-    try {
-      const data = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_CONTACT', data);
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
   private async getContact(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = 'getContact';
 
     try {
-      const id = req.query.id as string;
-
-      const result = await BpmsManager.getInstance().requestStst('STATUS_CONTACT', id);
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async getBstatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'getBstatus';
-
-    try {
-      const beamId = req.query.id as string;
-
-      const result = await BpmsManager.getInstance().requestStst('STATUS_BEAM', beamId);
+      const id = req.params.id as string;
+      const operation = `read:status/contact`;
+      const result = await BpmsManager.getInstance().requestStst(operation, id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -251,14 +214,13 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'post';
+  private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = 'getBeam';
 
     try {
-      // Extract data from the request body
-      const data = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_BEAM', data);
+      const id = req.params.id as string;
+      const operation = `read:status/beam`;
+      const result = await BpmsManager.getInstance().requestStst(operation, id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -267,13 +229,26 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async postgwStationDescriptor(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'post';
+  private async getSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'getSystem';
 
     try {
-      const data = req.body;
+      const operation = `read:status/system`;
+      const result = await BpmsManager.getInstance().requestSts(operation);
 
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_GWDESC', data);
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+    
+  private async getBbufeInterface(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'getBbufeInterface';
+
+    try {
+      const operation = `read:status/bbufe-interface`;
+      const result = await BpmsManager.getInstance().requestSts(operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -282,11 +257,12 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async postsystemStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postsystemStatus';
+  private async getSatfeInterface(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'getSatfeInterface';
 
     try {
-      const result = await BpmsManager.getInstance().requestSts('STATUS_SYSTEM');
+      const operation = `read:status/satfe-interface`;
+      const result = await BpmsManager.getInstance().requestSts(operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -295,52 +271,12 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async postbbufeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postbbufeIntStatus';
+  private async getHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = 'getHandoverTrigger';
 
     try {
-      const result = await BpmsManager.getInstance().requestSts('STATUS_BBUFE_INTF');
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async postSatfeIntStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postsatfeIntStatus';
-
-    try {
-      const result = await BpmsManager.getInstance().requestSts('STATUS_SATFE_INTF');
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async postOperationalConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postOperationalConfig';
-
-    try {
-      const data = req.body;
-
-      const result = await BpmsManager.getInstance().requestDescriptor('UPDATE_OPR_CONFIG', data);
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async postHandoverTriggerStatus(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postHandoverTriggerStatus';
-
-    try {
-      const result = await BpmsManager.getInstance().requestSts('STATUS_HAND_TRIGGER');
+      const operation = `read:status/handover-trigger`;
+      const result = await BpmsManager.getInstance().requestSts(operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });

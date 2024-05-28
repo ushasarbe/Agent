@@ -4,22 +4,26 @@ GET http://localhost:3000/api/v1/status
 ### Status GET Status
 GET http://localhost:3000/api/v1/status/satfe
 
-### STATUS FOR GET CONTACT Status  
-GET http://localhost:3000/api/v1/status/cStatus?contact_id=111
+### STATUS FOR GET CONTACT
+GET http://localhost:3000/api/v1/status/contact/5
 
-### STATUS FOR GET CONTACT Status  
-GET http://localhost:3000/api/v1/status/contact?id=5
+### STATUS FOR GET BEAM
+GET http://localhost:3000/api/v1/status/beam/5
 
-### GET FOR BEAM STATUS 
-GET http://localhost:3000/api/v1/status/bStatus?beam_id=163
-//http://localhost:3000/api/v1/status/beam?id=5
+### STATUS FOR SYSTEM 
+GET http://localhost:3000/api/v1/status/system
 
-### STATUS FOR GET CONTACT Status  
-GET http://localhost:3000/api/v1/status/beam?id=5
+### GET FOR BBUFE INTERFACE STATUS 
+GET http://localhost:3000/api/v1/status/bbufe-interface
 
+### GET FOR SATFE INTERFACE STATUS 
+GET http://localhost:3000/api/v1/status/satfe-interface
+
+### GET FOR HANDOVER TRIGGER STATUS 
+GET http://localhost:3000/api/v1/status/handover-trigger
 
 ### POST FOR BEAM DESCRIPTOR 
-POST http://localhost:3000/api/v1/config/beam-descriptor
+POST http://localhost:3000/api/v1/config/beam
 content-type: application/json
  
 {
@@ -47,19 +51,8 @@ content-type: application/json
 }
 }
 
-
-
-# ### POST FOR CONTACT STATUS 
-# POST http://localhost:3000/api/v1/status/contactStatus
-# content-type: application/json
-
-# ### POST FOR BEAM STATUS 
-# POST http://localhost:3000/api/v1/status/beamStatus
-# content-type: application/json
-
-
 ### POST FOR CONTACT DESCRIPTOR 
-POST http://localhost:3000/api/v1/config/contact-descriptor
+POST http://localhost:3000/api/v1/config/contact
 content-type: application/json
  
 {
@@ -85,7 +78,7 @@ content-type: application/json
 }
 
 ### POST FOR GWSTATION DESCRIPTOR 
-POST http://localhost:3000/api/v1/config/gwstation-descriptor
+POST http://localhost:3000/api/v1/config/gwstation
 content-type: application/json
  
 {
@@ -128,21 +121,6 @@ content-type: application/json
     }
 }
 
-
-### POST FOR SYSTEM STATUS 
-POST http://localhost:3000/api/v1/status/system
-content-type: application/json
-
-
-### POST FOR BBUFE INTERFACE STATUS 
-POST http://localhost:3000/api/v1/status/bbufe-interface
-content-type: application/json
-
-### POST FOR SATFE INTERFACE STATUS 
-POST http://localhost:3000/api/v1/status/satfe-interface
-content-type: application/json
-
-
 ### POST FOR OPERATIONAL CONFIG 
 POST http://localhost:3000/api/v1/config/operational
 content-type: application/json
@@ -153,7 +131,6 @@ content-type: application/json
     "ClearBpmsScheduler": 1
 }
 }
-
 
 ### POST FOR HANDOVER TRIGGER 
 POST http://localhost:3000/api/v1/config/handover-trigger
@@ -168,7 +145,3 @@ content-type: application/json
     "CellOverlapTimerDuration": 200
 }
 }
-
-### POST FOR HANDOVER TRIGGER STATUS 
-POST http://localhost:3000/api/v1/status/handover-trigger
-content-type: application/json

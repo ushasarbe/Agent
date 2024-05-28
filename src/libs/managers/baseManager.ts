@@ -23,16 +23,16 @@ export abstract class BaseManager {
       operation: operation,
       data: data,
     };
-
     return this.sendRequest(message);
   }
 
   protected async sendStatusReqId(operation: string, id: string): Promise<ResponseZeroMQ> {
     const message = {
       operation: operation,
-      id: id,
+      data: {
+        id: parseInt(id, 10), // Convert the id to an integer, if necessary
+      },
     };
-
     return this.sendRequest(message);
   }
 
