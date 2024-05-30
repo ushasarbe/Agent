@@ -8,5 +8,5 @@
       "$ref": "/definitions/beam-id"
     }
   },
-  "required": ["id"]
+  "required": [ "id" ]
 }

@@ -23,10 +23,10 @@ export class BpmsManager extends BaseManager {
   public async requestDescriptor(operation: string, data: any): Promise<ResponseZeroMQ> {
     return this.sendContactReqData(operation, data);
   }
-  public async requestStst(operation: string, id: string): Promise<ResponseZeroMQ> {
-    return this.sendStatusReqId(operation, id);
+  public async requestStatusById(operation: string, id: number): Promise<ResponseZeroMQ> {
+    return this.sendStatusById(operation, id);
   }
-  public async requestSts(operation: string): Promise<ResponseZeroMQ> {
+  public async fetchStatus(operation: string): Promise<ResponseZeroMQ> {
     return this.sendStatusReq(operation);
   }
 }
