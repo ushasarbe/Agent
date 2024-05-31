@@ -212,7 +212,7 @@ export class Status extends BaseAPIRoute {
    */
 
   private async getModule(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getModule';
+    const method = Logger.methodName();
 
     try {
       const module = req.params.module as string;
@@ -274,7 +274,7 @@ export class Status extends BaseAPIRoute {
    */
 
   private async getModules(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getModules';
+    const method = Logger.methodName();
 
     try {
       let success = true;
@@ -353,7 +353,7 @@ export class Status extends BaseAPIRoute {
    */
 
   private async getContact(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getContact';
+    const method = Logger.methodName();
 
     try {
       const crud = {
@@ -413,7 +413,7 @@ export class Status extends BaseAPIRoute {
    */
 
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getBeam';
+    const method = Logger.methodName();
 
     try {
       const id = parseInt(req.params.id as string);
@@ -463,7 +463,7 @@ export class Status extends BaseAPIRoute {
    */
 
   private async getSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'getSystem';
+    const method = Logger.methodName();
 
     try {
       const operation = 'read:status/system';
@@ -477,7 +477,7 @@ export class Status extends BaseAPIRoute {
   }
 
   private async getInterface(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'getInterface';
+    const method = Logger.methodName();
 
     try {
       const interf = req.params.interface as string;
@@ -542,7 +542,7 @@ export class Status extends BaseAPIRoute {
    */
 
   private async getHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'getHandoverTrigger';
+    const method = Logger.methodName();
 
     try {
       const operation = 'read:status/handover-trigger';

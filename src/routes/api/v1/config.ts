@@ -97,7 +97,7 @@ export class Config extends BaseAPIRoute {
 
 
   private async postContact(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postContact';
+    const method = Logger.methodName();
 
     try {
       const postData = req.body;
@@ -151,7 +151,7 @@ export class Config extends BaseAPIRoute {
  */
 
   private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postBeamDesc';
+    const method = Logger.methodName();
 
     try {
       const postData = req.body;
@@ -204,7 +204,7 @@ export class Config extends BaseAPIRoute {
  */
 
   private async postGatewayStation(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postGatewayStation';
+    const method = Logger.methodName();
 
     try {
       const postData = req.body;
@@ -257,7 +257,7 @@ export class Config extends BaseAPIRoute {
  */
 
   private async postsystemConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postsystemConfig';
+    const method = Logger.methodName();
 
     try {
       const postData = req.body;
@@ -311,7 +311,7 @@ export class Config extends BaseAPIRoute {
  */
 
   private async postOperational(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postOperational';
+    const method = Logger.methodName();
 
     try {
       const postData = req.body;
@@ -365,7 +365,7 @@ export class Config extends BaseAPIRoute {
  */
 
   private async postHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = 'postHandoverTrigger';
+    const method = Logger.methodName();
 
     try {
       const postData = req.body;
