@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response, Router } from 'express';
 
-import { BaseAPIRoute } from '#baseRoutes/baseAPIRoute';
 // import { SatFeManager } from '#libs/managers/satFeManager';
 // import { BbuFeManager } from '#libs/managers/bbuFeManager';
+import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { BpmsManager } from '#libs/managers/bpmsManager';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
@@ -100,10 +100,11 @@ export class Config extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
+
       const postData = req.body;
-      const operation = 'create:config/contact';
+      const crud = {...res.locals.crud } as CrudData;
       
-      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -155,8 +156,8 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const operation = 'create:config/beam';
-      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
+      const crud = {...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -208,8 +209,8 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const operation = 'create:config/gwstation';
-      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
+      const crud = {...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -261,8 +262,8 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const operation = 'create:config/system';
-      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
+      const crud = {...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -315,8 +316,8 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const operation = 'create:config/operational';
-      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
+      const crud = {...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -369,8 +370,8 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const operation = 'create:config/handover-trigger';
-      const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
+      const crud = {...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });

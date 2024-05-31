@@ -17,8 +17,6 @@ export class SatFeManager extends BaseManager {
     }
     return SatFeManager.instance;
   }
-
-  public async requestStatus(): Promise<ResponseZeroMQ> {
-    return this.sendStatus();
-  }
+  public requestStatus = async (): Promise<ResponseZeroMQ> => this.sendStatus();
+ 
 }

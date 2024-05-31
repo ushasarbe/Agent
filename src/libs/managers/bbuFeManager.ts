@@ -17,8 +17,6 @@ export class BbuFeManager extends BaseManager {
     }
     return BbuFeManager.instance;
   }
-
-  public async requestStatus(): Promise<ResponseZeroMQ> {
-    return this.sendStatus();
-  }
+  public requestStatus = async (): Promise<ResponseZeroMQ> => this.sendStatus();
+  
 }

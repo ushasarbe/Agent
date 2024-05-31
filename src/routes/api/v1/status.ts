@@ -416,9 +416,12 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const id = parseInt(req.params.id as string);
-      const operation = 'read:status/beam';
-      const result = await BpmsManager.getInstance().requestStatusById(operation, id);
+      const crud = {
+        ...res.locals.crud,
+        data: { id: req.params.id },
+      } as CrudData;
+
+      const result = await BpmsManager.getInstance().requestStatusById(crud.operation, crud.data.id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -466,8 +469,9 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const operation = 'read:status/system';
-      const result = await BpmsManager.getInstance().requestStatusNoId(operation);
+      const crud = {...res.locals.crud } as CrudData;
+
+      const result = await BpmsManager.getInstance().requestStatusNoId(crud.operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -480,6 +484,7 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
+      
       const interf = req.params.interface as string;
       let result;
 
@@ -545,8 +550,8 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const operation = 'read:status/handover-trigger';
-      const result = await BpmsManager.getInstance().requestStatusNoId(operation);
+      const crud = {...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestStatusNoId(crud.operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });

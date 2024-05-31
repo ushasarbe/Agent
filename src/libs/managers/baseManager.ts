@@ -1,5 +1,6 @@
 import { Request } from 'zeromq';
 import { Logger } from '#utils/logger';
+import { CrudData } from '#middleware/crudBuilder';
 import { Endpoint } from '#templates/configuration';
 const logger = new Logger(__filename);
 
@@ -9,6 +10,7 @@ export abstract class BaseManager {
   static readonly name: string = 'unknown';
   readonly server: Endpoint;
 
+  public request = async (data: CrudData): Promise<ResponseZeroMQ> => this.request(data);
   protected constructor(server: Endpoint) {
     this.server = server;
   }
@@ -20,25 +22,9 @@ export abstract class BaseManager {
   }
 
   protected sendContactReqData = async (operation: string, data: any): Promise<ResponseZeroMQ> => this.sendRequest({ operation, data });
+  protected sendStatusById = async (operation: string, id: number): Promise<ResponseZeroMQ> => this.sendRequest({ operation, id });
 
-
-  protected async sendStatusById(operation: string, id: number): Promise<ResponseZeroMQ> {
-    const message = {
-      operation: operation,
-      data: {
-        id
-      },
-    };
-    return this.sendRequest(message);
-  }
-
-  protected async sendStatusReq(operation: string): Promise<ResponseZeroMQ> {
-    const message = {
-      operation: operation,
-    };
-
-    return this.sendRequest(message);
-  }
+  protected sendStatusReq = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
 
   private async sendRequest(message: Object): Promise<ResponseZeroMQ> {
     const method = Logger.methodName();
