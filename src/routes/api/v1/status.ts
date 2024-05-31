@@ -361,7 +361,7 @@ export class Status extends BaseAPIRoute {
         data: { id: req.params.id },
       } as CrudData;
 
-      const result = await BpmsManager.getInstance().requestStatusById(crud.operation, crud.data.id);
+      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -421,7 +421,7 @@ export class Status extends BaseAPIRoute {
         data: { id: req.params.id },
       } as CrudData;
 
-      const result = await BpmsManager.getInstance().requestStatusById(crud.operation, crud.data.id);
+      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -469,9 +469,9 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const crud = {...res.locals.crud } as CrudData;
+      const crud = { ...res.locals.crud } as CrudData;
 
-      const result = await BpmsManager.getInstance().requestStatusNoId(crud.operation);
+      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -484,19 +484,18 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      
       const interf = req.params.interface as string;
       let result;
 
       switch (interf) {
         case 'bbufe':
           const bbufeOperation = 'read:status/bbufe-interface';
-          result = await BpmsManager.getInstance().requestStatusNoId(bbufeOperation);
+          result = await BpmsManager.getInstance().requestStatusOperation(bbufeOperation);
           break;
 
         case 'satfe':
           const satfeOperation = 'read:status/satfe-interface';
-          result = await BpmsManager.getInstance().requestStatusNoId(satfeOperation);
+          result = await BpmsManager.getInstance().requestStatusOperation(satfeOperation);
           break;
 
         default:
@@ -550,8 +549,8 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const crud = {...res.locals.crud } as CrudData;
-      const result = await BpmsManager.getInstance().requestStatusNoId(crud.operation);
+      const crud = { ...res.locals.crud } as CrudData;
+      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });

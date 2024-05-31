@@ -21,8 +21,10 @@ export abstract class BaseManager {
     return this.sendRequest(message);
   }
 
-  protected sendContactReqData = async (operation: string, data: any): Promise<ResponseZeroMQ> => this.sendRequest({ operation, data });
-  protected sendStatusById = async (operation: string, id: number): Promise<ResponseZeroMQ> => this.sendRequest({ operation, id });
+  protected sendContactReqData = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
+    this.sendRequest({ operation, data });
+  protected sendStatusById = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
+    this.sendRequest({ operation, id });
 
   protected sendStatusReq = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
 

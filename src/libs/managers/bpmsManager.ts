@@ -18,10 +18,11 @@ export class BpmsManager extends BaseManager {
     return BpmsManager.instance;
   }
 
-  
   public requestStatus = async (): Promise<ResponseZeroMQ> => this.sendStatus();
-  public requestDescriptor = async (operation: string, data: any): Promise<ResponseZeroMQ> => this.sendContactReqData( operation, data );
-  public requestStatusById = async (operation: string, id: number): Promise<ResponseZeroMQ> => this.sendStatusById( operation, id );
-  public requestStatusNoId = async (operation: string): Promise<ResponseZeroMQ> => this.sendStatusReq( operation );
- 
+  public requestStatusOperation = async (operation: string): Promise<ResponseZeroMQ> => this.sendStatusReq(operation);
+  public requestStatusOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
+    this.sendStatusById(operation, id);
+
+  public requestDescriptor = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
+    this.sendContactReqData(operation, data);
 }
