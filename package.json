@@ -40,10 +40,7 @@
     "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds"
   },
   "pkg": {
-    "scripts": [
-      "build/**/*.js",
-      "build/swagger.json"
-    ],
+    "scripts": [ "build/**/*.js", "build/swagger.json" ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
@@ -52,9 +49,7 @@
       "views/**/*.pug",
       "public/**/*"
     ],
-    "targets": [
-      "node20-linux-arm64"
-    ],
+    "targets": [ "node20-linux-arm64" ],
     "outputPath": "dist"
   },
   "_moduleAliases": {
@@ -88,7 +83,7 @@
     "concurrently": "^8.2.2",
     "cpy-cli": "^5.0.0",
     "cross-env": "^7.0.3",
-    "eslint": "^9.3.0",
+    "eslint": "^8.56.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-prettier": "^5.1.3",

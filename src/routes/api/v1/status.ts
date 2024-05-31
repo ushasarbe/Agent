@@ -469,7 +469,7 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const crud = { ...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
 
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
@@ -549,7 +549,7 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const crud = { ...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
