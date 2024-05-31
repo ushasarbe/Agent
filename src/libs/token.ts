@@ -72,7 +72,7 @@ export class Token {
   }
 
   private static verifyToken(type: TokenType, token: string) {
-    const method = 'verifyToken';
+    const method = Logger.methodName();
 
     return new Promise((resolve, reject) =>
       jwt.verify(token.trim(), Token.tokenSecret(type), (err, decoded) => {
@@ -100,7 +100,7 @@ export class Token {
   }
 
   private static verifyEnvironment(decodedToken) {
-    const method = 'verifyEnvironment';
+    const method = Logger.methodName();
 
     if (decodedToken.environment === environment.env) return Promise.resolve(decodedToken);
 
@@ -120,7 +120,7 @@ export class Token {
   }
 
   private static verifyVersion(decodedToken) {
-    const method = 'verifyVersion';
+    const method = Logger.methodName();
 
     if (!Boolean(decodedToken.version))
       return Promise.reject({

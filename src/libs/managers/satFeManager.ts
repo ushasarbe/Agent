@@ -5,10 +5,11 @@ import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
 export class SatFeManager extends BaseManager {
+  static readonly name: string = 'satfe';
   private static instance: SatFeManager;
 
   public static getInstance(): SatFeManager {
-    const method = 'getInstance';
+    const method = Logger.methodName();
 
     if (!SatFeManager.instance) {
       SatFeManager.instance = new SatFeManager(config.endpoints.satfe);

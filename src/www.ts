@@ -9,8 +9,8 @@ import { environment } from '#utils/environment';
 import { Logger } from '#utils/logger';
 
 const logger = new Logger(__filename);
-logger.info(environment.systemBanner());
-logger.info(environment.configBanner());
+logger.info(Logger.methodName(), environment.systemBanner());
+logger.info(Logger.methodName(), environment.configBanner());
 
 /**
  * Express instance.
@@ -19,7 +19,7 @@ logger.info(environment.configBanner());
  */
 class WWW {
   public static async wwwFactory(): Promise<WWW> {
-    const method = 'wwwFactory';
+    const method = Logger.methodName();
 
     const result = await environment.validateConfig();
 
@@ -63,7 +63,7 @@ class WWW {
    * Event listener for HTTP server "error" event.
    */
   private onError(error): void {
-    const method = 'onError';
+    const method = Logger.methodName();
 
     if (error.syscall !== 'listen') {
       throw error;
@@ -90,10 +90,11 @@ class WWW {
    * Event listener for HTTP server "listening" event.
    */
   private onListening(): void {
+    const method = Logger.methodName();
     const addr = this.httpServer.address();
     const bind = typeof addr === 'string' ? 'pipe ' + addr : 'port ' + (addr ? addr.port : 'Unknown');
 
-    logger.info('Listening on', bind);
+    logger.info(method, 'Listening on %s', bind);
   }
 }
 

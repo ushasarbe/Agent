@@ -6,7 +6,7 @@
   "properties": {
     "module": {
       "type": "string",
-      "enum": [ "bpmsmanager", "bbufe", "satfe" ]
+      "enum": [ "bpms", "bbufe", "satfe" ]
     }
   },
   "required": [ "module" ]

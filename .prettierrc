@@ -1,20 +1,44 @@
 {
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/prettierrc.json",
   "arrowParens": "always",
   "trailingComma": "es5",
   "tabWidth": 2,
   "useTabs": false,
   "overrides": [
     {
-      "files": ["*.css", "*.scss", "*.sass"],
+      "files": ["*.css"],
       "options": {
+        "parser": "css",
+        "singleQuote": true
+      }
+    },
+    {
+      "files": ["*.scss"],
+      "options": {
+        "parser": "scss",
         "singleQuote": true
       }
     },
     {
       "files": ["*.ts", "*.tsx", "*.js", "*.jsx"],
       "options": {
+        "parser": "typescript",
         "singleQuote": true,
         "printWidth": 120
+      }
+    },
+    {
+      "files": ["*.json"],
+      "options": {
+        "parser": "json",
+        "bracketSpacing": true
+      }
+    },
+    {
+      "files": ["*.jsonc"],
+      "options": {
+        "parser": "jsonc",
+        "bracketSpacing": true
       }
     }
   ]

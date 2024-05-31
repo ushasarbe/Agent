@@ -5,10 +5,11 @@ import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
 export class BbuFeManager extends BaseManager {
+  static readonly name: string = 'bbufe';
   private static instance: BbuFeManager;
 
   public static getInstance(): BbuFeManager {
-    const method = 'getInstance';
+    const method = Logger.methodName();
 
     if (!BbuFeManager.instance) {
       BbuFeManager.instance = new BbuFeManager(config.endpoints.bbufe);

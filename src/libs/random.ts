@@ -11,7 +11,7 @@ export class Random {
   private static readonly random = new RandomJS(nodeCrypto);
 
   public static generate(randomType: RandomType, length?: number): string {
-    const method = 'generate';
+    const method = Logger.methodName();
 
     switch (randomType) {
       case RandomType.RandomString:

@@ -5,10 +5,11 @@ import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
 export class BpmsManager extends BaseManager {
+  static readonly name: string = 'bpms';
   private static instance: BpmsManager;
 
   public static getInstance(): BpmsManager {
-    const method = 'getInstance';
+    const method = Logger.methodName();
 
     if (!BpmsManager.instance) {
       BpmsManager.instance = new BpmsManager(config.endpoints.bpms);

@@ -32,7 +32,7 @@ export class Schemas {
   private static cache = [];
 
   public static validate(validate: string) {
-    const method = 'validateData';
+    const method = Logger.methodName();
 
     return (
       this.cache[validate] ||
@@ -62,7 +62,7 @@ export class Schemas {
   }
 
   private loadSchemas() {
-    const method = 'Validation';
+    const method = Logger.methodName();
 
     const schemasPath = path.join(appRoot.path, 'schemas');
 

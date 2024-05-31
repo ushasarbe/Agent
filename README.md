@@ -41,7 +41,8 @@ We have few GET request and few POST request as per our recent requirement.
 
 ### GET API
 
-1. REST API for each element (bpms, satfe and bbufe) have a GET /status API which should get a status JSON from each element over ZMQ and just return it for now. So user needs to hit this url
+1. REST API for each element (bpms, satfe and bbufe) have a GET /status API which should get a status JSON from each
+   element over ZMQ and just return it for now. So user needs to hit this url
 
    ```http
    ### Status GET All Status
@@ -50,7 +51,8 @@ We have few GET request and few POST request as per our recent requirement.
 
    without any request payload(means no any additional data needs to be provided to hit the URL)
 
-   Hitting the above get URL will simply return the user a json response that means user got connected to all the module(i.e satfe, bbufe,bpms manager).
+   Hitting the above get URL will simply return the user a json response that means user got connected to all the module
+   (i.e `satfe`, `bbufe`,`bpms`).
 
 2. Similarly we have one more GET API for establishing the connection with individual module at a time.
 
@@ -58,7 +60,8 @@ We have few GET request and few POST request as per our recent requirement.
    GET http://localhost:3000/api/v1/status/satfe
    ```
 
-   User needs to hit the above url in case he/she wants to get connected to satfe and if he/she wants to get connected with bbufe so user needs to replace satfe with bbufe to get connected to the module.
+   User needs to hit the above url in case he/she wants to get connected to satfe and if he/she wants to get connected
+   with bbufe so user needs to replace satfe with bbufe to get connected to the module.
    Same is applicable for bpms manager as well.
 
    In this case also no any additional data needs to be provided to hit the URL.

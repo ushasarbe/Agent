@@ -6,6 +6,7 @@ const logger = new Logger(__filename);
 export type ResponseZeroMQ = Object | undefined;
 
 export abstract class BaseManager {
+  static readonly name: string = 'unknown';
   readonly server: Endpoint;
 
   protected constructor(server: Endpoint) {
@@ -40,7 +41,7 @@ export abstract class BaseManager {
   }
 
   private async sendRequest(message: Object): Promise<ResponseZeroMQ> {
-    const method = 'sendRequest';
+    const method = Logger.methodName();
 
     const request = new Request({
       ...(this.server.connect_timeout && { connectTimeout: this.server.connect_timeout }),

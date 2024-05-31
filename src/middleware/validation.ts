@@ -12,7 +12,7 @@ export class Validation {
   private static cacheBody = [];
 
   public static validateHeaders(validate: string) {
-    const method = 'validateQuery';
+    const method = Logger.methodName();
 
     return (
       this.cacheHeaders[validate] ||
@@ -38,7 +38,7 @@ export class Validation {
   }
 
   public static validateQuery(validate: string) {
-    const method = 'validateQuery';
+    const method = Logger.methodName();
 
     return (
       this.cacheQuery[validate] ||
@@ -64,7 +64,7 @@ export class Validation {
   }
 
   public static validateParams(validate: string) {
-    const method = 'validateParams';
+    const method = Logger.methodName();
 
     return (
       this.cacheQuery[validate] ||
@@ -90,7 +90,7 @@ export class Validation {
   }
 
   public static validateBody(validate: string) {
-    const method = 'validateBody';
+    const method = Logger.methodName();
 
     return (
       this.cacheBody[validate] ||

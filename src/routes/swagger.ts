@@ -38,7 +38,7 @@ export class SwaggerRoute extends BaseRoute {
   constructor() {
     super();
 
-    const method = 'constructor';
+    const method = Logger.methodName();
 
     if (environment.packaged) {
       const specFile = path.join(appRoot.path, 'build', 'swagger.json');

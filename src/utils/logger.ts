@@ -79,7 +79,32 @@ export class Logger {
 
   private profilingTimers = {};
 
-  public logTrace(level: string, method: string, ...args) {
+  public static methodName(): string {
+    const stackReg = /at (\w+|new)[\.|\s]?(\w+|\<anonymous\>)/i;
+
+    const stackPosition = 2;
+
+    const stackList = (new Error().stack || '').split('\n');
+    if (stackList.length <= stackPosition) {
+      return 'ERROR unknown';
+    }
+
+    const currentMethod = stackList[stackPosition];
+    const methodName = stackReg.exec(currentMethod);
+
+    if (!methodName || methodName.length < 3) return `FIXME ${currentMethod}`;
+
+    switch (methodName[1]) {
+      case 'Object':
+        return '<node.js>'; // `run_main` of Node.JS
+
+      case 'new': // Constructor in case we want to format differently
+      default:
+        return methodName[2];
+    }
+  }
+
+  public logTrace(level: string, method: string, ...args: any) {
     const stackInfo = getStackInfo();
     const message = args.shift() || '';
 
@@ -90,12 +115,12 @@ export class Logger {
     );
   }
 
-  public log(level: string, method: string, ...args) {
+  public log(level: string, method: string, ...args: any) {
     if (this.stackTrace) {
       this.logTrace(level, method, ...args);
     } else {
       const message = args.shift() || '';
-      logger.log(level, `[${this.moduleName}] ${method} ${message}`, ...args);
+      logger.log(level, `[${this.moduleName}] (${method}) ${message}`, ...args);
     }
   }
 
