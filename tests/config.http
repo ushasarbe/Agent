@@ -1,0 +1,41 @@
+@baseUrl = {{scheme}}://{{host}}/api/{{version}}/config
+
+@contentType = application/json
+
+### Post Contact Config
+
+# @name postContact
+
+POST {{baseUrl}}/contact HTTP/1.1
+
+### Post Beam config
+
+# @name postBeamConfig
+
+POST {{baseUrl}}/beam HTTP/1.1
+
+
+### Post GatewayStation config
+
+# @name postGateway
+
+POST {{baseUrl}}/gateway-station HTTP/1.1
+
+
+### Post System config
+
+# @name postSystem
+
+POST {{baseUrl}}/system HTTP/1.1
+
+
+### Post Operational config
+
+# @name postOperational
+POST {{baseUrl}}/operational HTTP/1.1
+
+
+### Post HandoverTrigger config
+
+# @name postHandoverTrigger
+POST {{baseUrl}}/handover-trigger HTTP/1.1

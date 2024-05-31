@@ -35,99 +35,6 @@ export class Status extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    
-    router.get('/system', (req: Request, res: Response, next: NextFunction) => this.getSystem(req, res, next));
-    router.get('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
-      this.getHandoverTrigger(req, res, next)
-    );
-
-
-     /**
-     * @openapi
-     *
-     *  /api/v1/status/interface/{interface}:
-     *    get:
-     *      summary: Status for specific module
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: module
-     *          in: path
-     *          description: Module name
-     *          required: true
-     *          type: string
-     *          enum:
-     *            - bpmsmanager
-     *            - bbufe
-     *            - satfe
-     *      responses:
-     *        200:
-     *          description: Status of module
-     */
-        router.get(
-          '/interface/:interf',
-          Status.validation.validateParams('/api/v1/status/interface'),
-          (req: Request, res: Response, next: NextFunction) => this.getInterface(req, res, next)
-        );
-
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/contact/{id}:
-     *    get:
-     *      summary: Status for a contact
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: id
-     *          in: path
-     *          description: Contact ID
-     *          required: true
-     *          type: integer
-     *          minimum: 1
-     *      responses:
-     *        200:
-     *          description: Status of contact
-     */
-    router.get(
-      '/contact/:id',
-      Status.validation.validateParams('/api/v1/status/contact'),
-      (req: Request, res: Response, next: NextFunction) => this.getContact(req, res, next)
-    );
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/beam/{id}:
-     *    get:
-     *      summary: Status for a beam
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: id
-     *          in: path
-     *          description: Beam ID
-     *          required: true
-     *          type: integer
-     *          minimum: 1
-     *      responses:
-     *        200:
-     *          description: Status of beam
-     */
-
-    router.get(
-      '/beam/:id',
-      Status.validation.validateParams('/api/v1/status/beam'),
-      (req: Request, res: Response, next: NextFunction) => this.getBeam(req, res, next)
-    );
-
     /**
      * @openapi
      *
@@ -160,6 +67,95 @@ export class Status extends BaseAPIRoute {
 
 
     router.get('/module', (req: Request, res: Response, next: NextFunction) => this.getModules(req, res, next));
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/contact/{id}:
+     *    get:
+     *      summary: Status for a contact
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Contact ID
+     *          required: true
+     *          type: integer
+     *          minimum: 1
+     *      responses:
+     *        200:
+     *          description: Status of contact
+     */
+      router.get(
+          '/contact/:id',
+          Status.validation.validateParams('/api/v1/status/contact'),
+          (req: Request, res: Response, next: NextFunction) => this.getContact(req, res, next)
+       );
+    
+       /**
+      * @openapi
+      *
+      *  /api/v1/status/beam/{id}:
+      *    get:
+      *      summary: Status for a beam
+      *      tags:
+      *        - Status (v1)
+      *      produces:
+      *        - application/json
+      *      parameters:
+      *        - name: id
+      *          in: path
+      *          description: Beam ID
+      *          required: true
+      *          type: integer
+      *          minimum: 1
+      *      responses:
+      *        200:
+      *          description: Status of beam
+      */
+       router.get(
+        '/beam/:id',
+        Status.validation.validateParams('/api/v1/status/beam'),
+        (req: Request, res: Response, next: NextFunction) => this.getBeam(req, res, next)
+      );
+
+      router.get('/system', (req: Request, res: Response, next: NextFunction) => this.getSystem(req, res, next));
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/interface/{interface}:
+     *    get:
+     *      summary: Status for specific module
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: module
+     *          in: path
+     *          description: Module name
+     *          required: true
+     *          type: string
+     *          enum:
+     *            - bpmsmanager
+     *            - bbufe
+     *            - satfe
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
+      router.get(
+      '/interface/:interface',
+      Status.validation.validateParams('/api/v1/status/interface'),
+      (req: Request, res: Response, next: NextFunction) => this.getInterface(req, res, next)
+    );
+  
+      router.get('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
+        this.getHandoverTrigger(req, res, next)
+      );
 
     return router;
   }
@@ -361,8 +357,6 @@ export class Status extends BaseAPIRoute {
     try {
       const id = parseInt(req.params.id as string);
       const operation = 'read:status/contact';
-      logger.debug('value of id is', id);
-      logger.debug('value of operation is ', operation);
       const result = await BpmsManager.getInstance().requestStatusById(operation, id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -421,8 +415,6 @@ export class Status extends BaseAPIRoute {
     try {
       const id = parseInt(req.params.id as string);
       const operation = 'read:status/beam';
-      logger.debug('value of id is', id);
-      logger.debug('value of operation is ', operation);
       const result = await BpmsManager.getInstance().requestStatusById(operation, id);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -473,9 +465,7 @@ export class Status extends BaseAPIRoute {
 
     try {
       const operation = 'read:status/system';
-      //logger.debug("value of id is", id);
-      logger.debug('value of operation is ', operation);
-      const result = await BpmsManager.getInstance().fetchStatus(operation);
+      const result = await BpmsManager.getInstance().requestStatusNoId(operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
@@ -488,21 +478,19 @@ export class Status extends BaseAPIRoute {
     const method = 'getInterface';
   
     try {
-      const interf = req.params.interf as string;
+      const interf = req.params.interface as string;   
       let result;
   
       switch (interf) {
   
-        case 'bbufe-interface':
+        case 'bbufe':
           const bbufeOperation = 'read:status/bbufe-interface';
-          logger.debug('value of operation is ', bbufeOperation);
-          result = await BpmsManager.getInstance().fetchStatus(bbufeOperation);
+          result = await BpmsManager.getInstance().requestStatusNoId(bbufeOperation);
           break;
   
-        case 'satfe-interface':
+        case 'satfe':
           const satfeOperation = 'read:status/satfe-interface';
-          logger.debug('value of operation is ', satfeOperation);
-          result = await BpmsManager.getInstance().fetchStatus(satfeOperation);
+          result = await BpmsManager.getInstance().requestStatusNoId(satfeOperation);
           break;
   
         default:
@@ -559,9 +547,7 @@ export class Status extends BaseAPIRoute {
 
     try {
       const operation = 'read:status/handover-trigger';
-      //logger.debug("value of id is", id);
-      logger.debug('value of operation is ', operation);
-      const result = await BpmsManager.getInstance().fetchStatus(operation);
+      const result = await BpmsManager.getInstance().requestStatusNoId(operation);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });

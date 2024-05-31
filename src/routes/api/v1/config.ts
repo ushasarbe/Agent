@@ -103,7 +103,6 @@ export class Config extends BaseAPIRoute {
       const postData = req.body;
       const operation = 'create:config/contact';
       
-      logger.debug('value of operation ', operation);
       const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -157,7 +156,6 @@ export class Config extends BaseAPIRoute {
     try {
       const postData = req.body;
       const operation = 'create:config/beam';
-      logger.debug('value of operation ', operation);
       const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -211,7 +209,6 @@ export class Config extends BaseAPIRoute {
     try {
       const postData = req.body;
       const operation = 'create:config/gwstation';
-      logger.debug('value of operation ', operation);
       const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -265,7 +262,6 @@ export class Config extends BaseAPIRoute {
     try {
       const postData = req.body;
       const operation = 'create:config/system';
-      logger.debug('value of operation ', operation);
       const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -320,7 +316,6 @@ export class Config extends BaseAPIRoute {
     try {
       const postData = req.body;
       const operation = 'create:config/operational';
-      logger.debug('value of operation ', operation);
       const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -375,7 +370,6 @@ export class Config extends BaseAPIRoute {
     try {
       const postData = req.body;
       const operation = 'create:config/handover-trigger';
-      logger.debug('value of operation ', operation);
       const result = await BpmsManager.getInstance().requestDescriptor(operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
