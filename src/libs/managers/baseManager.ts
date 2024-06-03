@@ -15,18 +15,18 @@ export abstract class BaseManager {
     this.server = server;
   }
 
-  protected async sendStatus(): Promise<any> {
+  protected async sendGetConfig(): Promise<any> {
     const message = { operation: 'getconfig' };
 
     return this.sendRequest(message);
   }
 
-  protected sendContactReqData = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
+  protected sendRequestOperationData = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
     this.sendRequest({ operation, data });
-  protected sendStatusById = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
+  protected sendRequestOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
     this.sendRequest({ operation, id });
 
-  protected sendStatusReq = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
+  protected sendRequestOperation = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
 
   private async sendRequest(message: Object): Promise<ResponseZeroMQ> {
     const method = Logger.methodName();

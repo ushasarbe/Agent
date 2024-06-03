@@ -62,7 +62,6 @@ export class Status extends BaseAPIRoute {
     router.get(
       '/module/:module',
       Status.validation.validateParams('/api/v1/status/module'),
-      Status.crud.extractCrud(),
       (req: Request, res: Response, next: NextFunction) => this.getModule(req, res, next)
     );
 
@@ -124,7 +123,7 @@ export class Status extends BaseAPIRoute {
       (req: Request, res: Response, next: NextFunction) => this.getBeam(req, res, next)
     );
 
-    router.get('/system', (req: Request, res: Response, next: NextFunction) => this.getSystem(req, res, next));
+    router.get('/system', Status.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) => this.getSystem(req, res, next));
     /**
      * @openapi
      *
@@ -152,10 +151,11 @@ export class Status extends BaseAPIRoute {
     router.get(
       '/interface/:interface',
       Status.validation.validateParams('/api/v1/status/interface'),
+      Status.crud.extractCrud(),
       (req: Request, res: Response, next: NextFunction) => this.getInterface(req, res, next)
     );
 
-    router.get('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
+    router.get('/handover', Status.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.getHandoverTrigger(req, res, next)
     );
 

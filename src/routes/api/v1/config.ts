@@ -32,21 +32,22 @@ export class Config extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    router.post('/contact', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/contact', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postContact(req, res, next)
     );
-    router.post('/beam', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/beam', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postBeamDesc(req, res, next)
     );
-    router.post('/gateway-station', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/gateway',Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postGatewayStation(req, res, next)
     );
-    router.post('/system', (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
+    router.post('/system', 
+    Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
 
-    router.post('/operational', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/operational', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postOperational(req, res, next)
     );
-    router.post('/handover-trigger', (req: Request, res: Response, next: NextFunction) =>
+    router.post('/handover', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postHandoverTrigger(req, res, next)
     );
 
@@ -102,10 +103,8 @@ export class Config extends BaseAPIRoute {
     try {
 
       const postData = req.body;
-      const crud = {...res.locals.crud } as CrudData;
-      
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
     } catch (error) {
@@ -156,7 +155,7 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const crud = {...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -209,7 +208,7 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const crud = {...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -262,7 +261,7 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const crud = {...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -316,7 +315,7 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const crud = {...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
@@ -370,7 +369,7 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      const crud = {...res.locals.crud } as CrudData;
+      const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
