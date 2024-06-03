@@ -1,6 +1,6 @@
 {
   "name": "bpms-webserver",
-  "version": "0.0.4",
+  "version": "1.0.0",
   "description": "BPMS REST API WebServer",
   "main": "build/www.js",
   "bin": "build/www.js",
