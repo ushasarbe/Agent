@@ -2,6 +2,8 @@ import { Response } from 'express';
 import httpStatus from 'http-status-codes';
 
 import { Validation } from '#middleware/validation';
+import { CrudBuilder } from '#middleware/crudBuilder';
+export { CrudData } from '#middleware/crudBuilder';
 
 import { BaseRoute } from '#baseRoutes/baseRoute';
 export { AuthenticationData } from '#baseRoutes/baseRoute';
@@ -15,6 +17,7 @@ import { Logger } from '#utils/logger';
  */
 export class BaseAPIRoute extends BaseRoute {
   protected static readonly validation = Validation;
+  protected static readonly crud = CrudBuilder;
 
   /**
    * Constructor

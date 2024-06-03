@@ -1,0 +1,58 @@
+import { NextFunction, Request, Response } from 'express';
+import httpStatus from 'http-status-codes';
+
+import { Logger } from '#utils/logger';
+const logger = new Logger(__filename);
+
+export type CrudData = Readonly<{
+  operation: string;
+  version: number;
+  data: any;
+}>;
+
+export class CrudBuilder {
+  static readonly crudRegEx = RegExp(/^\/api\/v(\d+)\/(\S+)/i);
+
+  public static extractCrud() {
+    return (req: Request, res: Response, next: NextFunction): void => {
+      const method = Logger.methodName();
+      const data = CrudBuilder.crudRegEx.exec(req.originalUrl);
+      // const method_ = req.method;
+
+      if (!data) {
+        logger.warn(method, `Invalid url: ${req.originalUrl}`);
+        res.status(httpStatus.EXPECTATION_FAILED).json({
+          message: 'error-invalid-crud-api-url',
+        });
+        return;
+      }
+
+      switch (req.method) {
+        case 'POST':
+          res.locals.crud = { operation: `create:${data[2]}`, version: parseInt(data[1]) } as CrudData;
+          break;
+
+        case 'GET':
+          res.locals.crud = { operation: `read:${data[2]}`, version: parseInt(data[1]) } as CrudData;
+          break;
+
+        case 'PUT':
+          res.locals.crud = { operation: `update:${data[2]}`, version: parseInt(data[1]) } as CrudData;
+          break;
+
+        case 'DELETE':
+          res.locals.crud = { operation: `delete:${data[2]}`, version: parseInt(data[1]) } as CrudData;
+          break;
+
+        default:
+          logger.warn(method, `Invalid HTTP method: ${req.method}`);
+          res.status(httpStatus.NOT_IMPLEMENTED).json({
+            message: 'error-invalid-crud-api-method',
+          });
+          return;
+      }
+
+      next();
+    };
+  }
+}

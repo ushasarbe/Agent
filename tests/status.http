@@ -1,0 +1,50 @@
+@baseUrl = {{scheme}}://{{host}}/api/{{version}}/status
+
+@contentType = application/json
+
+### Get Modules status
+
+# @name getModulesStatus
+
+GET {{baseUrl}}/module HTTP/1.1
+
+### Get Module bbufe Status
+
+# @name getModuleBbuFeStatus
+
+GET {{baseUrl}}/module/bbufe HTTP/1.1
+
+
+### Get Contact status
+
+# @name getContactStatus
+
+GET {{baseUrl}}/contact/5 HTTP/1.1
+
+
+### Get Beam status
+
+# @name getBeamStatus
+
+GET {{baseUrl}}/beam/5 HTTP/1.1
+
+
+### Get System status
+
+# @name getSystemStatus
+
+GET {{baseUrl}}/system HTTP/1.1
+
+
+### Get Interface status
+
+# @name getInterfaceStatus
+
+GET {{baseUrl}}/interface/satfe HTTP/1.1
+
+
+### Get Handover Trigger status
+
+# @name getHandoverTriggerStatus
+
+GET {{baseUrl}}/handover-trigger HTTP/1.1

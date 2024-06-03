@@ -10,7 +10,7 @@ export interface AuthenticationData {}
 
 export class Authentication {
   public static async verify(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = 'verify';
+    const method = Logger.methodName();
     const token = req.headers['x-auth-token'] as string;
 
     if (!token) {

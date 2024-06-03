@@ -1,0 +1,13 @@
+{
+  "$id": "/api/v1/status/interface",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "interface": {
+      "type": "string",
+      "enum": [ "bbufe", "satfe" ]
+    }
+  },
+  "required": [ "interface" ]
+}

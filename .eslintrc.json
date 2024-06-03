@@ -8,10 +8,7 @@
     "project": "tsconfig.json",
     "sourceType": "module"
   },
-  "extends": [ // "plugin:@typescript-eslint/recommended",
-    "prettier",
-    "prettier/@typescript-eslint"
-  ],
+  "extends": [ "prettier" ],
   "plugins": [ "@typescript-eslint", "eslint-plugin-import" ],
   "rules": {
     "@typescript-eslint/interface-name-prefix": "off",
@@ -65,6 +62,7 @@
       "error",
       {
         "allow": [
+          "module-alias/register",
           "#baseRoutes/*",
           "#libs/*",
           "#logic/*",

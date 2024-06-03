@@ -1,0 +1,17 @@
+{
+  "secrets": {
+    "auth": "DO NOT USE IN PRODUCTION Big Secret auth",
+    "secret": "DO NOT USE IN PRODUCTION Big Secret secret"
+  },
+  "endpoints": {
+    "bpms": {
+      "uri": "tcp://localhost:5555"
+    },
+    "satfe": {
+      "uri": "tcp://localhost:5556"
+    },
+    "bbufe": {
+      "uri": "tcp://localhost:5557"
+    }
+  }
+}

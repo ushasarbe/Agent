@@ -1,0 +1,47 @@
+import { Request } from 'zeromq';
+import { Logger } from '#utils/logger';
+import { CrudData } from '#middleware/crudBuilder';
+import { Endpoint } from '#templates/configuration';
+const logger = new Logger(__filename);
+
+export type ResponseZeroMQ = Object | undefined;
+
+export abstract class BaseManager {
+  static readonly name: string = 'unknown';
+  readonly server: Endpoint;
+
+  public request = async (data: CrudData): Promise<ResponseZeroMQ> => this.request(data);
+  protected constructor(server: Endpoint) {
+    this.server = server;
+  }
+
+  protected async sendGetConfig(): Promise<any> {
+    const message = { operation: 'getconfig' };
+
+    return this.sendRequest(message);
+  }
+
+  protected sendRequestOperationData = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
+    this.sendRequest({ operation, data });
+  protected sendRequestOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
+    this.sendRequest({ operation, id });
+
+  protected sendRequestOperation = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
+
+  private async sendRequest(message: Object): Promise<ResponseZeroMQ> {
+    const method = Logger.methodName();
+
+    const request = new Request({
+      ...(this.server.connect_timeout && { connectTimeout: this.server.connect_timeout }),
+      ...(this.server.receive_timeout && { receiveTimeout: this.server.receive_timeout }),
+    });
+
+    request.connect(this.server.uri);
+    logger.silly(method, 'Client is connected to %s', this.server.uri);
+
+    await request.send(JSON.stringify(message));
+
+    const [response] = await request.receive();
+    return JSON.parse(response.toString('utf-8'));
+  }
+}
