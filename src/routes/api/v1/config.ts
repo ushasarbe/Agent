@@ -38,7 +38,7 @@ export class Config extends BaseAPIRoute {
     router.post('/beam', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postBeamDesc(req, res, next)
     );
-    router.post('/gateway',Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
+    router.post('/gateway-station',Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postGatewayStation(req, res, next)
     );
     router.post('/system', 
@@ -47,7 +47,7 @@ export class Config extends BaseAPIRoute {
     router.post('/operational', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postOperational(req, res, next)
     );
-    router.post('/handover', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
+    router.post('/handover-trigger', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.postHandoverTrigger(req, res, next)
     );
 

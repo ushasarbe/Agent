@@ -155,7 +155,7 @@ export class Status extends BaseAPIRoute {
       (req: Request, res: Response, next: NextFunction) => this.getInterface(req, res, next)
     );
 
-    router.get('/handover', Status.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
+    router.get('/handover-trigger', Status.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
       this.getHandoverTrigger(req, res, next)
     );
 
