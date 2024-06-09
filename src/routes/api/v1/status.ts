@@ -12,7 +12,7 @@ const logger = new Logger(__filename);
 /**
  * @openapi
  * tags:
- *   name: Status (V1)
+ *   name: Status (v1)
  *   description: Status for various modules and objects
  */
 export class Status extends BaseAPIRoute {
@@ -40,7 +40,7 @@ export class Status extends BaseAPIRoute {
      *
      *  /api/v1/status/module/{module}:
      *    get:
-     *      summary: Status for specific module
+     *      summary: Status for all modules
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -50,22 +50,73 @@ export class Status extends BaseAPIRoute {
      *          in: path
      *          description: Module name
      *          required: true
-     *          type: string
-     *          enum:
-     *            - bpms
-     *            - bbufe
-     *            - satfe
+     *          schema:
+     *            type: string
+     *            enum:
+     *              - bpms
+     *              - bbufe
+     *              - satfe
      *      responses:
      *        200:
      *          description: Status of module
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the module
+     *        400:
+     *          description: Bad Request - Unknown module provided
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *                  module:
+     *                    type: string
+     *                    description: Provided module name
+     *        500:
+     *          description: Internal Server Error
      */
-    router.get(
-      '/module/:module',
-      Status.validation.validateParams('/api/v1/status/module'),
-      (req: Request, res: Response, next: NextFunction) => this.getModule(req, res, next)
+    router.get('/module/:module', Status.validation.validateParams('/api/v1/status/module'), (req, res, next) =>
+      this.getModule(req, res, next)
     );
 
-    router.get('/module', (req: Request, res: Response, next: NextFunction) => this.getModules(req, res, next));
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/modules:
+     *    get:
+     *      summary: Get status for all modules
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of all modules
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  success:
+     *                    type: boolean
+     *                    description: Indicates if all module status requests were successful
+     *                  data:
+     *                    type: array
+     *                    items:
+     *                      type: object
+     *                      description: The status data of each module or error message if failed
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.get('/module', (req, res, next) => this.getModules(req, res, next));
 
     /**
      * @openapi
@@ -73,6 +124,10 @@ export class Status extends BaseAPIRoute {
      *  /api/v1/status/contact/{id}:
      *    get:
      *      summary: Status for a contact
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Contact Status
+     *        - Status: No known issues
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -80,19 +135,39 @@ export class Status extends BaseAPIRoute {
      *      parameters:
      *        - name: id
      *          in: path
-     *          description: Contact ID
+     *          description: Unique global contact id
      *          required: true
      *          type: integer
-     *          minimum: 1
+     *          example: 1
      *      responses:
      *        200:
-     *          description: Status of contact
+     *          description: Status of the contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the contact
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
      */
     router.get(
       '/contact/:id',
       Status.validation.validateParams('/api/v1/status/contact'),
       Status.crud.extractCrud(),
-      (req: Request, res: Response, next: NextFunction) => this.getContact(req, res, next)
+      (req, res, next) => this.getContact(req, res, next)
     );
 
     /**
@@ -100,7 +175,7 @@ export class Status extends BaseAPIRoute {
      *
      *  /api/v1/status/beam/{id}:
      *    get:
-     *      summary: Status for a beam
+     *      summary: Get status for a specific beam
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -110,20 +185,74 @@ export class Status extends BaseAPIRoute {
      *          in: path
      *          description: Beam ID
      *          required: true
-     *          type: integer
-     *          minimum: 1
+     *          schema:
+     *            type: string
      *      responses:
      *        200:
-     *          description: Status of beam
+     *          description: Status of the beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the beam
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
      */
     router.get(
       '/beam/:id',
       Status.validation.validateParams('/api/v1/status/beam'),
       Status.crud.extractCrud(),
-      (req: Request, res: Response, next: NextFunction) => this.getBeam(req, res, next)
+      (req, res, next) => this.getBeam(req, res, next)
     );
 
-    router.get('/system', Status.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) => this.getSystem(req, res, next));
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/system:
+     *    get:
+     *      summary: Get status for the entire system
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the system
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the system
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.get('/system', Status.crud.extractCrud(), (req, res, next) => this.getSystem(req, res, next));
     /**
      * @openapi
      *
@@ -152,64 +281,50 @@ export class Status extends BaseAPIRoute {
       '/interface/:interface',
       Status.validation.validateParams('/api/v1/status/interface'),
       Status.crud.extractCrud(),
-      (req: Request, res: Response, next: NextFunction) => this.getInterface(req, res, next)
+      (req, res, next) => this.getInterface(req, res, next)
     );
 
-    router.get('/handover-trigger', Status.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/handover-trigger:
+     *    get:
+     *      summary: Get status for the handover trigger
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the handover trigger
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the handover trigger
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+
+    router.get('/handover-trigger', Status.crud.extractCrud(), (req, res, next) =>
       this.getHandoverTrigger(req, res, next)
     );
 
     return router;
   }
-
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/module/{module}:
-   *    get:
-   *      summary: Status for all modules
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *      parameters:
-   *        - name: module
-   *          in: path
-   *          description: Module name
-   *          required: true
-   *          schema:
-   *            type: string
-   *            enum:
-   *              - bpms
-   *              - bbufe
-   *              - satfe
-   *      responses:
-   *        200:
-   *          description: Status of module
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the module
-   *        400:
-   *          description: Bad Request - Unknown module provided
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *                  module:
-   *                    type: string
-   *                    description: Provided module name
-   *        500:
-   *          description: Internal Server Error
-   */
 
   private async getModule(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
@@ -242,36 +357,6 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/modules:
-   *    get:
-   *      summary: Get status for all modules
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *      responses:
-   *        200:
-   *          description: Status of all modules
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  success:
-   *                    type: boolean
-   *                    description: Indicates if all module status requests were successful
-   *                  data:
-   *                    type: array
-   *                    items:
-   *                      type: object
-   *                      description: The status data of each module or error message if failed
-   *        500:
-   *          description: Internal Server Error
-   */
 
   private async getModules(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
@@ -310,48 +395,6 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/contact/{id}:
-   *    get:
-   *      summary: Get status for a specific contact
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *      parameters:
-   *        - name: id
-   *          in: path
-   *          description: Contact ID
-   *          required: true
-   *          schema:
-   *            type: string
-   *      responses:
-   *        200:
-   *          description: Status of the contact
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the contact
-   *        400:
-   *          description: Bad Request
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *        500:
-   *          description: Internal Server Error
-   */
-
   private async getContact(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
 
@@ -370,48 +413,6 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/beam/{id}:
-   *    get:
-   *      summary: Get status for a specific beam
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *      parameters:
-   *        - name: id
-   *          in: path
-   *          description: Beam ID
-   *          required: true
-   *          schema:
-   *            type: string
-   *      responses:
-   *        200:
-   *          description: Status of the beam
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the beam
-   *        400:
-   *          description: Bad Request
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *        500:
-   *          description: Internal Server Error
-   */
-
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
 
@@ -429,41 +430,6 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/system:
-   *    get:
-   *      summary: Get status for the entire system
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *      responses:
-   *        200:
-   *          description: Status of the system
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the system
-   *        400:
-   *          description: Bad Request
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *        500:
-   *          description: Internal Server Error
-   */
 
   private async getSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -509,41 +475,6 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-
-  /**
-   * @openapi
-   *
-   *  /api/v1/status/handover-trigger:
-   *    get:
-   *      summary: Get status for the handover trigger
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *      responses:
-   *        200:
-   *          description: Status of the handover trigger
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the handover trigger
-   *        400:
-   *          description: Bad Request
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *        500:
-   *          description: Internal Server Error
-   */
 
   private async getHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();

@@ -32,76 +32,256 @@ export class Config extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    router.post('/contact', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
-      this.postContact(req, res, next)
-    );
-    router.post('/beam', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
-      this.postBeamDesc(req, res, next)
-    );
-    router.post('/gateway-station',Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/contact:
+     *    post:
+     *      summary: Create a new contact configuration
+     *      tags:
+     *        - Contact (v1)
+     *      requestBody:
+     *        description: Contact data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                ContactID:
+     *                  type: string
+     *                  description: Id of the contact
+     *                SatelliteID:
+     *                  type: string
+     *                  description: Id of the satellite
+     *                SatelliteQvStartOfContact:
+     *                  type: string
+     *                  description: SatelliteQvStartOfContact
+     *              required:
+     *                - ContactID
+     *                - SatelliteID
+     *                - SatelliteQvStartOfContact
+     *      responses:
+     *        200:
+     *          description: Successfully created contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created contact data
+     */
+    router.post('/contact', Config.crud.extractCrud(), (req, res, next) => this.postContact(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/beam:
+     *    post:
+     *      summary: Create a new beam configuration
+     *      tags:
+     *        - Beam (v1)
+     *      requestBody:
+     *        description: beam data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                GWID:
+     *                  type: string
+     *                  description: GWID
+     *                BEAMID:
+     *                  type: integer
+     *                  description: Id of the beam
+     *              required:
+     *                - GWID
+     *                - BEAMID
+     *      responses:
+     *        200:
+     *          description: Successfully created beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created beam data
+     */
+    router.post('/beam', Config.crud.extractCrud(), (req, res, next) => this.postBeam(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/gateway-station:
+     *    post:
+     *      summary: Create a new gateway-station configuration
+     *      tags:
+     *        - Contact (v1)
+     *      requestBody:
+     *        description: gateway-station data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                GWId:
+     *                  type: string
+     *                  description: Id of the gateway
+     *                GWDlLatency:
+     *                  type: string
+     *                  description: GWDlLatency
+     *              required:
+     *                - GWId
+     *                - GWDlLatency
+     *      responses:
+     *        200:
+     *          description: Successfully created gateway-station
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created gateway-station data
+     */
+    router.post('/gateway-station', Config.crud.extractCrud(), (req, res, next) =>
       this.postGatewayStation(req, res, next)
     );
-    router.post('/system', 
-    Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) => this.postsystemConfig(req, res, next));
 
-    router.post('/operational', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
-      this.postOperational(req, res, next)
-    );
-    router.post('/handover-trigger', Config.crud.extractCrud(), (req: Request, res: Response, next: NextFunction) =>
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/system:
+     *    post:
+     *      summary: Create a new system configuration
+     *      tags:
+     *        - System (v1)
+     *      requestBody:
+     *        description: system data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                NtpServerIp:
+     *                  type: string
+     *                  description: NtpServerIp
+     *                SocIp:
+     *                  type: string
+     *                  description: SocIp
+     *              required:
+     *                - NtpServerIp
+     *                - SocIp
+     *      responses:
+     *        200:
+     *          description: Successfully created system
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created system data
+     */
+    router.post('/system', Config.crud.extractCrud(), (req, res, next) => this.postsystemConfig(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/operational:
+     *    post:
+     *      summary: Create a new operational configuration
+     *      tags:
+     *        - System (v1)
+     *      requestBody:
+     *        description: operational data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                BpmsSchedulerEnable:
+     *                  type: integer
+     *                  description: BpmsSchedulerEnable
+     *                ClearBpmsScheduler:
+     *                  type: integer
+     *                  description: ClearBpmsScheduler
+     *              required:
+     *                - BpmsSchedulerEnable
+     *                - ClearBpmsScheduler
+     *      responses:
+     *        200:
+     *          description: Successfully created operational
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created operational data
+     */
+    router.post('/operational', Config.crud.extractCrud(), (req, res, next) => this.postOperational(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/handover-trigger:
+     *    post:
+     *      summary: Create a new handover-trigger configuration
+     *      tags:
+     *        - System (v1)
+     *      requestBody:
+     *        description: handover-trigger data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully created handover-trigger
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created handover-trigger data
+     */
+    router.post('/handover-trigger', Config.crud.extractCrud(), (req, res, next) =>
       this.postHandoverTrigger(req, res, next)
     );
 
     return router;
   }
 
-  /**
- * @openapi
- *
- *  /api/v1/config/contact:
- *    post:
- *      summary: Create a new contact configuration
- *      tags:
- *        - Contact (v1)
- *      requestBody:
- *        description: Contact data to be created
- *        required: true
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                ContactID:
- *                  type: string
- *                  description: Id of the contact
- *                SatelliteID:
- *                  type: string
- *                  description: Id of the satellite
- *                SatelliteQvStartOfContact:
- *                  type: string
- *                  description: SatelliteQvStartOfContact
- *              required:
- *                - ContactID
- *                - SatelliteID
- *                - SatelliteQvStartOfContact
- *      responses:
- *        200:
- *          description: Successfully created contact
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  data:
- *                    type: object
- *                    description: The created contact data
- */
-
-
   private async postContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
     try {
-
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
@@ -112,45 +292,7 @@ export class Config extends BaseAPIRoute {
     }
   }
 
-  /**
- * @openapi
- *
- *  /api/v1/config/beam:
- *    post:
- *      summary: Create a new beam configuration
- *      tags:
- *        - Beam (v1)
- *      requestBody:
- *        description: beam data to be created
- *        required: true
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                GWID:
- *                  type: string
- *                  description: GWID
- *                BEAMID:
- *                  type: integer
- *                  description: Id of the beam
- *              required:
- *                - GWID
- *                - BEAMID
- *      responses:
- *        200:
- *          description: Successfully created beam
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  data:
- *                    type: object
- *                    description: The created beam data
- */
-
-  private async postBeamDesc(req: Request, res: Response, next: NextFunction): Promise<any> {
+  private async postBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
     try {
@@ -164,44 +306,6 @@ export class Config extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-
-  /**
- * @openapi
- *
- *  /api/v1/config/gateway-station:
- *    post:
- *      summary: Create a new gateway-station configuration
- *      tags:
- *        - Contact (v1)
- *      requestBody:
- *        description: gateway-station data to be created
- *        required: true
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                GWId:
- *                  type: string
- *                  description: Id of the gateway
- *                GWDlLatency:
- *                  type: string
- *                  description: GWDlLatency
- *              required:
- *                - GWId
- *                - GWDlLatency
- *      responses:
- *        200:
- *          description: Successfully created gateway-station
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  data:
- *                    type: object
- *                    description: The created gateway-station data
- */
 
   private async postGatewayStation(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -218,44 +322,6 @@ export class Config extends BaseAPIRoute {
     }
   }
 
-  /**
- * @openapi
- *
- *  /api/v1/config/system:
- *    post:
- *      summary: Create a new system configuration
- *      tags:
- *        - System (v1)
- *      requestBody:
- *        description: system data to be created
- *        required: true
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                NtpServerIp:
- *                  type: string
- *                  description: NtpServerIp
- *                SocIp:
- *                  type: string
- *                  description: SocIp
- *              required:
- *                - NtpServerIp
- *                - SocIp
- *      responses:
- *        200:
- *          description: Successfully created system
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  data:
- *                    type: object
- *                    description: The created system data
- */
-
   private async postsystemConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
@@ -271,45 +337,6 @@ export class Config extends BaseAPIRoute {
     }
   }
 
-  
-  /**
- * @openapi
- *
- *  /api/v1/config/operational:
- *    post:
- *      summary: Create a new operational configuration
- *      tags:
- *        - System (v1)
- *      requestBody:
- *        description: operational data to be created
- *        required: true
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                BpmsSchedulerEnable:
- *                  type: integer
- *                  description: BpmsSchedulerEnable
- *                ClearBpmsScheduler:
- *                  type: integer
- *                  description: ClearBpmsScheduler
- *              required:
- *                - BpmsSchedulerEnable
- *                - ClearBpmsScheduler
- *      responses:
- *        200:
- *          description: Successfully created operational
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  data:
- *                    type: object
- *                    description: The created operational data
- */
-
   private async postOperational(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
@@ -324,45 +351,6 @@ export class Config extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-
-  /**
- * @openapi
- *
- *  /api/v1/config/handover-trigger:
- *    post:
- *      summary: Create a new handover-trigger configuration
- *      tags:
- *        - System (v1)
- *      requestBody:
- *        description: handover-trigger data to be created
- *        required: true
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                SettingCellPciId:
- *                  type: integer
- *                  description: SettingCellPciId
- *                RisingCellPciId:
- *                  type: integer
- *                  description: RisingCellPciId
- *               
- *              required:
- *                - SettingCellPciId
- *                - RisingCellPciId
- *      responses:
- *        200:
- *          description: Successfully created handover-trigger
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  data:
- *                    type: object
- *                    description: The created handover-trigger data
- */
 
   private async postHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
