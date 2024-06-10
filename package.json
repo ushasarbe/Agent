@@ -1,7 +1,7 @@
 {
   "name": "bpms-webserver",
   "version": "1.0.0",
-  "description": "BPMS REST API WebServer",
+  "description": "BPMS REST API Web server",
   "main": "build/www.js",
   "bin": "build/www.js",
   "license": "UNLICENSED",
@@ -13,6 +13,7 @@
     "build": "run-script-os",
     "build:win32": "yarn exec tsc.cmd",
     "build:default": "yarn exec tsc",
+    "export": "node build/export.js --output dist/release.md",
     "watch": "run-script-os",
     "watch:win32": "yarn exec tsc.cmd -- --watch",
     "watch:default": "yarn exec tsc -- --watch",
@@ -36,11 +37,14 @@
     "pkg": "run-script-os",
     "pkg:win32": "yarn exec pkg.cmd -- -C GZip .",
     "pkg:default": "yarn exec pkg -- -C GZip .",
-    "pack": "yarn concurrently -m 1 yarn:build yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds",
-    "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds"
+    "pack": "yarn concurrently -m 1 yarn:build yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export",
+    "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export"
   },
   "pkg": {
-    "scripts": [ "build/**/*.js", "build/swagger.json" ],
+    "scripts": [
+      "build/**/*.js",
+      "build/swagger.json"
+    ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
@@ -49,7 +53,9 @@
       "views/**/*.pug",
       "public/**/*"
     ],
-    "targets": [ "node20-linux-arm64" ],
+    "targets": [
+      "node20-linux-arm64"
+    ],
     "outputPath": "dist"
   },
   "_moduleAliases": {
@@ -101,6 +107,7 @@
     "app-root-path": "^3.1.0",
     "async": "^3.2.5",
     "body-parser": "^1.20.2",
+    "commander": "^12.1.0",
     "compression": "^1.7.4",
     "express": "^4.19.2",
     "fs-extra": "^11.2.0",

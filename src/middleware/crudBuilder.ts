@@ -11,12 +11,12 @@ export type CrudData = Readonly<{
 }>;
 
 export class CrudBuilder {
-  static readonly crudRegEx = RegExp(/^\/api\/v(\d+)\/(\S+)/i);
+  static readonly crudRegExp = RegExp(/^\/api\/v(\d+)\/(\S+)/i);
 
   public static extractCrud() {
     return (req: Request, res: Response, next: NextFunction): void => {
       const method = Logger.methodName();
-      const data = CrudBuilder.crudRegEx.exec(req.originalUrl);
+      const data = CrudBuilder.crudRegExp.exec(req.originalUrl);
       // const method_ = req.method;
 
       if (!data) {
