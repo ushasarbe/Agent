@@ -20,10 +20,10 @@ const output: string[] = [];
 
 const info = swaggerSpec.info;
 
-const icdRegExp = RegExp(/- ICD:\s?(\S+)/i);
-const apiRegExp = RegExp(/- API:\s?(\S+)/i);
-const statusRegExp = RegExp(/- Status:\s?(\S+)/i);
-const commentRegExp = RegExp(/- Comment:\s?(\S+)/i);
+const icdRegExp = RegExp(/- ICD:\s?(.*)/i);
+const apiRegExp = RegExp(/- API:\s?(.*)/i);
+const statusRegExp = RegExp(/- Status:\s?(.*)/i);
+const commentRegExp = RegExp(/- Comment:\s?(.*)/i);
 
 output.push(`# ${info.description}`);
 output.push('');
@@ -57,7 +57,22 @@ for (const [url, methods] of Object.entries(swaggerSpec.paths)) {
 
 output.push('');
 
-program.option('-o, --output <filename>', 'Output filename').action((options) => {
+program
+  .name('export')
+  .description('Export API status summary')
+  .version(
+    (
+      swaggerOptions as {
+        info: {
+          version: string;
+        };
+      }
+    ).info.version
+  );
+
+program.option('-o, --output <filename>', 'Output filename');
+
+program.action((options) => {
   if (options.output) {
     fs.writeFile(options.output, output.join('\n'), (error) => {
       if (error) program.error(error.message);

@@ -13,7 +13,8 @@
     "build": "run-script-os",
     "build:win32": "yarn exec tsc.cmd",
     "build:default": "yarn exec tsc",
-    "export": "node build/export.js --output dist/release.md",
+    "export": "node build/export.js",
+    "export-release": "yarn run export --output dist/release.md",
     "watch": "run-script-os",
     "watch:win32": "yarn exec tsc.cmd -- --watch",
     "watch:default": "yarn exec tsc -- --watch",
@@ -37,14 +38,11 @@
     "pkg": "run-script-os",
     "pkg:win32": "yarn exec pkg.cmd -- -C GZip .",
     "pkg:default": "yarn exec pkg -- -C GZip .",
-    "pack": "yarn concurrently -m 1 yarn:build yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export",
-    "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export"
+    "pack": "yarn concurrently -m 1 yarn:build yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export-release",
+    "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export-release"
   },
   "pkg": {
-    "scripts": [
-      "build/**/*.js",
-      "build/swagger.json"
-    ],
+    "scripts": [ "build/**/*.js", "build/swagger.json" ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
@@ -53,9 +51,7 @@
       "views/**/*.pug",
       "public/**/*"
     ],
-    "targets": [
-      "node20-linux-arm64"
-    ],
+    "targets": [ "node20-linux-arm64" ],
     "outputPath": "dist"
   },
   "_moduleAliases": {
