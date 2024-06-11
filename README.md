@@ -93,3 +93,20 @@ Edit file `/etc/qemu-binfmt.conf` to point to sysroot
 ```shell
 EXTRA_OPTS="-L/usr/aarch64-linux-gnu"
 ```
+
+## Swagger
+
+Accesiable while the server is running at `<server url>/docs`.
+
+Swagger JSON definition is reachable:
+
+- Server when running at `<server url>/docs.json`
+- Local at `build/swagger.json`
+
+### Generate markdown for confluence
+
+TODO
+
+```shell
+
+```
