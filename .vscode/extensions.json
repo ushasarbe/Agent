@@ -6,6 +6,7 @@
     "mariusschulz.yarn-lock-syntax",
     "ms-azuretools.vscode-docker",
     "syler.sass-indented",
+    "42crunch.vscode-openapi",
     "humao.rest-client"
   ]
 }

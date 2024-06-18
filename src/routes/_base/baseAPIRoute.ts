@@ -33,8 +33,22 @@ export class BaseAPIRoute extends BaseRoute {
 
   protected defaultError(logger: Logger, method: string, res: Response, error) {
     logger.error(method, error.message || error);
-    res.status(error.status || httpStatus.BAD_REQUEST).json({
-      message: error.message || error,
-    });
+
+    const message = error.message || error;
+    const status = error.status || httpStatus.BAD_REQUEST;
+
+    if (error.hasOwnProperty('code')) {
+      switch (error.code) {
+        case 'EAGAIN':
+          res.status(httpStatus.REQUEST_TIMEOUT).json({ message });
+          break;
+
+        default:
+          res.status(status).json({ message });
+      }
+    } else {
+      // Default handling
+      res.status(status).json({ message });
+    }
   }
 }

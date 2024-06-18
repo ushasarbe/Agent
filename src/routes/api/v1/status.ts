@@ -80,6 +80,8 @@ export class Status extends BaseAPIRoute {
      *                  module:
      *                    type: string
      *                    description: Provided module name
+     *        408:
+     *          description: Timeout communicating with ZeroMQ
      *        500:
      *          description: Internal Server Error
      */
@@ -353,7 +355,7 @@ export class Status extends BaseAPIRoute {
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
       res.json({ data: result });
-    } catch (error) {
+    } catch (error: any) {
       this.defaultError(logger, method, res, error);
     }
   }
