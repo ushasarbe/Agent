@@ -1,4 +1,4 @@
-import Ajv from 'ajv';
+import Ajv2019 from 'ajv/dist/2019';
 import AjvErrors from 'ajv-errors';
 import AjvFormats from 'ajv-formats';
 import AjvKeywords from 'ajv-keywords';
@@ -7,16 +7,20 @@ import appRoot from 'app-root-path';
 import path from 'path';
 import recursiveReadSync from 'recursive-readdir-sync';
 
+import draft7MetaSchema from 'ajv/dist/refs/json-schema-draft-07.json';
+
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 
-export const ajv = new Ajv({
+export const ajv = new Ajv2019({
   coerceTypes: 'array',
   allErrors: true,
   $data: true,
   useDefaults: true,
   removeAdditional: true,
 });
+
+ajv.addMetaSchema(draft7MetaSchema);
 
 AjvKeywords(ajv);
 AjvFormats(ajv);
