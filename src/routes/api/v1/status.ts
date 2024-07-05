@@ -407,9 +407,12 @@ export class Status extends BaseAPIRoute {
       } as CrudData;
 
       const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      if (result && typeof result === 'object' && 'error_code' in result) {
+        BpmsManager.getInstance().handleResponseError(method, res, result);
+      } else {
+        logger.debug(method, 'Result %s', JSON.stringify(result));
+        res.json({ data: result });
+      }
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -426,9 +429,15 @@ export class Status extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
 
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
+      if (result && typeof result === 'object' && 'error_code' in result) {
+        logger.debug(' inside error code if ');
+        BpmsManager.getInstance().handleResponseError( method, res, result);
+      } else {
+        logger.debug(' inside error code else ');
+        logger.debug(method, 'Result %s', JSON.stringify(result));
+        res.json({ data: result });
+      }
+    }  catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }

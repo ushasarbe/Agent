@@ -1,5 +1,6 @@
 import { BaseManager, ResponseZeroMQ } from '#libs/managers/baseManager';
-
+import { Response } from 'express';
+//import httpStatus from 'http-status-codes';
 import { config } from '#utils/config';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
@@ -25,4 +26,8 @@ export class BpmsManager extends BaseManager {
 
   public requestDescriptor = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
     this.sendRequestOperationData(operation, data);
+  
+  public handleResponseError(method: string, res: Response, error: any) {
+    this.responseJsonError(logger, method, res, error);
+  }
 }
