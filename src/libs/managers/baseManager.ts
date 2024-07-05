@@ -1,4 +1,6 @@
 import { Request } from 'zeromq';
+import { Response } from 'express';
+import httpStatus from 'http-status-codes';
 import { Logger } from '#utils/logger';
 import { CrudData } from '#middleware/crudBuilder';
 import { Endpoint } from '#templates/configuration';
@@ -27,6 +29,30 @@ export abstract class BaseManager {
     this.sendRequest({ operation, id });
 
   protected sendRequestOperation = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
+  
+  protected responseJsonError(logger: Logger, method: string, res: Response, error: any) {
+      logger.error(method, error.error_message || error);
+  
+      const message = error.error_message || error;
+      const statusCode  = error.status || httpStatus.BAD_REQUEST;
+  
+      if (error.hasOwnProperty('error_code')) {
+        switch (error.error_code) {  
+          // Add more cases as needed for different error codes
+          // Below case 2 is just an example since the error code has not yet decided
+          case 2:
+            res.status(httpStatus.FORBIDDEN).json({ message });
+            break;
+            // default handles bad request error
+          default:
+            res.status(statusCode).json({ message });
+        }
+      } else {
+        // Default handling
+        res.status(statusCode).json({ message });
+      }
+    }
+  
 
   private async sendRequest(message: Object): Promise<ResponseZeroMQ> {
     const method = Logger.methodName();

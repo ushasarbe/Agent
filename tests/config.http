@@ -19,7 +19,7 @@ POST {{baseUrl}}/beam HTTP/1.1
 
 # @name postGateway
 
-POST {{baseUrl}}/gateway-station HTTP/1.1
+POST {{baseUrl}}/gateway HTTP/1.1
 
 
 ### Post System config
@@ -38,4 +38,4 @@ POST {{baseUrl}}/operational HTTP/1.1
 ### Post HandoverTrigger config
 
 # @name postHandoverTrigger
-POST {{baseUrl}}/handover-trigger HTTP/1.1
+POST {{baseUrl}}/handover HTTP/1.1

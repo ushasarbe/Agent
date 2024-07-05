@@ -321,7 +321,7 @@ export class Status extends BaseAPIRoute {
      *          description: Internal Server Error
      */
 
-    router.get('/handover-trigger', Status.crud.extractCrud(), (req, res, next) =>
+    router.get('/handover', Status.crud.extractCrud(), (req, res, next) =>
       this.getHandoverTrigger(req, res, next)
     );
 
