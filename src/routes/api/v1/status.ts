@@ -449,10 +449,15 @@ export class Status extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
 
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
+      if (result && typeof result === 'object' && 'error_code' in result) {
+        logger.debug(' inside error code if ');
+        BpmsManager.getInstance().handleResponseError( method, res, result);
+      } else {
+        logger.debug(' inside error code else ');
+        logger.debug(method, 'Result %s', JSON.stringify(result));
+        res.json({ data: result });
+      }
+    }  catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }
@@ -461,31 +466,38 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      const interf = req.params.interface as string;
-      let result;
+        const interf = req.params.interface as string;
+        let operation: string;
 
-      switch (interf) {
-        case 'bbufe':
-          const bbufeOperation = 'read:status/bbufe-interface';
-          result = await BpmsManager.getInstance().requestStatusOperation(bbufeOperation);
-          break;
+        switch (interf) {
+            case 'bbufe':
+                operation = 'read:status/bbufe-interface';
+                break;
 
-        case 'satfe':
-          const satfeOperation = 'read:status/satfe-interface';
-          result = await BpmsManager.getInstance().requestStatusOperation(satfeOperation);
-          break;
+            case 'satfe':
+                operation = 'read:status/satfe-interface';
+                break;
 
-        default:
-          res.status(httpStatus.BAD_REQUEST).json({ message: 'Unknown module provided', interf });
-          return;
-      }
+            default:
+                res.status(httpStatus.BAD_REQUEST).json({ message: 'Unknown module provided', interf });
+                return;
+        }
 
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+        const result = await BpmsManager.getInstance().requestStatusOperation(operation);
+
+        if (result && typeof result === 'object' && 'error_code' in result) {
+            logger.debug('inside if loop');
+            BpmsManager.getInstance().handleResponseError(method, res, result);
+        } else {
+            logger.debug('inside error code else');
+            logger.debug(method, 'Result %s', JSON.stringify(result));
+            res.json({ data: result });
+        }
+
     } catch (error) {
-      this.defaultError(logger, method, res, error);
+        this.defaultError(logger, method, res, error);
     }
-  }
+}
 
   private async getHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -494,9 +506,15 @@ export class Status extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error) {
+      if (result && typeof result === 'object' && 'error_code' in result) {
+        logger.debug(' inside error code if ');
+        BpmsManager.getInstance().handleResponseError( method, res, result);
+      } else {
+        logger.debug(' inside error code else ');
+        logger.debug(method, 'Result %s', JSON.stringify(result));
+        res.json({ data: result });
+      }
+    }  catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }
