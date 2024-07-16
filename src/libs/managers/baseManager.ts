@@ -4,6 +4,7 @@ import httpStatus from 'http-status-codes';
 import { Logger } from '#utils/logger';
 import { CrudData } from '#middleware/crudBuilder';
 import { Endpoint } from '#templates/configuration';
+import { ErrorCode } from '#templates/errorcode'; 
 const logger = new Logger(__filename);
 
 export type ResponseZeroMQ = Object | undefined;
@@ -37,13 +38,25 @@ export abstract class BaseManager {
     const statusCode  = error.status || httpStatus.BAD_REQUEST;
 
     if (error.hasOwnProperty('error_code')) {
-      switch (error.error_code) {  
-        // Add more cases as needed for different error codes
-        // Below case 2 is just an example since the error code has not yet decided
-        case 2:
+      switch (error.error_code) {
+        case ErrorCode.InvalidRequest:
+          res.status(httpStatus.BAD_REQUEST).json({ message });
+          break;
+        case ErrorCode.InvalidOperation:
           res.status(httpStatus.FORBIDDEN).json({ message });
           break;
-          // default handles bad request error
+        case ErrorCode.UnknownOperation:
+          res.status(httpStatus.NOT_FOUND).json({ message });
+          break;
+        case ErrorCode.ValidationError:
+          res.status(httpStatus.UNPROCESSABLE_ENTITY).json({ message });
+          break;
+        case ErrorCode.JsonDecodeError:
+          res.status(httpStatus.BAD_REQUEST).json({ message });
+          break;
+        case ErrorCode.JsonEncodeError:
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
+          break;
         default:
           res.status(statusCode).json({ message });
       }

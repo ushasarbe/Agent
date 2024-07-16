@@ -407,12 +407,7 @@ export class Status extends BaseAPIRoute {
       } as CrudData;
 
       const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
-      if (result && typeof result === 'object' && 'error_code' in result) {
-        BpmsManager.getInstance().handleResponseError(method, res, result);
-      } else {
-        logger.debug(method, 'Result %s', JSON.stringify(result));
-        res.json({ data: result });
-      }
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -429,14 +424,7 @@ export class Status extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
 
-      if (result && typeof result === 'object' && 'error_code' in result) {
-        logger.debug(' inside error code if ');
-        BpmsManager.getInstance().handleResponseError( method, res, result);
-      } else {
-        logger.debug(' inside error code else ');
-        logger.debug(method, 'Result %s', JSON.stringify(result));
-        res.json({ data: result });
-      }
+      BpmsManager.getInstance().handleResult(method, res, result);
     }  catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -449,14 +437,7 @@ export class Status extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
 
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-      if (result && typeof result === 'object' && 'error_code' in result) {
-        logger.debug(' inside error code if ');
-        BpmsManager.getInstance().handleResponseError( method, res, result);
-      } else {
-        logger.debug(' inside error code else ');
-        logger.debug(method, 'Result %s', JSON.stringify(result));
-        res.json({ data: result });
-      }
+      BpmsManager.getInstance().handleResult(method, res, result);
     }  catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -485,14 +466,7 @@ export class Status extends BaseAPIRoute {
 
         const result = await BpmsManager.getInstance().requestStatusOperation(operation);
 
-        if (result && typeof result === 'object' && 'error_code' in result) {
-            logger.debug('inside if loop');
-            BpmsManager.getInstance().handleResponseError(method, res, result);
-        } else {
-            logger.debug('inside error code else');
-            logger.debug(method, 'Result %s', JSON.stringify(result));
-            res.json({ data: result });
-        }
+        BpmsManager.getInstance().handleResult(method, res, result);
 
     } catch (error) {
         this.defaultError(logger, method, res, error);
@@ -506,14 +480,7 @@ export class Status extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
-      if (result && typeof result === 'object' && 'error_code' in result) {
-        logger.debug(' inside error code if ');
-        BpmsManager.getInstance().handleResponseError( method, res, result);
-      } else {
-        logger.debug(' inside error code else ');
-        logger.debug(method, 'Result %s', JSON.stringify(result));
-        res.json({ data: result });
-      }
+      BpmsManager.getInstance().handleResult(method, res, result);
     }  catch (error) {
       this.defaultError(logger, method, res, error);
     }

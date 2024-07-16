@@ -1,6 +1,5 @@
 import { BaseManager, ResponseZeroMQ } from '#libs/managers/baseManager';
 import { Response } from 'express';
-//import httpStatus from 'http-status-codes';
 import { config } from '#utils/config';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
@@ -29,5 +28,14 @@ export class BpmsManager extends BaseManager {
   
   public handleResponseError(method: string, res: Response, error: any) {
     this.responseJsonError(logger, method, res, error);
+  }
+
+  public handleResult(method: string, res: Response, result: any) {
+    if (result && typeof result === 'object' && 'error_code' in result) {
+      this.handleResponseError(method, res, result);
+    } else {
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json({ data: result });
+    }
   }
 }
