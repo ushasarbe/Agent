@@ -43,16 +43,16 @@ export abstract class BaseManager {
           res.status(httpStatus.BAD_REQUEST).json({ message });
           break;
         case ErrorCode.InvalidOperation:
-          res.status(httpStatus.FORBIDDEN).json({ message });
+          res.status(httpStatus.METHOD_NOT_ALLOWED).json({ message });
           break;
         case ErrorCode.UnknownOperation:
-          res.status(httpStatus.NOT_FOUND).json({ message });
+          res.status(httpStatus.BAD_REQUEST).json({ message });
           break;
         case ErrorCode.ValidationError:
           res.status(httpStatus.UNPROCESSABLE_ENTITY).json({ message });
           break;
         case ErrorCode.JsonDecodeError:
-          res.status(httpStatus.BAD_REQUEST).json({ message });
+          res.status(httpStatus.NOT_FOUND).json({ message });
           break;
         case ErrorCode.JsonEncodeError:
           res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
