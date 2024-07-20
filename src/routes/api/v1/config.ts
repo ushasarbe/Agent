@@ -151,9 +151,7 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The created gateway-station data
      */
-    router.post('/gateway', Config.crud.extractCrud(), (req, res, next) =>
-      this.postGatewayStation(req, res, next)
-    );
+    router.post('/gateway', Config.crud.extractCrud(), (req, res, next) => this.postGatewayStation(req, res, next));
 
     /**
      * @openapi
@@ -271,9 +269,7 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The created handover-trigger data
      */
-    router.post('/handover', Config.crud.extractCrud(), (req, res, next) =>
-      this.postHandoverTrigger(req, res, next)
-    );
+    router.post('/handover', Config.crud.extractCrud(), (req, res, next) => this.postHandoverTrigger(req, res, next));
 
     return router;
   }
