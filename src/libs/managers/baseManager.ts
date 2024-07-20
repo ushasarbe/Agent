@@ -4,10 +4,20 @@ import httpStatus from 'http-status-codes';
 import { Logger } from '#utils/logger';
 import { CrudData } from '#middleware/crudBuilder';
 import { Endpoint } from '#templates/configuration';
-import { ErrorCode } from '#templates/errorcode'; 
 const logger = new Logger(__filename);
 
 export type ResponseZeroMQ = Object | undefined;
+
+export enum ErrorCode {
+  Success,
+  Error,
+  InvalidRequest,
+  InvalidOperation,
+  UnknownOperation,
+  ValidationError,
+  JsonDecodeError,
+  JsonEncodeError,
+}
 
 export abstract class BaseManager {
   static readonly name: string = 'unknown';
@@ -29,34 +39,39 @@ export abstract class BaseManager {
   protected sendRequestOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
     this.sendRequest({ operation, id });
 
-  protected sendRequestOperation = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequest({ operation });
-  
-  protected responseJsonError(logger: Logger, method: string, res: Response, error: any) {
-    logger.error(method, error.error_message || error);
+  protected sendRequestOperation = async (operation: string): Promise<ResponseZeroMQ> =>
+    this.sendRequest({ operation });
 
+  protected responseJsonError(logger: Logger, method: string, res: Response, error: any) {
     const message = error.error_message || error;
-    const statusCode  = error.status || httpStatus.BAD_REQUEST;
+    const statusCode = error.status || httpStatus.BAD_REQUEST;
 
     if (error.hasOwnProperty('error_code')) {
       switch (error.error_code) {
         case ErrorCode.InvalidRequest:
           res.status(httpStatus.BAD_REQUEST).json({ message });
           break;
+
         case ErrorCode.InvalidOperation:
           res.status(httpStatus.METHOD_NOT_ALLOWED).json({ message });
           break;
+
         case ErrorCode.UnknownOperation:
           res.status(httpStatus.BAD_REQUEST).json({ message });
           break;
+
         case ErrorCode.ValidationError:
           res.status(httpStatus.UNPROCESSABLE_ENTITY).json({ message });
           break;
+
         case ErrorCode.JsonDecodeError:
           res.status(httpStatus.NOT_FOUND).json({ message });
           break;
+
         case ErrorCode.JsonEncodeError:
           res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
           break;
+
         default:
           res.status(statusCode).json({ message });
       }
