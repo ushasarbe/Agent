@@ -173,11 +173,15 @@ export class Status extends BaseAPIRoute {
     );
 
     /**
-     * @openapi
+     * openapi
      *
      *  /api/v1/status/beam/{id}:
      *    get:
      *      summary: Get status for a specific beam
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Contact Status
+     *        - Status: No known issues
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -226,6 +230,10 @@ export class Status extends BaseAPIRoute {
      *  /api/v1/status/system:
      *    get:
      *      summary: Get status for the entire system
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: System Status
+     *        - Status: No known issues
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -261,6 +269,10 @@ export class Status extends BaseAPIRoute {
      *  /api/v1/status/interface/{interface}:
      *    get:
      *      summary: Status for specific module
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: Interface Status
+     *        - Status: No known issues
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -292,6 +304,10 @@ export class Status extends BaseAPIRoute {
      *  /api/v1/status/handover-trigger:
      *    get:
      *      summary: Get status for the handover trigger
+     *      description: |
+     *        - ICD: 3.2.1.9.10
+     *        - API: Handover Status
+     *        - Status: No known issues
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -416,6 +432,7 @@ export class Status extends BaseAPIRoute {
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
 
+    /* TODO return not implemented */
     try {
       const crud = {
         ...res.locals.crud,
@@ -452,11 +469,11 @@ export class Status extends BaseAPIRoute {
 
         switch (interf) {
             case 'bbufe':
-                operation = 'read:status/bbufe-interface';
+                operation = 'read:status/bbufe';
                 break;
 
             case 'satfe':
-                operation = 'read:status/satfe-interface';
+                operation = 'read:status/satfe';
                 break;
 
             default:
@@ -465,6 +482,7 @@ export class Status extends BaseAPIRoute {
         }
 
         const result = await BpmsManager.getInstance().requestStatusOperation(operation);
+        logger.debug('value of operation',JSON.stringify(operation))
 
         BpmsManager.getInstance().handleResult(method, res, result);
 

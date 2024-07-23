@@ -17,6 +17,11 @@ export enum ErrorCode {
   ValidationError,
   JsonDecodeError,
   JsonEncodeError,
+  NoFileExists,
+  AlreadyExists,
+  InvalidTime,
+  SystemError,
+  NotImplemented,
 }
 
 export abstract class BaseManager {
@@ -70,6 +75,26 @@ export abstract class BaseManager {
 
         case ErrorCode.JsonEncodeError:
           res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
+          break;
+
+        case ErrorCode.NoFileExists:
+          res.status(httpStatus.NOT_FOUND).json({ message });
+          break;
+
+        case ErrorCode.AlreadyExists:
+          res.status(httpStatus.CONFLICT).json({ message });
+          break;
+
+        case ErrorCode.InvalidTime:
+          res.status(httpStatus.BAD_REQUEST).json({ message });
+          break;
+
+        case ErrorCode.SystemError:
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
+          break;
+
+        case ErrorCode.NotImplemented:
+          res.status(httpStatus.NOT_IMPLEMENTED).json({ message });
           break;
 
         default:

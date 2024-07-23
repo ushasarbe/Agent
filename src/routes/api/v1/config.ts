@@ -38,6 +38,10 @@ export class Config extends BaseAPIRoute {
      *  /api/v1/config/contact:
      *    post:
      *      summary: Create a new contact configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.1
+     *        - API: Contact Config
+     *        - Status: No known issues
      *      tags:
      *        - Contact (v1)
      *      requestBody:
@@ -81,6 +85,10 @@ export class Config extends BaseAPIRoute {
      *  /api/v1/config/beam:
      *    post:
      *      summary: Create a new beam configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.3
+     *        - API: Beam config
+     *        - Status: No known issues
      *      tags:
      *        - Beam (v1)
      *      requestBody:
@@ -120,6 +128,10 @@ export class Config extends BaseAPIRoute {
      *  /api/v1/config/gateway-station:
      *    post:
      *      summary: Create a new gateway-station configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.5
+     *        - API: Gateway Config
+     *        - Status: No known issues
      *      tags:
      *        - Contact (v1)
      *      requestBody:
@@ -159,6 +171,10 @@ export class Config extends BaseAPIRoute {
      *  /api/v1/config/system:
      *    post:
      *      summary: Create a new system configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.6
+     *        - API: System Config
+     *        - Status: No known issues
      *      tags:
      *        - System (v1)
      *      requestBody:
@@ -198,6 +214,10 @@ export class Config extends BaseAPIRoute {
      *  /api/v1/config/operational:
      *    post:
      *      summary: Create a new operational configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.8
+     *        - API: Operational Config
+     *        - Status: No known issues
      *      tags:
      *        - System (v1)
      *      requestBody:
@@ -237,6 +257,10 @@ export class Config extends BaseAPIRoute {
      *  /api/v1/config/handover-trigger:
      *    post:
      *      summary: Create a new handover-trigger configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Handover Config
+     *        - Status: No known issues
      *      tags:
      *        - System (v1)
      *      requestBody:

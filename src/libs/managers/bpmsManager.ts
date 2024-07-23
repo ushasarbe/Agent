@@ -56,7 +56,7 @@ export class BpmsManager extends BaseManager {
       this.handleResponseError(method, res, result);
     } else {
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      res.json(result);
     }
   }
 }
