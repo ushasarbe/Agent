@@ -40,7 +40,7 @@ export class Status extends BaseAPIRoute {
      *
      *  /api/v1/status/module/{module}:
      *    get:
-     *      summary: Status for all modules
+     *      summary: Status for specific module
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -51,11 +51,7 @@ export class Status extends BaseAPIRoute {
      *          description: Module name
      *          required: true
      *          schema:
-     *            type: string
-     *            enum:
-     *              - bpms
-     *              - bbufe
-     *              - satfe
+     *            $ref: /definitions/module-name
      *      responses:
      *        200:
      *          description: Status of module
@@ -337,9 +333,7 @@ export class Status extends BaseAPIRoute {
      *          description: Internal Server Error
      */
 
-    router.get('/handover', Status.crud.extractCrud(), (req, res, next) =>
-      this.getHandoverTrigger(req, res, next)
-    );
+    router.get('/handover', Status.crud.extractCrud(), (req, res, next) => this.getHandoverTrigger(req, res, next));
 
     return router;
   }
@@ -442,7 +436,7 @@ export class Status extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
 
       BpmsManager.getInstance().handleResult(method, res, result);
-    }  catch (error) {
+    } catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }
@@ -455,7 +449,7 @@ export class Status extends BaseAPIRoute {
 
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
       BpmsManager.getInstance().handleResult(method, res, result);
-    }  catch (error) {
+    } catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }
@@ -464,32 +458,31 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-        const interf = req.params.interface as string;
-        let operation: string;
+      const interf = req.params.interface as string;
+      let operation: string;
 
-        switch (interf) {
-            case 'bbufe':
-                operation = 'read:status/bbufe';
-                break;
+      switch (interf) {
+        case 'bbufe':
+          operation = 'read:status/bbufe';
+          break;
 
-            case 'satfe':
-                operation = 'read:status/satfe';
-                break;
+        case 'satfe':
+          operation = 'read:status/satfe';
+          break;
 
-            default:
-                res.status(httpStatus.BAD_REQUEST).json({ message: 'Unknown module provided', interf });
-                return;
-        }
+        default:
+          res.status(httpStatus.BAD_REQUEST).json({ message: 'Unknown module provided', interf });
+          return;
+      }
 
-        const result = await BpmsManager.getInstance().requestStatusOperation(operation);
-        logger.debug('value of operation',JSON.stringify(operation))
+      const result = await BpmsManager.getInstance().requestStatusOperation(operation);
+      logger.debug('value of operation', JSON.stringify(operation));
 
-        BpmsManager.getInstance().handleResult(method, res, result);
-
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
-        this.defaultError(logger, method, res, error);
+      this.defaultError(logger, method, res, error);
     }
-}
+  }
 
   private async getHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -499,7 +492,7 @@ export class Status extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
 
       BpmsManager.getInstance().handleResult(method, res, result);
-    }  catch (error) {
+    } catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }

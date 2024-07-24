@@ -3,8 +3,6 @@ import { NextFunction, Request, Response, Router } from 'express';
 import { BaseRenderRoute } from '#baseRoutes/baseRenderRoute';
 
 import { environment } from '#utils/environment';
-// import { Logger } from '#utils/logger';
-// const logger = new Logger(__filename);
 
 /**
  * / route

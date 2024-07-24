@@ -5,8 +5,7 @@
   "type": "object",
   "properties": {
     "module": {
-      "type": "string",
-      "enum": [ "bpms", "bbufe", "satfe" ]
+      "$ref": "/definitions/module-name"
     }
   },
   "required": [ "module" ]
