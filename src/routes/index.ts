@@ -1,17 +1,12 @@
-import { Application, Router } from 'express';
+import { Application } from 'express';
 
 import { createRoutesAPI } from './api';
-import { RootRoute } from './root';
-import { SwaggerRoute } from './swagger';
+import createRoot from './root';
 
 export default function createRoutes(app: Application): Application {
-  const router: Router = Router();
-
   // API Routes
   createRoutesAPI(app);
-
-  app.use('/', new RootRoute().use(router));
-  app.use('/', new SwaggerRoute().use(router));
+  createRoot(app);
 
   return app;
 }

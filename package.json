@@ -38,6 +38,7 @@
     "pkg": "run-script-os",
     "pkg:win32": "yarn exec pkg.cmd -- -C GZip .",
     "pkg:default": "yarn exec pkg -- -C GZip .",
+    "pkg:darwin": "yarn exec pkg -- -C GZip . -t node20-macos-arm64",
     "pack": "yarn concurrently -m 1 yarn:build yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export-release",
     "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export-release"
   },
@@ -46,6 +47,7 @@
     "assets": [
       "package.json",
       "schemas/**/*.json",
+      "submodules/schemas/**/*.json",
       "node_modules/swagger-ui-dist/**/*",
       "styles/**/*.scss",
       "views/**/*.pug",
