@@ -306,7 +306,8 @@ export class Config extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      // res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -321,7 +322,8 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      //res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -336,7 +338,8 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      //res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -351,7 +354,8 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      //res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -366,7 +370,8 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      //res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -381,7 +386,8 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
+      //res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
