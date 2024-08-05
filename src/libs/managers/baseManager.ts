@@ -48,62 +48,59 @@ export abstract class BaseManager {
     this.sendRequest({ operation });
 
   protected responseJsonError(logger: Logger, method: string, res: Response, error: any) {
-    const message = error.error_message || error;
+    logger.error(method, error.error_message || error.message || error);
     const statusCode = error.status || httpStatus.BAD_REQUEST;
 
     if (error.hasOwnProperty('error_code')) {
       switch (error.error_code) {
         case ErrorCode.InvalidRequest:
-          res.status(httpStatus.BAD_REQUEST).json({ message });
-          break;
+          res.status(httpStatus.BAD_REQUEST).json(error);
+          return;
 
         case ErrorCode.InvalidOperation:
-          res.status(httpStatus.METHOD_NOT_ALLOWED).json({ message });
-          break;
+          res.status(httpStatus.METHOD_NOT_ALLOWED).json(error);
+          return;
 
         case ErrorCode.UnknownOperation:
-          res.status(httpStatus.BAD_REQUEST).json({ message });
-          break;
+          res.status(httpStatus.BAD_REQUEST).json(error);
+          return;
 
         case ErrorCode.ValidationError:
-          res.status(httpStatus.UNPROCESSABLE_ENTITY).json({ message });
-          break;
+          res.status(httpStatus.UNPROCESSABLE_ENTITY).json(error);
+          return;
 
         case ErrorCode.JsonDecodeError:
-          res.status(httpStatus.NOT_FOUND).json({ message });
-          break;
+          res.status(httpStatus.NOT_FOUND).json(error);
+          return;
 
         case ErrorCode.JsonEncodeError:
-          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
-          break;
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json(error);
+          return;
 
         case ErrorCode.NoFileExists:
-          res.status(httpStatus.NOT_FOUND).json({ message });
-          break;
+          res.status(httpStatus.NOT_FOUND).json(error);
+          return;
 
         case ErrorCode.AlreadyExists:
-          res.status(httpStatus.CONFLICT).json({ message });
-          break;
+          res.status(httpStatus.CONFLICT).json(error);
+          return;
 
         case ErrorCode.InvalidTime:
-          res.status(httpStatus.BAD_REQUEST).json({ message });
-          break;
+          res.status(httpStatus.BAD_REQUEST).json(error);
+          return;
 
         case ErrorCode.SystemError:
-          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message });
-          break;
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json(error);
+          return;
 
         case ErrorCode.NotImplemented:
-          res.status(httpStatus.NOT_IMPLEMENTED).json({ message });
-          break;
-
-        default:
-          res.status(statusCode).json({ message });
+          res.status(httpStatus.NOT_IMPLEMENTED).json(error);
+          return;
       }
-    } else {
-      // Default handling
-      res.status(statusCode).json({ message });
     }
+
+    // Default handling
+    res.status(statusCode).json(error);
   }
 
   private async sendRequest(message: Object): Promise<ResponseZeroMQ> {

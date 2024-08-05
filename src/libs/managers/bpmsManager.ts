@@ -33,22 +33,18 @@ export class BpmsManager extends BaseManager {
     this.sendRequestOperationData(operation, data);
 
   public handleResponseError(method: string, res: Response, error: any) {
-    const message = error.error_message || error;
-    logger.error(method, message);
+    logger.error(method, error.error_message || error.message || error);
 
     if (error.hasOwnProperty('error_code')) {
       switch (error.error_code) {
         case ErrorCode.BpmsGenericError:
-          res.status(httpStatus.BAD_REQUEST).json({ message });
-          break;
-
-        default:
-          return this.responseJsonError(logger, method, res, error);
+          res.status(httpStatus.BAD_REQUEST).json(error);
+          return;
       }
-    } else {
-      // Default handling
-      return this.responseJsonError(logger, method, res, error);
     }
+
+    // Default handling
+    return this.responseJsonError(logger, method, res, error);
   }
 
   public handleResult(method: string, res: Response, result: any) {
