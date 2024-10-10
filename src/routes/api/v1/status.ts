@@ -40,7 +40,7 @@ export class Status extends BaseAPIRoute {
      *
      *  /api/v1/status/module/{module}:
      *    get:
-     *      summary: Status for specific module
+     *      summary: Get Status for specific module
      *      tags:
      *        - Status (v1)
      *      produces:
@@ -121,7 +121,7 @@ export class Status extends BaseAPIRoute {
      *
      *  /api/v1/status/contact/{id}:
      *    get:
-     *      summary: Status for a contact
+     *      summary: Get Status for a contact
      *      description: |
      *        - ICD: 3.2.1.9.2
      *        - API: Contact Status
@@ -167,25 +167,86 @@ export class Status extends BaseAPIRoute {
       Status.crud.extractCrud(),
       (req, res, next) => this.getContact(req, res, next)
     );
+    // Implement the HEAD method
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/contact/{id}:
+     *    head:
+     *      summary: Head for a contact
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Contact Head
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Unique global contact id
+     *          required: true
+     *          type: integer
+     *          example: 1
+     *      responses:
+     *        200:
+     *          description: Status of the contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the contact
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+
+  
+      router.head(
+        '/contact/:id',
+        Status.validation.validateParams('/api/v1/status/contact'),
+        Status.crud.extractCrud(),
+        (req, res, next) => {
+          // Call the `getContact` method but only send the headers, not the body.
+          this.getContact(req, res, () => {
+            res.end(); // End the response without sending the body.
+          });
+        }
+      );
+  
 
     /**
-     * openapi
+     * @openapi
      *
-     *  /api/v1/status/beam/{id}:
+     *  /api/v1/status/contact/{contactId}/beam/{beamId}:
      *    get:
      *      summary: Get status for a specific beam
      *      description: |
      *        - ICD: 3.2.1.9.2
-     *        - API: Contact Status
+     *        - API: Beam Status
      *        - Status: No known issues
      *      tags:
      *        - Status (v1)
      *      produces:
      *        - application/json
      *      parameters:
-     *        - name: id
+     *        - name: contactId,beamId
      *          in: path
-     *          description: Beam ID
+     *          description: Contact ID,Beam ID
      *          required: true
      *          schema:
      *            type: string
@@ -213,12 +274,70 @@ export class Status extends BaseAPIRoute {
      *        500:
      *          description: Internal Server Error
      */
+
     router.get(
-      '/beam/:id',
+      '/contact/:contactId/beam/:beamId',
       Status.validation.validateParams('/api/v1/status/beam'),
       Status.crud.extractCrud(),
       (req, res, next) => this.getBeam(req, res, next)
-    );
+  );
+
+  /**
+     * @openapi
+     *
+     *  /api/v1/status/contact/{contactId}/beam/{beamId}:
+     *    head:
+     *      summary: Head status for a specific beam
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Beam Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: contactId,beamId
+     *          in: path
+     *          description: Contact ID,Beam ID
+     *          required: true
+     *          schema:
+     *            type: string
+     *      responses:
+     *        200:
+     *          description: Status of the beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the beam
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+  router.head(
+    '/contact/:contactId/beam/:beamId',
+    Status.validation.validateParams('/api/v1/status/beam'),
+    Status.crud.extractCrud(),
+    (req, res, next) => {
+      // Call the `getContact` method but only send the headers, not the body.
+      this.getBeam(req, res, () => {
+        res.end(); // End the response without sending the body.
+      });
+    }
+  );
 
     /**
      * @openapi
@@ -259,12 +378,103 @@ export class Status extends BaseAPIRoute {
      *          description: Internal Server Error
      */
     router.get('/system', Status.crud.extractCrud(), (req, res, next) => this.getSystem(req, res, next));
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/system:
+     *    head:
+     *      summary: Head status for the entire system
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: System Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the system
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the system
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+
+          /**
+     * @openapi
+     *
+     *  /api/v1/status/schedule:
+     *    get:
+     *      summary: Get status for the entire schedule
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: Schedule Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the schedule
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the schedule
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.get('/schedule', Status.crud.extractCrud(), (req, res, next) => this.getSchedule(req, res, next));
+
+
+    router.head(
+      '/system',
+      Status.crud.extractCrud(),
+      (req, res, next) => {
+        // Call the `getContact` method but only send the headers, not the body.
+        this.getSystem(req, res, () => {
+          res.end(); // End the response without sending the body.
+        });
+      }
+    );
     /**
      * @openapi
      *
      *  /api/v1/status/interface/{interface}:
      *    get:
-     *      summary: Status for specific module
+     *      summary: Get Status for specific module
      *      description: |
      *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
      *        - API: Interface Status
@@ -294,6 +504,44 @@ export class Status extends BaseAPIRoute {
       (req, res, next) => this.getInterface(req, res, next)
     );
 
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/interface/{interface}:
+     *    head:
+     *      summary: Head Status for specific module
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: Interface Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: module
+     *          in: path
+     *          description: Module name
+     *          required: true
+     *          type: string
+     *          enum:
+     *            - bpms
+     *            - bbufe
+     *            - satfe
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
+      router.head(
+        '/interface/:interface',
+        Status.crud.extractCrud(),
+        (req, res, next) => {
+          // Call the `getContact` method but only send the headers, not the body.
+          this.getInterface(req, res, () => {
+            res.end(); // End the response without sending the body.
+          });
+        }
+      );
     /**
      * @openapi
      *
@@ -335,6 +583,57 @@ export class Status extends BaseAPIRoute {
 
     router.get('/handover', Status.crud.extractCrud(), (req, res, next) => this.getHandoverTrigger(req, res, next));
 
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/handover-trigger:
+     *    head:
+     *      summary: Head status for the handover trigger
+     *      description: |
+     *        - ICD: 3.2.1.9.10
+     *        - API: Handover Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the handover trigger
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the handover trigger
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.head(
+      '/handover',
+      Status.crud.extractCrud(),
+      (req, res, next) => {
+        // Call the `getContact` method but only send the headers, not the body.
+        this.getHandoverTrigger(req, res, () => {
+          res.end(); // End the response without sending the body.
+        });
+      }
+    );
+
+
+    
     return router;
   }
 
@@ -422,24 +721,86 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
+  
+  // private async getContactHeaders(req: Request, res: Response, next: NextFunction): Promise<void> {
+  //   const method = Logger.methodName();
+  
+  //   try {
+  //     // Prepare the CRUD object as in the full GET request
+  //     const crud = {
+  //       ...res.locals.crud,
+  //       data: { id: req.params.id },
+  //     } as CrudData;
+  
+  //     // Optionally perform lightweight validation or status check
+  //     const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
+      
+  //     BpmsManager.getInstance().handleResult(method, res, result);
+  
+  //     res.end(); // End the response without sending the body
+  //   } catch (error) {
+  //     // Handle errors by setting appropriate error status
+  //     res.status(500);
+  //     res.end(); // End the response for errors without sending a body
+  //     this.defaultError(logger, method, res, error); // Log the error for debugging purposes
+  //   }
+  // }
+  
+
+  // private async updateContact(req: Request, res: Response, next: NextFunction): Promise<void> {
+  //   const method = Logger.methodName();
+  
+  //   try {
+  //     const crud = {
+  //       ...res.locals.crud,
+  //       data: { id: req.params.id, ...req.body },  // Merge the ID with the incoming update data
+  //     } as CrudData;
+  
+  //     const result = await BpmsManager.getInstance().requestUpdateOperationId(crud.operation, crud.data.id);
+  //     BpmsManager.getInstance().handleResult(method, res, result);
+  //   } catch (error) {
+  //     this.defaultError(logger, method, res, error);
+  //   }
+  // }
+
+  // private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
+  //   const method = Logger.methodName();
+
+  //   /* TODO return not implemented */
+  //   try {
+  //     const crud = {
+  //       ...res.locals.crud,
+  //       data: { id: req.params.id },
+  //     } as CrudData;
+
+  //     const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
+
+  //     BpmsManager.getInstance().handleResult(method, res, result);
+  //   } catch (error) {
+  //     this.defaultError(logger, method, res, error);
+  //   }
+  // }
 
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
 
-    /* TODO return not implemented */
     try {
-      const crud = {
-        ...res.locals.crud,
-        data: { id: req.params.id },
-      } as CrudData;
+        // Extract contactId and beamId from the request parameters
+        const { contactId, beamId } = req.params;
 
-      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
+        const crud = {
+            ...res.locals.crud,
+            data: { contactId, beamId },  // Include both IDs in the CRUD data
+        } as CrudData;
+        logger.debug('value of crud', JSON.stringify(crud));
+        // Assuming the operation uses both contactId and beamId
+        const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data);
 
-      BpmsManager.getInstance().handleResult(method, res, result);
+        BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
-      this.defaultError(logger, method, res, error);
+        this.defaultError(logger, method, res, error);
     }
-  }
+}
 
   private async getSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -453,6 +814,20 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
+
+ //getSchedule
+ private async getSchedule(req: Request, res: Response, next: NextFunction): Promise<any> {
+  const method = Logger.methodName();
+
+  try {
+    const crud = res.locals.crud as CrudData;
+
+    const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+    BpmsManager.getInstance().handleResult(method, res, result);
+  } catch (error) {
+    this.defaultError(logger, method, res, error);
+  }
+}
 
   private async getInterface(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();

@@ -10,15 +10,15 @@ POST {{baseUrl}}/contact HTTP/1.1
 Content-Type: {{contentType}}
 
 {
-    "contact_id": 1,
-    "satellite_id": 456,
-    "satellite_qv_start_of_contact": "2024-06-20 10:13:12",
-    "satellite_qv_end_of_contact": "2024-06-20 10:13:20",
+    "contact_id": 34,
+    "satellite_id": 123,
+    "satellite_qv_start_of_contact": "2024-06-20T10:13:12+05:30",
+    "satellite_qv_end_of_contact": "2024-06-20T10:23:02+05:30",
     "gateway_id": "ABC123",
     "satellite_position_data_type": "TLE",
     "satellite_position_data": {
-        "tle1": "1 44105U 19018AD  21239.95211409  .00004193  00000-0  12725-3 0  9998",
-        "tle2": "2 44105  97.4343 319.1703 0056895 104.6222 256.1338 15.33063751134651"
+        "tle1": "1 53807U 22111AL  24171.75059098  .00004218  00000-0  17372-3 0  9996",
+        "tle2": "2 53807  53.2363 181.8101 0009779  96.4617 263.7497 15.26243352 98628"
     },
     "qv_downlink_center_frequency": 50000,
     "qv_uplink_center_frequency": 50000,
@@ -26,39 +26,51 @@ Content-Type: {{contentType}}
     "satellite_downlink_latency": 50,
     "satellite_uplink_latency": 60,
     "bpms_satfe_port_id": 789,
-    "bpms_satfe_output_power": -10.5
+    "bpms_satfe_output_power": -10.5,
+    "beams": [
+        {
+            "beam_id": 20,
+            "beam_start_of_contact": "2024-02-14 12:00:00",
+            "beam_end_of_contact": "2024-02-14 13:00:00",
+            "beam_direction": "Downlink",
+            "beam_geolocation": {
+                "latitude": 31.931,
+                "longitude": -102.208
+            },
+            "beam_size": 500,
+            "beamcell_bandwidth": 10e6,
+            "beam_frequency": 1e9,
+            "beam_downlink_output_power": -20,
+            "beam_polarization": "Vertical",
+            "beamcell_plmn_id": 123,
+            "beamcell_lncel_id": 123,
+            "beamcell_mrbts_id": 456,
+            "beamcell_Pci_id": 789,
+            "beamcell_ant": 4
+        },
+        {
+            "beam_id": 21,
+            "beam_start_of_contact": "2024-02-14 12:00:00",
+            "beam_end_of_contact": "2024-02-14 13:00:00",
+            "beam_direction": "Downlink",
+            "beam_geolocation": {
+                "latitude": 31.931,
+                "longitude": -102.208
+            },
+            "beam_size": 500,
+            "beamcell_bandwidth": 10e6,
+            "beam_frequency": 1e9,
+            "beam_downlink_output_power": -20,
+            "beam_polarization": "Vertical",
+            "beamcell_plmn_id": 123,
+            "beamcell_lncel_id": 123,
+            "beamcell_mrbts_id": 456,
+            "beamcell_Pci_id": 789,
+            "beamcell_ant": 4
+        }
+    ]
 }
 
-### Post Beam config
-
-# @name postBeamConfig
-
-POST {{baseUrl}}/beam HTTP/1.1
-Content-Type: {{contentType}}
-
-{
-    "contact_id": 1,
-    "beam_id": 1,
-    "beam_start_of_contact": "2024-02-14 12:00:00",
-    "beam_end_of_contact": "2024-02-14 13:00:00",
-    "satellite_id": 456,
-    "gateway_id": "ABC123",
-    "beam_direction": "Downlink",
-    "beam_geolocation": {
-        "latitude": -20,
-        "longitude": -152
-    },
-    "beam_size": 500,
-    "beamcell_bandwidth": 10e6,
-    "beam_frequency": 1000.0,
-    "beam_downlink_output_power": -20,
-    "beam_polarization": "Vertical",
-    "beamcell_plmn_id": 123,
-    "beamcell_lncel_id": 123,
-    "beamcell_mrbts_id": 456,
-    "beamcell_Pci_id": 789,
-    "beamcell_ant": 4
-}
 
 
 ### Post GatewayStation config

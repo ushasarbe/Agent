@@ -48,3 +48,9 @@ GET {{baseUrl}}/interface/satfe HTTP/1.1
 # @name getHandoverTriggerStatus
 
 GET {{baseUrl}}/handover HTTP/1.1
+
+### Get Schedule status
+
+# @name getScheduleStatus
+
+GET {{baseUrl}}/schedule HTTP/1.1

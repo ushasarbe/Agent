@@ -28,10 +28,20 @@ export class BpmsManager extends BaseManager {
     this.sendRequestOperation(operation);
   public requestStatusOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
     this.sendRequestOperationId(operation, id);
+  public requestUpdateOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
+    this.sendRequestOperationId(operation, id);
+  public requestUpdateOperation = async (operation: string): Promise<ResponseZeroMQ> =>
+    this.sendRequestOperation(operation);
+  public deleteDescOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
+    this.sendRequestOperationId(operation, id);
+  public deleteOperation = async (operation: string): Promise<ResponseZeroMQ> =>
+    this.sendRequestOperation(operation);
+  
 
   public requestDescriptor = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
     this.sendRequestOperationData(operation, data);
-
+  public updateDescriptor = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
+    this.sendRequestOperationData(operation, data);
   public handleResponseError(method: string, res: Response, error: any) {
     logger.error(method, error.error_message || error.message || error);
 

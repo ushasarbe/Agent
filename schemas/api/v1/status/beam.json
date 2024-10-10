@@ -4,9 +4,12 @@
   "$async": true,
   "type": "object",
   "properties": {
-    "id": {
+    "contactId": {
+      "$ref": "/definitions/contact-id"
+    },
+    "beamId": {
       "$ref": "/definitions/beam-id"
     }
   },
-  "required": [ "id" ]
+  "required": [ "contactId", "beamId" ]
 }

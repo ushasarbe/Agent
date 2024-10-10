@@ -1,0 +1,12 @@
+{
+  "$id": "/api/v1/config/contact",
+  "$schema": "https://json-schema.org/draft/2019-09/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "/definitions/contact-id"
+    }
+  },
+  "required": [ "id" ]
+}

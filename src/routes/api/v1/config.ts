@@ -32,6 +32,226 @@ export class Config extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
+
+     /**
+     * @openapi
+     *
+     *  /api/v1/config/contact:
+     *    options:
+     *      summary: Option for contact
+     *      description: |
+     *        - ICD: 3.2.1.9.1
+     *        - API: Contact Option
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     * 
+     *      responses:
+     *        200:
+     *          description: Successfully checked options for contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created contact data
+     */
+
+    // Define the OPTIONS route for /contact/:id
+    router.options('/contact', (req, res) => {
+      // List of available methods for the /contact/:id endpoint
+      const availableMethods = ['GET','OPTIONS','POST', 'PUT', 'DELETE', 'HEAD'];
+      // Set the Allow header with the available methods
+      res.setHeader('Allow', availableMethods.join(', '));
+      // Respond with the allowed methods
+      res.status(200).json({ availableMethods });
+    });
+
+     /**
+     * @openapi
+     *
+     *  /api/v1/config/beam:
+     *    options:
+     *      summary: Option for beam
+     *      description: |
+     *        - ICD: 3.2.1.9.3
+     *        - API: Beam config
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     *      responses:
+     *        200:
+     *          description: Successfully created beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created beam data
+     */
+  
+    router.options('/beam', (req, res) => {
+      const availableMethods = ['GET', 'OPTIONS','PUT', 'DELETE','HEAD'];
+      res.setHeader('Allow', availableMethods.join(', '));
+      res.status(200).json({ availableMethods });
+    });
+
+     /**
+     * @openapi
+     *
+     *  /api/v1/config/gateway-station:
+     *    options:
+     *      summary: Option for gateway-station
+     *      description: |
+     *        - ICD: 3.2.1.9.5
+     *        - API: Gateway Option
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     *      responses:
+     *        200:
+     *          description: Successfully created gateway-station
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created gateway-station data
+     */
+
+    router.options('/gateway-station', (req, res) => {
+      const availableMethods = ['OPTIONS','POST', 'PUT', 'DELETE','HEAD'];
+      res.setHeader('Allow', availableMethods.join(', '));
+      res.status(200).json({ availableMethods });
+    });
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/system:
+     *    options:
+     *      summary: Options for system
+     *      description: |
+     *        - ICD: 3.2.1.9.6
+     *        - API: System Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     *      responses:
+     *        200:
+     *          description: Successfully created system
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created system data
+     */
+
+    router.options('/system', (req, res) => {
+      const availableMethods = ['GET','OPTIONS','POST', 'PUT','HEAD'];
+      res.setHeader('Allow', availableMethods.join(', '));
+      res.status(200).json({ availableMethods });
+    });
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/handover-trigger:
+     *    options:
+     *      summary: Options for handover-trigger
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Handover Option
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     *      responses:
+     *        200:
+     *          description: Successfully created handover-trigger
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created handover-trigger data
+     */
+    router.options('/handover-trigger', (req, res) => {
+      const availableMethods = ['GET','OPTIONS','POST','HEAD'];
+      res.setHeader('Allow', availableMethods.join(', '));
+      res.status(200).json({ availableMethods });
+    });
+
+     /**
+     * @openapi
+     *
+     *  /api/v1/config/interface:
+     *    options:
+     *      summary: Options for interface
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Interface Option
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     *      responses:
+     *        200:
+     *          description: option for interface
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: option for interface
+     */
+    router.options('/interface', (req, res) => {
+      const availableMethods = ['GET','OPTIONS','HEAD'];
+      res.setHeader('Allow', availableMethods.join(', '));
+      res.status(200).json({ availableMethods });
+    });
+
+       /**
+     * @openapi
+     *
+     *  /api/v1/config/operational:
+     *    options:
+     *      summary: Options for operational
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Operational Option
+     *        - Status: No known issues
+     *      tags:
+     *        - Option (v1)
+     *      responses:
+     *        200:
+     *          description: option for operatonal
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: option for operatonal
+     */
+       router.options('/operational', (req, res) => {
+        const availableMethods = ['POST','OPTIONS'];
+        res.setHeader('Allow', availableMethods.join(', '));
+        res.status(200).json({ availableMethods });
+      });
+    
     /**
      * @openapi
      *
@@ -43,7 +263,7 @@ export class Config extends BaseAPIRoute {
      *        - API: Contact Config
      *        - Status: No known issues
      *      tags:
-     *        - Contact (v1)
+     *        - Create (v1)
      *      requestBody:
      *        description: Contact data to be created
      *        required: true
@@ -80,7 +300,7 @@ export class Config extends BaseAPIRoute {
     router.post('/contact', Config.crud.extractCrud(), (req, res, next) => this.postContact(req, res, next));
 
     /**
-     * @openapi
+     * openapi
      *
      *  /api/v1/config/beam:
      *    post:
@@ -90,7 +310,7 @@ export class Config extends BaseAPIRoute {
      *        - API: Beam config
      *        - Status: No known issues
      *      tags:
-     *        - Beam (v1)
+     *        - Create (v1)
      *      requestBody:
      *        description: beam data to be created
      *        required: true
@@ -120,7 +340,6 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The created beam data
      */
-    router.post('/beam', Config.crud.extractCrud(), (req, res, next) => this.postBeam(req, res, next));
 
     /**
      * @openapi
@@ -133,7 +352,7 @@ export class Config extends BaseAPIRoute {
      *        - API: Gateway Config
      *        - Status: No known issues
      *      tags:
-     *        - Contact (v1)
+     *        - Create (v1)
      *      requestBody:
      *        description: gateway-station data to be created
      *        required: true
@@ -176,7 +395,7 @@ export class Config extends BaseAPIRoute {
      *        - API: System Config
      *        - Status: No known issues
      *      tags:
-     *        - System (v1)
+     *        - Create (v1)
      *      requestBody:
      *        description: system data to be created
      *        required: true
@@ -219,7 +438,7 @@ export class Config extends BaseAPIRoute {
      *        - API: Operational Config
      *        - Status: No known issues
      *      tags:
-     *        - System (v1)
+     *        - Create (v1)
      *      requestBody:
      *        description: operational data to be created
      *        required: true
@@ -262,7 +481,7 @@ export class Config extends BaseAPIRoute {
      *        - API: Handover Config
      *        - Status: No known issues
      *      tags:
-     *        - System (v1)
+     *        - Create (v1)
      *      requestBody:
      *        description: handover-trigger data to be created
      *        required: true
@@ -294,10 +513,339 @@ export class Config extends BaseAPIRoute {
      *                    description: The created handover-trigger data
      */
     router.post('/handover', Config.crud.extractCrud(), (req, res, next) => this.postHandoverTrigger(req, res, next));
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/contact/{id}:
+     *    put:
+     *      summary: Update a new contact configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Contact Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Update (v1)
+     *      requestBody:
+     *        description: contact data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully created handover-trigger
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created handover-trigger data
+     */
 
-    return router;
+    router.put(
+      '/contact/:id',
+      Config.validation.validateParams('/api/v1/config/contact'),
+      Config.crud.extractCrud(),
+      async (req, res, next) => this.updateContact(req, res, next)
+    );
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/contact/{contactId}/beam/{beamId}:
+     *    put:
+     *      summary: Update a new beam configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Beam Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Update (v1)
+     *      requestBody:
+     *        description: beam data to be updated
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully updated beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The updated beam data
+     */
+    router.put(
+      '/contact/:contactId/beam/:beamId',
+      Config.validation.validateParams('/api/v1/config/beam'),
+      Config.crud.extractCrud(),
+      async (req, res, next) => this.updateBeam(req, res, next)
+    );
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/gateway/{id}:
+     *    put:
+     *      summary: Update a new gateway configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Gateway Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Update (v1)
+     *      requestBody:
+     *        description: gateway data to be updated
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully updated gateway
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The updated gateway data
+     */
+
+    router.put('/gateway/:id', Config.crud.extractCrud(), (req, res, next) => this.updateGateway(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/system:
+     *    put:
+     *      summary: Update a new system configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: System Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Update (v1)
+     *      requestBody:
+     *        description: system data to be updated
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully updated system
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The updated system data
+     */
+
+    router.put('/system', Config.crud.extractCrud(), (req, res, next) => this.updateSystem(req, res, next));
+
+       /**
+     * @openapi
+     *
+     *  /api/v1/config/contact/{id}:
+     *    delete:
+     *      summary: Delete a contact configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Contact Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Delete (v1)
+     *      requestBody:
+     *        description: contact data to be deleted
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully deleted contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The deleted contact data
+     */
+    router.delete(
+      '/contact/:id',
+      Config.validation.validateParams('/api/v1/config/contact'), 
+      Config.crud.extractCrud(), 
+      async (req, res, next) => this.deleteContact(req, res, next)
+    );
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/config/contact/{contactId}/beam/{beamId}:
+     *    delete:
+     *      summary: Delete a beam configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Beam Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Delete (v1)
+     *      requestBody:
+     *        description: beam data to be deleted
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully deleted beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The deleted beam data
+     */
+    router.delete(
+      '/contact/:contactId/beam/:beamId',
+      Config.validation.validateParams('/api/v1/config/beam'),
+      Config.crud.extractCrud(),
+      (req, res, next) => this.deleteBeam(req, res, next)
+  );
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/config/gateway/{id}:
+     *    delete:
+     *      summary: Delete a gateway configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Gateway Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Delete (v1)
+     *      requestBody:
+     *        description: gateway data to be deleted
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully deleted gateway
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The deleted gateway data
+     */
+    router.delete('/gateway/:id', Config.crud.extractCrud(), (req, res, next) => this.deleteGateway(req, res, next));
+    return router; 
   }
-
+  
   private async postContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
@@ -313,22 +861,6 @@ export class Config extends BaseAPIRoute {
     }
   }
 
-  private async postBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-
-    try {
-      const postData = req.body;
-      const crud = res.locals.crud as CrudData;
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-
-      logger.debug(method, 'Result %s', JSON.stringify(result));
-      //res.json(result);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
   private async postGatewayStation(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
@@ -338,7 +870,6 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      //res.json(result);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -354,7 +885,6 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      //res.json(result);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -370,7 +900,6 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      //res.json(result);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -386,10 +915,132 @@ export class Config extends BaseAPIRoute {
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
 
       logger.debug(method, 'Result %s', JSON.stringify(result));
-      //res.json(result);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
   }
+  private async updateContact(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const putData = req.body;
+      const crud = {
+        ...res.locals.crud,
+        data: { id: req.params.id, ...req.body },  // Merge the ID with the incoming update data
+      } as CrudData;
+      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+  private async updateBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const putData = req.body;
+      const { contactId, beamId } = req.params;
+
+        const crud = {
+            ...res.locals.crud,
+            data: { contactId, beamId },  // Include both IDs in the CRUD data
+        } as CrudData;
+
+        logger.debug('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+  private async updateGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const id = decodeURIComponent(req.params.id);
+        const putData = req.body;
+        const crud = {
+          ...res.locals.crud,
+          data: { id, ...req.body },  // Merge the ID with the incoming update data
+        } as CrudData;
+        const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
+  
+        logger.debug(method, 'Result %s', JSON.stringify(result));
+        BpmsManager.getInstance().handleResult(method, res, result);
+      } catch (error) {
+        this.defaultError(logger, method, res, error);
+      }
+  }
+
+  private async updateSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+        const putData = req.body;
+        const crud = res.locals.crud as CrudData;
+        const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
+  
+        logger.debug(method, 'Result %s', JSON.stringify(result));
+        BpmsManager.getInstance().handleResult(method, res, result);
+      } catch (error) {
+        this.defaultError(logger, method, res, error);
+      }
+  }
+
+  private async deleteContact(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    try {
+
+      const crud = {
+        ...res.locals.crud,
+        data: { id: req.params.id },
+      } as CrudData;
+
+      const result = await BpmsManager.getInstance().deleteDescOperationId(crud.operation, crud.data.id);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+  private async deleteBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = Logger.methodName();
+
+    try {
+        // Extract contactId and beamId from the request parameters
+        const { contactId, beamId } = req.params;
+
+        const crud = {
+            ...res.locals.crud,
+            data: { contactId, beamId },  // Include both IDs in the CRUD data
+        } as CrudData;
+
+        logger.debug('value of crud', JSON.stringify(crud));
+        // Assuming the operation involves deleting a record with both contactId and beamId
+        const result = await BpmsManager.getInstance().deleteDescOperationId(crud.operation, crud.data);
+
+        BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+        this.defaultError(logger, method, res, error);
+    }
+  }
+  private async deleteGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const id = decodeURIComponent(req.params.id);
+      const crud = {
+        ...res.locals.crud,
+        data: { id, ...req.body },  // Merge the ID with the incoming update data
+      } as CrudData;
+
+      const result = await BpmsManager.getInstance().deleteOperation(crud.operation);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+  
 }
