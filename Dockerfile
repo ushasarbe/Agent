@@ -1,18 +1,23 @@
 FROM node:20-alpine
 
+# Install build tools
+RUN apk add --no-cache python3 make g++
+
 # Create work directory
-RUN mkdir -p /express
 WORKDIR /express
 
-# Bundle app sources
+# Copy app source code
 COPY . .
 
-# Build app
-RUN yarn install --prod --frozen-lockfile \
+# Install dependencies and build the app
+RUN yarn install --frozen-lockfile \
   && yarn run build
 
+# Expose the application port
 EXPOSE 3000
 
-# Set defalul NODE_ENV to production
+# Set default NODE_ENV to production
 ENV NODE_ENV production
-ENTRYPOINT [ "yarn", "start" ]
+
+# Start the application
+ENTRYPOINT ["yarn", "start"]

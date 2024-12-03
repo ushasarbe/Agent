@@ -43,7 +43,10 @@
     "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:copy-prebuilds yarn:export-release"
   },
   "pkg": {
-    "scripts": [ "build/**/*.js", "build/swagger.json" ],
+    "scripts": [
+      "build/**/*.js",
+      "build/swagger.json"
+    ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
@@ -53,7 +56,9 @@
       "views/**/*.pug",
       "public/**/*"
     ],
-    "targets": [ "node20-linux-arm64" ],
+    "targets": [
+      "node20-linux-arm64"
+    ],
     "outputPath": "dist"
   },
   "_moduleAliases": {
@@ -110,6 +115,7 @@
     "express": "^4.19.2",
     "fs-extra": "^11.2.0",
     "http-status-codes": "^2.3.0",
+    "jsondiffpatch": "^0.6.0",
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
     "module-alias": "^2.2.3",
