@@ -382,8 +382,15 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The created gateway-station data
      */
-    router.post('/gateway', Config.crud.extractCrud(), (req, res, next) => this.postGatewayStation(req, res, next));
-
+   // router.post('/gateway', Config.crud.extractCrud(), (req, res, next) => this.postGatewayStation(req, res, next));
+    router.post('/gateway', Config.crud.extractCrud(), (req, res, next) => {
+      // Log incoming headers and body for debugging
+      logger.debug('Request Headers:', JSON.stringify(req.headers)); // Logs headers
+      logger.debug('Request Body:', JSON.stringify(req.body));       // Logs JSON or form data sent by Postman
+  
+      // Call the actual handler function
+      this.postGatewayStation(req, res, next);
+  });
     /**
      * @openapi
      *
