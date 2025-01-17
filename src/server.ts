@@ -94,6 +94,21 @@ export class Server {
     // use query string parser middlware
     this.app.use(bodyParser.urlencoded({ extended: true }));
 
+    // catch 400 and forward to error handler
+    this.app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+      if (err.status === 400) {
+        logger.error(err.message || err);
+        
+        res.status(httpStatus.BAD_REQUEST).json({
+          error_message: `error: ${err.message || 'error-unknown'}`,
+          error_type: 'JsonDecodeError',
+      
+        });
+      } else {
+        next(err); // Pass the error to the next middleware if it's not a 400 error
+      }
+    });
+
     // catch 404 and forward to error handler
     this.app.use((err: any, req: Request, res: Response, next: NextFunction) => {
       logger.error(err.message || err);
