@@ -40,7 +40,10 @@
     "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:export-release"
   },
   "pkg": {
-    "scripts": [ "build/**/*.js", "build/swagger.json" ],
+    "scripts": [
+      "build/**/*.js",
+      "build/swagger.json"
+    ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
@@ -51,7 +54,9 @@
       "views/**/*.pug",
       "public/**/*"
     ],
-    "targets": [ "node20-linux-arm64" ],
+    "targets": [
+      "node20-linux-arm64"
+    ],
     "outputPath": "dist"
   },
   "_moduleAliases": {
@@ -128,9 +133,9 @@
     "sqlite3": "^5.1.7",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
-    "tslib": "^2.6.3",
+    "tslib": "^2.8.1",
     "typeorm": "^0.3.20",
-    "typescript": "^5.4.5",
+    "typescript": "^5.7.3",
     "uuid": "^11.0.5",
     "winston": "^3.17.0",
     "zeromq": "^6.3.0"
