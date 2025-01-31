@@ -31,7 +31,12 @@
     "@typescript-eslint/no-empty-interface": "off",
     "@typescript-eslint/no-var-requires": "error",
     "@typescript-eslint/quotes": [ "error", "single" ],
-    "camelcase": ["error", { "properties": "never" }],
+    "camelcase": [
+      "error",
+      {
+        "properties": "never"
+      }
+    ],
     "comma-dangle": [
       "error",
       {
