@@ -39,3 +39,6 @@ IncludeIsMainRegex: (_.*)?$
 Language: Json
 BasedOnStyle: LLVM
 BreakArrays: false
+---
+Language: JavaScript
+DisableFormat: true

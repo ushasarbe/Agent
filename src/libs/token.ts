@@ -28,7 +28,7 @@ export class Token {
     version: Token.Version,
   };
 
-  public static signAuth(data: LoginTokenData, expiresIn: string) {
+  public static signAuth(data: LoginTokenData, expiresIn: number) {
     const payload = {
       ...data,
       ...this.baseToken,
@@ -40,7 +40,7 @@ export class Token {
     return jwt.sign(payload, Token.tokenSecret(TokenType.Auth), options);
   }
 
-  public static sign(type: TokenType, data: any, expiresIn: string) {
+  public static sign(type: TokenType, data: any, expiresIn: number) {
     const payload = { ...data, ...this.baseToken, timestamp: new Date(), type };
 
     const options = Token.getOptions(expiresIn);
@@ -53,7 +53,7 @@ export class Token {
       .then((decoded) => Token.verifyEnvironment(decoded));
   }
 
-  private static getOptions(expiresIn: string) {
+  private static getOptions(expiresIn: number) : jwt.SignOptions{
     if (expiresIn) {
       return { expiresIn };
     } else {
