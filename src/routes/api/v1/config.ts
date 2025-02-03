@@ -298,6 +298,7 @@ export class Config extends BaseAPIRoute {
      *                    description: The created contact data
      */
     router.post('/contact', Config.crud.extractCrud(), (req, res, next) => this.postContact(req, res, next));
+    router.post('/tle', Config.crud.extractCrud(), (req, res, next) => this.postTle(req, res, next));
 
     /**
      * openapi
@@ -847,6 +848,22 @@ export class Config extends BaseAPIRoute {
      */
     router.delete('/gateway/:id', Config.crud.extractCrud(), (req, res, next) => this.deleteGateway(req, res, next));
     return router; 
+  }
+
+  private async postTle(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const postData = req.body;
+      logger.debug('value of tle data %s', JSON.stringify(postData))
+      const crud = res.locals.crud as CrudData;
+      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      // res.json(result);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
   }
   
   private async postContact(req: Request, res: Response, next: NextFunction): Promise<any> {

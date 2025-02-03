@@ -167,6 +167,7 @@ export class Status extends BaseAPIRoute {
       Status.crud.extractCrud(),
       (req, res, next) => this.getContact(req, res, next)
     );
+    
     // Implement the HEAD method
 
       /**
@@ -378,6 +379,7 @@ export class Status extends BaseAPIRoute {
      *          description: Internal Server Error
      */
     router.get('/system', Status.crud.extractCrud(), (req, res, next) => this.getSystem(req, res, next));
+    router.get('/tle', Status.crud.extractCrud(), (req, res, next) => this.getTle(req, res, next));
 
       /**
      * @openapi
@@ -801,6 +803,19 @@ export class Status extends BaseAPIRoute {
         this.defaultError(logger, method, res, error);
     }
 }
+  //getTle
+  private async getTle(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const crud = res.locals.crud as CrudData;
+
+      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
 
   private async getSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
