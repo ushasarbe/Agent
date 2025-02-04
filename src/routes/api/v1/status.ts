@@ -8,6 +8,10 @@ import { BpmsManager } from '#libs/managers/bpmsManager';
 
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
+import path from 'path';
+import fs from 'fs';
+
+
 
 /**
  * @openapi
@@ -584,7 +588,13 @@ export class Status extends BaseAPIRoute {
      */
 
     router.get('/handover', Status.crud.extractCrud(), (req, res, next) => this.getHandoverTrigger(req, res, next));
-
+    router.get('/logs', Status.crud.extractCrud(), (req, res, next) => this.getLogFiles(req, res, next));
+    router.get(
+      '/logs/:filename',
+      //Status.validation.validateParams('/api/v1/status/contact'),
+      Status.crud.extractCrud(),
+      (req, res, next) => this.getLogsDownload(req, res, next)
+    );
     /**
      * @openapi
      *
@@ -723,7 +733,50 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-  
+  //getLogsDownload
+
+  private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = Logger.methodName();
+    const logDirectory = "/home/bpms/logs";
+    const filename = req.params.filename;
+    const filePath = path.join(logDirectory, filename);
+
+    try {
+        // Security check: Prevent directory traversal attacks
+        if (!filename || filename.includes("..")) {
+            logger.error(`${method}: Invalid file request`);
+            res.status(400).json({ message: "Invalid file request" });
+            return; // ✅ Ensure the function returns void
+        }
+
+        // Check if the file exists
+        if (!fs.existsSync(filePath)) {
+            logger.error(`${method}: File not found - ${filename}`);
+            res.status(404).json({ message: "File not found" });
+            return; // ✅ Ensure the function returns void
+        }
+
+        // Log the download action
+        logger.debug(`${method}: Downloading file - ${filename}`);
+
+        // Send the file for download
+        res.download(filePath, filename, (err) => {
+            if (err) {
+                logger.error(`${method}: Error sending file - ${err.message}`);
+                res.status(500).json({ message: "Error downloading file", error: err.message });
+            }
+        });
+
+        return; // ✅ Explicitly return void
+
+    } catch (error) {
+        logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : "Unknown error"}`);
+        res.status(500).json({ message: "Internal Server Error", error: error instanceof Error ? error.message : "Unknown error" });
+        return; // ✅ Ensure the function does not return a Response object
+    }
+}
+
+
   // private async getContactHeaders(req: Request, res: Response, next: NextFunction): Promise<void> {
   //   const method = Logger.methodName();
   
@@ -886,4 +939,39 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
+
+  
+private async getLogFiles(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    const logDirectory = "/home/bpms/logs";
+
+    try {
+        // Check if the log directory exists
+        if (!fs.existsSync(logDirectory)) {
+            logger.error(`${method}: Log directory not found`);
+            return res.status(404).json({ message: "Log directory not found" });
+        }
+
+        // Read the log directory
+        fs.readdir(logDirectory, (err, files) => {
+            if (err) {
+                logger.error(`${method}: Error reading log directory - ${err.message}`);
+                return res.status(500).json({ message: "Error reading log directory", error: err.message });
+            }
+
+            logger.debug(`${method}: Successfully retrieved log files`);
+            return res.status(200).json({ logFiles: files });
+        });
+
+    } catch (error) {
+      if (error instanceof Error) {
+          logger.error(`${method}: Unexpected error - ${error.message}`);
+          return res.status(500).json({ message: "Internal Server Error", error: error.message });
+      } else {
+          logger.error(`${method}: Unknown error`);
+          return res.status(500).json({ message: "Internal Server Error", error: "Unknown error occurred" });
+      }
+  }
+}
+
 }
