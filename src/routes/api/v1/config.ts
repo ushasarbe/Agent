@@ -298,6 +298,48 @@ export class Config extends BaseAPIRoute {
      *                    description: The created contact data
      */
     router.post('/contact', Config.crud.extractCrud(), (req, res, next) => this.postContact(req, res, next));
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/config/tle:
+     *    post:
+     *      summary: Create a new tle configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.6
+     *        - API: Tle Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Create (v1)
+     *      requestBody:
+     *        description: Tle data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                satellite_id:
+     *                  type: string
+     *                  description: satellite_id
+     *                satellite_position_data:
+     *                  type: string
+     *                  description: satellite_position_data
+     *              required:
+     *                - satellite_id
+     *                - satellite_position_data
+     *      responses:
+     *        200:
+     *          description: Successfully created tle
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created tle data
+     */
     router.post('/tle', Config.crud.extractCrud(), (req, res, next) => this.postTle(req, res, next));
 
     /**

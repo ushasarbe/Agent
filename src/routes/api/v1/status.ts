@@ -383,6 +383,45 @@ export class Status extends BaseAPIRoute {
      *          description: Internal Server Error
      */
     router.get('/system', Status.crud.extractCrud(), (req, res, next) => this.getSystem(req, res, next));
+
+     /**
+     * @openapi
+     *
+     *  /api/v1/status/tle:
+     *    get:
+     *      summary: Get status for the entire tle
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: Tle Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the tle
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the tle
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
     router.get('/tle', Status.crud.extractCrud(), (req, res, next) => this.getTle(req, res, next));
 
       /**
