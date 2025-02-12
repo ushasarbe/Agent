@@ -627,7 +627,72 @@ export class Status extends BaseAPIRoute {
      */
 
     router.get('/handover', Status.crud.extractCrud(), (req, res, next) => this.getHandoverTrigger(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/logs:
+     *    get:
+     *      summary: Get status for the entire logs
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: Logs Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the logs
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the logs
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
     router.get('/logs', Status.crud.extractCrud(), (req, res, next) => this.getLogFiles(req, res, next));
+
+     /**
+     * @openapi
+     *
+     *  /api/v1/status/logs/{filename}:
+     *    get:
+     *      summary: Get Status for specific logfile
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: logfile Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: logfile
+     *          in: path
+     *          description: Logfile name
+     *          required: true
+     *          type: string
+     *         
+     *      responses:
+     *        200:
+     *          description: Status of Logfile
+     */
     router.get(
       '/logs/:filename',
       //Status.validation.validateParams('/api/v1/status/contact'),
