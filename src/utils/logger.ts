@@ -4,15 +4,25 @@ import winston, { Profiler } from 'winston';
 
 import { environment } from '#utils/environment';
 
+// Define log file path
+const logFilePath = path.join('/home/bpms/logs', 'bpms-webserver.log');
+
 const logger = winston.createLogger({
   level: environment.logLevel,
   levels: winston.config.npm.levels,
-  format: winston.format.combine(winston.format.colorize({ all: true }), winston.format.splat()),
+  format: winston.format.combine(
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    winston.format.colorize({ all: true }),
+    winston.format.splat(),
+    winston.format.printf(({ timestamp, level, message }) => {
+      return `${timestamp} ${level}: ${message}`;
+    })
+  ),
   transports: [
     new winston.transports.Console({
-      format: winston.format.simple(),
       handleExceptions: true,
     }),
+    new winston.transports.File({ filename: logFilePath }),
   ],
   exitOnError: false,
 });
