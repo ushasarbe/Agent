@@ -700,7 +700,7 @@ export class Status extends BaseAPIRoute {
       (req, res, next) => this.getLogsDownload(req, res, next)
     );
 
-    router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersionFile(req, res, next));
+    router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => this.getVersionFile(req, res, next));
     /**
      * @openapi
      *
