@@ -701,6 +701,7 @@ export class Status extends BaseAPIRoute {
     );
 
     router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => this.getVersionFile(req, res, next));
+    router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
     /**
      * @openapi
      *
@@ -709,7 +710,8 @@ export class Status extends BaseAPIRoute {
      *      summary: Head status for the handover trigger
      *      description: |
      *        - ICD: 3.2.1.9.10
-     *        - API: Handover Status
+     *        - API: Handover 
+     * Status
      *        - Status: No known issues
      *      tags:
      *        - Head (v1)
@@ -844,7 +846,7 @@ export class Status extends BaseAPIRoute {
   private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
     //const logDirectory = '/home/bpms/logs';
-    const logDirectory = '/home/bpms/logs';
+    const logDirectory = '/home/pkumari/develop/logs';
     const filename = req.params.filename;
     const filePath = path.join(logDirectory, filename);
 
@@ -883,46 +885,66 @@ export class Status extends BaseAPIRoute {
     }
   }
 
+  // private async getVersionFile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  //   const method = Logger.methodName();
+
+  //   try {
+  //     const packageJsonPath = path.join(appRoot.path, 'package.json');
+  //     const logsFolderPath = '/home/bpms/logs';
+  //     const versionLogsPath = path.join(logsFolderPath, 'versions.json');
+
+  //     // Read the current version.logs file content if it exists
+  //     let currentVersionData = {};
+  //     if (fs.existsSync(versionLogsPath)) {
+  //       const existingContent = fs.readFileSync(versionLogsPath, 'utf-8');
+  //       currentVersionData = JSON.parse(existingContent);
+  //     }
+
+  //     // Read and parse the package.json file
+  //     const packageData = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
+
+  //     // Extract the name and version, and format it
+  //     const newVersionEntry = { [packageData.name]: `v${packageData.version}` };
+
+  //     // Merge the existing content with the new version entry
+  //     const updatedVersionData = { ...currentVersionData, ...newVersionEntry };
+
+  //     // Ensure the logs directory exists
+  //     if (!fs.existsSync(logsFolderPath)) {
+  //       fs.mkdirSync(logsFolderPath, { recursive: true });
+  //     }
+
+  //     // Write the updated version data back to the version.logs file
+  //     fs.writeFileSync(versionLogsPath, JSON.stringify(updatedVersionData, null, 2), 'utf-8');
+
+  //     // Return the updated version entry directly in the response
+  //     res.status(200).json(updatedVersionData);
+  //   } catch (error) {
+  //     // Log and handle errors
+  //     logger.error(method, `Error while processing version file: ${error}`);
+  //     this.defaultError(logger, method, res, error);
+  //   }
+  // }
   private async getVersionFile(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = Logger.methodName();
-
     try {
+      // Get the path of package.json
       const packageJsonPath = path.join(appRoot.path, 'package.json');
-      const logsFolderPath = '/home/bpms/logs';
-      const versionLogsPath = path.join(logsFolderPath, 'versions.json');
-
-      // Read the current version.logs file content if it exists
-      let currentVersionData = {};
-      if (fs.existsSync(versionLogsPath)) {
-        const existingContent = fs.readFileSync(versionLogsPath, 'utf-8');
-        currentVersionData = JSON.parse(existingContent);
-      }
 
       // Read and parse the package.json file
       const packageData = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
 
-      // Extract the name and version, and format it
-      const newVersionEntry = { [packageData.name]: `v${packageData.version}` };
+      // Extract the version
+      const versionInfo = { [packageData.name]: `v${packageData.version}` };
 
-      // Merge the existing content with the new version entry
-      const updatedVersionData = { ...currentVersionData, ...newVersionEntry };
-
-      // Ensure the logs directory exists
-      if (!fs.existsSync(logsFolderPath)) {
-        fs.mkdirSync(logsFolderPath, { recursive: true });
-      }
-
-      // Write the updated version data back to the version.logs file
-      fs.writeFileSync(versionLogsPath, JSON.stringify(updatedVersionData, null, 2), 'utf-8');
-
-      // Return the updated version entry directly in the response
-      res.status(200).json(updatedVersionData);
+      // Send the version info as response
+      res.status(200).json(versionInfo);
     } catch (error) {
       // Log and handle errors
-      logger.error(method, `Error while processing version file: ${error}`);
-      this.defaultError(logger, method, res, error);
+      logger.error(`Error while fetching version from package.json: ${error}`);
+      res.status(500).json({ error: 'Failed to retrieve version' });
     }
   }
+
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
 
@@ -1031,7 +1053,7 @@ export class Status extends BaseAPIRoute {
 
   private async getLogFiles(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-    const logDirectory = '/home/bpms/logs';
+    const logDirectory = '/home/pkumari/develop/logs';
 
     try {
       // Check if the log directory exists
@@ -1059,6 +1081,92 @@ export class Status extends BaseAPIRoute {
         logger.error(`${method}: Unknown error`);
         return res.status(500).json({ message: "Internal Server Error", error: "Unknown error occurred" });
       }
+    }
+  }
+
+  // private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
+  //   const method = Logger.methodName();
+
+  //   try {
+  //     const crud = res.locals.crud as CrudData;
+  //     logger.info('value of crud', JSON.stringify(crud));
+  //     const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+  //     BpmsManager.getInstance().handleResult(method, res, result);
+  //   } catch (error) {
+  //     this.defaultError(logger, method, res, error);
+  //   }
+  // }
+
+  /**
+ * Reads the build version from the specified file.
+ */
+  private async getFileVersion(filePath: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      fs.readFile(filePath, 'utf-8', (err, data) => {
+        if (err) {
+          logger.error(`Error: Cannot open ${filePath}`);
+          reject('Error reading file');
+          return;
+        }
+
+        const lines = data.split('\n');
+        for (const line of lines) {
+          const [key, value] = line.split(':');
+          if (key.trim() === 'Build version') {
+            logger.info(`File version found: ${value.trim()}`);
+            resolve(value.trim());
+            return;
+          }
+        }
+
+        reject('Build version not found');
+      });
+    });
+  }
+
+  private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      //   const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+      //   BpmsManager.getInstance().handleResult(method, res, result);
+      // }
+
+      // Send requests with error handling
+      const [resultApp1, resultApp2, fileVersion] = await Promise.allSettled([
+        BpmsManager.getInstance().requestStatusOperation(crud.operation),
+        SatFeManager.getInstance().requestStatusOperation(crud.operation),
+        this.getFileVersion('/home/pkumari/develop/fpga/fpga_info') // Read file version
+      ]);
+
+      // Format results properly
+      // const response = {
+      //   BpmsManager: resultApp1.status === 'fulfilled' ? resultApp1.value : 'BpmsManager failed',
+      //   SatFeManager: resultApp2.status === 'fulfilled' ? resultApp2.value : 'SatFeManager failed',
+      //   fileVersion: fileVersion.status === 'fulfilled' ? fileVersion.value : 'File Read Failed'
+      // };
+      const response = {
+        ...(
+          resultApp1.status === 'fulfilled'
+            ? resultApp1.value
+            : { error_code: 4, error_message: "App1 Failed", error_type: "UnknownOperation" }
+        ),
+        ...(
+          resultApp2.status === 'fulfilled'
+            ? resultApp2.value
+            : { errorCode: "Failed", errorMessage: "" }
+        ),
+        fileVersion: fileVersion.status === 'fulfilled' ? fileVersion.value : "File Read Failed"
+      };
+
+
+      //BpmsManager.getInstance().handleResult(method, res, combinedResult);
+      res.status(200).json(response);
+    }
+    catch (error) {
+      this.defaultError(logger, method, res, error);
     }
   }
 

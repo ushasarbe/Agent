@@ -1164,7 +1164,7 @@ export class Config extends BaseAPIRoute {
   private async deleteLogFile(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
     //-----------TODO:- change the path to
-    const logDirectory = '/home/bpms/logs';
+    const logDirectory = '/home/pkumari/develop/logs';
     const filename = req.params.filename;
     const filePath = path.join(logDirectory, filename);
 
