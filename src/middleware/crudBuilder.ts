@@ -30,29 +30,29 @@ export class CrudBuilder {
       switch (req.method) {
         case 'POST':
           res.locals.crud = { operation: `create:${data[2]}`, version: parseInt(data[1]) } as CrudData;
-          logger.info('method post', 'Result %s', JSON.stringify(res.locals.crud));
+          logger.debug('method put', 'Result %s', JSON.stringify(res.locals.crud));
           break;
 
         case 'GET':
           res.locals.crud = { operation: `read:${data[2]}`, version: parseInt(data[1]) } as CrudData;
-          logger.info('method get', 'Result %s', JSON.stringify(res.locals.crud));
+          logger.debug('method put', 'Result %s', JSON.stringify(res.locals.crud));
           break;
 
         case 'PUT':
           const decodedId = decodeURIComponent(data[2]);  // Decode the ID
           res.locals.crud = { operation: `update:${decodedId}`, version: parseInt(data[1]) } as CrudData;
-          logger.info('method put', 'Result %s', JSON.stringify(res.locals.crud));
+          logger.debug('method put', 'Result %s', JSON.stringify(res.locals.crud));
           break;
 
         case 'DELETE':
           const decodedIdVal = decodeURIComponent(data[2]);  // Decode the ID
           res.locals.crud = { operation: `delete:${decodedIdVal}`, version: parseInt(data[1]) } as CrudData;
-          logger.info('method delete', 'Result %s', JSON.stringify(res.locals.crud));
+          logger.debug('method put', 'Result %s', JSON.stringify(res.locals.crud));
           break;
 
         case 'HEAD':
           res.locals.crud = { operation: `read:${data[2]}`, version: parseInt(data[1]) } as CrudData;
-          logger.info('method head', 'Result %s', JSON.stringify(res.locals.crud));
+          logger.debug('method put', 'Result %s', JSON.stringify(res.locals.crud));
           break;
 
         default:

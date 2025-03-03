@@ -28,6 +28,8 @@ class Environment {
 
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
+    // const snapshotRegExp = RegExp('/snapshot/.*', 'i'); // INFO To override default folder when using snaphot (yao-pkg)
+    // const configPath = process.env.CONFIGDIR || snapshotRegExp.test(appRoot.path) ? '.' : appRoot.path;
     const configPath = '/home/bpms'; // Fixed path to the config directory
     this.configFile = path.join(configPath, process.env.CONFIGFILE || 'config/config.json');
 
