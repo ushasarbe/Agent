@@ -1095,12 +1095,12 @@ export class Status extends BaseAPIRoute {
 
         const lines = data.split('\n');
         if (lines.length > 0) {
-          logger.info(`File2 version found: ${lines[0].trim()}`);
+          logger.info(`Petalinux version found: ${lines[0].trim()}`);
           resolve(lines[0].trim());
           return;
         }
 
-        reject('File2 version not found');
+        reject('Petalinux version not found');
       });
     });
 
@@ -1122,7 +1122,7 @@ export class Status extends BaseAPIRoute {
         for (const line of lines) {
           const [key, value] = line.split(':');
           if (key.trim() === 'Build version') {
-            logger.info(`File version found: ${value.trim()}`);
+            logger.info(`fpga version found: ${value.trim()}`);
             resolve(value.trim());
             return;
           }
@@ -1142,9 +1142,9 @@ export class Status extends BaseAPIRoute {
 
       // Send requests with error handling
       const [resultApp1, resultApp2, resultApp3, fpgaVersion, petalinuxVersion, packageVersion] = await Promise.allSettled([
+        BbuFeManager.getInstance().requestStatusOperation(crud.operation),
         BpmsManager.getInstance().requestStatusOperation(crud.operation),
         SatFeManager.getInstance().requestStatusOperation(crud.operation),
-        BbuFeManager.getInstance().requestStatusOperation(crud.operation),
         this.getFileVersion('/sys/kernel/fpga_info'), // Read file version
         this.getPetalinuxVersion('/etc/petalinux/version'),
         this.fetchVersionFromPackageJson()
@@ -1154,26 +1154,22 @@ export class Status extends BaseAPIRoute {
         ...(
           resultApp1.status === 'fulfilled'
             ? resultApp1.value
-            : { error_code: 4, error_message: "App1 Failed", error_type: "UnknownOperation" }
+            : { error_code: 4, error_message: "BBuFe Failed", error_type: "UnknownOperation" }
         ),
         ...(
           resultApp2.status === 'fulfilled'
             ? resultApp2.value
-            : { errorCode: "Failed", errorMessage: "" }
+            : { errorCode: "Failed", errorMessage: "bpms-manager failed" }
         ),
         ...(
           resultApp3.status === 'fulfilled'
             ? resultApp3.value
-            : { errorCode: "Failed", errorMessage: "" }
+            : { errorCode: "Failed", errorMessage: "SatFe failed" }
         ),
-        ...(
-          resultApp3.status === 'fulfilled'
-            ? resultApp3.value
-            : { errorCode: "Failed", errorMessage: "" }
-        ),
-        fpga: fpgaVersion.status === 'fulfilled' ? fpgaVersion.value : "fpga file version Read Failed",
-        petaLinux: petalinuxVersion.status === 'fulfilled' ? petalinuxVersion.value : "petaLinux file version Read Failed",
-        ...(packageVersion.status === 'fulfilled' ? packageVersion.value : { error: "Webserver version Read Failed" })
+        ...(packageVersion.status === 'fulfilled' ? packageVersion.value : { error: "Webserver version Read Failed" }),
+        FPGA: fpgaVersion.status === 'fulfilled' ? fpgaVersion.value : "fpga file version Read Failed",
+        Petalinux: petalinuxVersion.status === 'fulfilled' ? petalinuxVersion.value : "petaLinux file version Read Failed"
+
       };
 
 
