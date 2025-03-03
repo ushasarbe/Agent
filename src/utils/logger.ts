@@ -5,7 +5,7 @@ import winston, { Profiler } from 'winston';
 import { environment } from '#utils/environment';
 
 // Define log file path
-const logFilePath = path.join('/home/pkumari/develop/logs', 'bpms-webserver.log');
+const logFilePath = path.join('/home/bpms/logs', 'bpms-webserver.log');
 
 const logger = winston.createLogger({
   level: environment.logLevel,

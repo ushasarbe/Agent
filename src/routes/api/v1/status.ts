@@ -700,7 +700,47 @@ export class Status extends BaseAPIRoute {
       (req, res, next) => this.getLogsDownload(req, res, next)
     );
 
+    /**
+   * @openapi
+   *
+   *  /api/v1/status/webserver-version:
+   *    get:
+   *      summary: Get Status for webserver version
+   *      description: |
+   *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+   *        - API: webserver version Status
+   *        - Status: No known issues
+   *      tags:
+   *        - Status (v1)
+   *      produces:
+   *        - application/json
+   *         
+   *      responses:
+   *        200:
+   *          description: Status of Webserver version
+   */
+
     router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => this.getVersionFile(req, res, next));
+
+    /**
+   * @openapi
+   *
+   *  /api/v1/status/version:
+   *    get:
+   *      summary: Get Status for version of bpms-manager, satfe,bbufe,fpga,petalinux and webserver
+   *      description: |
+   *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+   *        - API: all apps version Status
+   *        - Status: No known issues
+   *      tags:
+   *        - Status (v1)
+   *      produces:
+   *        - application/json
+   *         
+   *      responses:
+   *        200:
+   *          description: Status of Logfile
+   */
     router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
     /**
      * @openapi
@@ -846,7 +886,7 @@ export class Status extends BaseAPIRoute {
   private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
     //const logDirectory = '/home/bpms/logs';
-    const logDirectory = '/home/pkumari/develop/logs';
+    const logDirectory = '/home/bpms/logs';
     const filename = req.params.filename;
     const filePath = path.join(logDirectory, filename);
 
@@ -885,62 +925,22 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  // private async getVersionFile(req: Request, res: Response, next: NextFunction): Promise<void> {
-  //   const method = Logger.methodName();
+  private async fetchVersionFromPackageJson(): Promise<{ [key: string]: string }> {
+    try {
+      const packageJsonPath = path.join(appRoot.path, 'package.json');
+      const packageData = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
+      return { [packageData.name]: `v${packageData.version}` };
+    } catch (error) {
+      logger.error(`Error while fetching version from package.json: ${error}`);
+      throw new Error('Failed to retrieve version');
+    }
+  }
 
-  //   try {
-  //     const packageJsonPath = path.join(appRoot.path, 'package.json');
-  //     const logsFolderPath = '/home/bpms/logs';
-  //     const versionLogsPath = path.join(logsFolderPath, 'versions.json');
-
-  //     // Read the current version.logs file content if it exists
-  //     let currentVersionData = {};
-  //     if (fs.existsSync(versionLogsPath)) {
-  //       const existingContent = fs.readFileSync(versionLogsPath, 'utf-8');
-  //       currentVersionData = JSON.parse(existingContent);
-  //     }
-
-  //     // Read and parse the package.json file
-  //     const packageData = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
-
-  //     // Extract the name and version, and format it
-  //     const newVersionEntry = { [packageData.name]: `v${packageData.version}` };
-
-  //     // Merge the existing content with the new version entry
-  //     const updatedVersionData = { ...currentVersionData, ...newVersionEntry };
-
-  //     // Ensure the logs directory exists
-  //     if (!fs.existsSync(logsFolderPath)) {
-  //       fs.mkdirSync(logsFolderPath, { recursive: true });
-  //     }
-
-  //     // Write the updated version data back to the version.logs file
-  //     fs.writeFileSync(versionLogsPath, JSON.stringify(updatedVersionData, null, 2), 'utf-8');
-
-  //     // Return the updated version entry directly in the response
-  //     res.status(200).json(updatedVersionData);
-  //   } catch (error) {
-  //     // Log and handle errors
-  //     logger.error(method, `Error while processing version file: ${error}`);
-  //     this.defaultError(logger, method, res, error);
-  //   }
-  // }
   private async getVersionFile(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      // Get the path of package.json
-      const packageJsonPath = path.join(appRoot.path, 'package.json');
-
-      // Read and parse the package.json file
-      const packageData = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
-
-      // Extract the version
-      const versionInfo = { [packageData.name]: `v${packageData.version}` };
-
-      // Send the version info as response
+      const versionInfo = await this.fetchVersionFromPackageJson();
       res.status(200).json(versionInfo);
     } catch (error) {
-      // Log and handle errors
-      logger.error(`Error while fetching version from package.json: ${error}`);
       res.status(500).json({ error: 'Failed to retrieve version' });
     }
   }
@@ -1053,7 +1053,7 @@ export class Status extends BaseAPIRoute {
 
   private async getLogFiles(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-    const logDirectory = '/home/pkumari/develop/logs';
+    const logDirectory = '/home/bpms/logs';
 
     try {
       // Check if the log directory exists
@@ -1084,18 +1084,27 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  // private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
-  //   const method = Logger.methodName();
+  private async getPetalinuxVersion(filePath: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      fs.readFile(filePath, 'utf-8', (err, data) => {
+        if (err) {
+          logger.error(`Error: Cannot open ${filePath}`);
+          reject('Error reading file');
+          return;
+        }
 
-  //   try {
-  //     const crud = res.locals.crud as CrudData;
-  //     logger.info('value of crud', JSON.stringify(crud));
-  //     const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-  //     BpmsManager.getInstance().handleResult(method, res, result);
-  //   } catch (error) {
-  //     this.defaultError(logger, method, res, error);
-  //   }
-  // }
+        const lines = data.split('\n');
+        if (lines.length > 0) {
+          logger.info(`File2 version found: ${lines[0].trim()}`);
+          resolve(lines[0].trim());
+          return;
+        }
+
+        reject('File2 version not found');
+      });
+    });
+
+  }
 
   /**
  * Reads the build version from the specified file.
@@ -1130,23 +1139,17 @@ export class Status extends BaseAPIRoute {
     try {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
-      //   const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-      //   BpmsManager.getInstance().handleResult(method, res, result);
-      // }
 
       // Send requests with error handling
-      const [resultApp1, resultApp2, fileVersion] = await Promise.allSettled([
+      const [resultApp1, resultApp2, resultApp3, fpgaVersion, petalinuxVersion, packageVersion] = await Promise.allSettled([
         BpmsManager.getInstance().requestStatusOperation(crud.operation),
         SatFeManager.getInstance().requestStatusOperation(crud.operation),
-        this.getFileVersion('/home/pkumari/develop/fpga/fpga_info') // Read file version
+        BbuFeManager.getInstance().requestStatusOperation(crud.operation),
+        this.getFileVersion('/sys/kernel/fpga_info'), // Read file version
+        this.getPetalinuxVersion('/etc/petalinux/version'),
+        this.fetchVersionFromPackageJson()
       ]);
 
-      // Format results properly
-      // const response = {
-      //   BpmsManager: resultApp1.status === 'fulfilled' ? resultApp1.value : 'BpmsManager failed',
-      //   SatFeManager: resultApp2.status === 'fulfilled' ? resultApp2.value : 'SatFeManager failed',
-      //   fileVersion: fileVersion.status === 'fulfilled' ? fileVersion.value : 'File Read Failed'
-      // };
       const response = {
         ...(
           resultApp1.status === 'fulfilled'
@@ -1158,7 +1161,19 @@ export class Status extends BaseAPIRoute {
             ? resultApp2.value
             : { errorCode: "Failed", errorMessage: "" }
         ),
-        fileVersion: fileVersion.status === 'fulfilled' ? fileVersion.value : "File Read Failed"
+        ...(
+          resultApp3.status === 'fulfilled'
+            ? resultApp3.value
+            : { errorCode: "Failed", errorMessage: "" }
+        ),
+        ...(
+          resultApp3.status === 'fulfilled'
+            ? resultApp3.value
+            : { errorCode: "Failed", errorMessage: "" }
+        ),
+        fpga: fpgaVersion.status === 'fulfilled' ? fpgaVersion.value : "fpga file version Read Failed",
+        petaLinux: petalinuxVersion.status === 'fulfilled' ? petalinuxVersion.value : "petaLinux file version Read Failed",
+        ...(packageVersion.status === 'fulfilled' ? packageVersion.value : { error: "Webserver version Read Failed" })
       };
 
 
