@@ -930,8 +930,6 @@ export class Config extends BaseAPIRoute {
      */
     router.delete(
       '/logs/:filename',
-      // Optional validation middleware if required, uncomment and adjust if needed
-      // Status.validation.validateParams('/api/v1/status/contact'),
       Config.crud.extractCrud(),
       (req, res, next) => this.deleteLogFile(req, res, next)
     );
@@ -948,7 +946,6 @@ export class Config extends BaseAPIRoute {
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
       logger.info(method, 'Result %s', JSON.stringify(result));
-      // res.json(result);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -963,8 +960,6 @@ export class Config extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      //logger.info(method, 'Result %s', JSON.stringify(result));
-      // res.json(result);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -979,8 +974,6 @@ export class Config extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-
-      //logger.info(method, 'Result %s', JSON.stringify(result));
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -995,8 +988,6 @@ export class Config extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-
-      //logger.info(method, 'Result %s', JSON.stringify(result));
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -1011,8 +1002,6 @@ export class Config extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-
-      //logger.info(method, 'Result %s', JSON.stringify(result));
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -1027,8 +1016,6 @@ export class Config extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-
-      // logger.info(method, 'Result %s', JSON.stringify(result));
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
@@ -1160,7 +1147,6 @@ export class Config extends BaseAPIRoute {
     }
   }
 
-  //deleteLogFile
   private async deleteLogFile(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
     //-----------TODO:- change the path to

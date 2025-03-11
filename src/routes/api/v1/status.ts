@@ -226,7 +226,6 @@ export class Status extends BaseAPIRoute {
       Status.validation.validateParams('/api/v1/status/contact'),
       Status.crud.extractCrud(),
       (req, res, next) => {
-        // Call the `getContact` method but only send the headers, not the body.
         this.getContact(req, res, () => {
           res.end(); // End the response without sending the body.
         });
@@ -337,7 +336,6 @@ export class Status extends BaseAPIRoute {
       Status.validation.validateParams('/api/v1/status/beam'),
       Status.crud.extractCrud(),
       (req, res, next) => {
-        // Call the `getContact` method but only send the headers, not the body.
         this.getBeam(req, res, () => {
           res.end(); // End the response without sending the body.
         });
@@ -508,7 +506,6 @@ export class Status extends BaseAPIRoute {
       '/system',
       Status.crud.extractCrud(),
       (req, res, next) => {
-        // Call the `getContact` method but only send the headers, not the body.
         this.getSystem(req, res, () => {
           res.end(); // End the response without sending the body.
         });
@@ -581,7 +578,6 @@ export class Status extends BaseAPIRoute {
       '/interface/:interface',
       Status.crud.extractCrud(),
       (req, res, next) => {
-        // Call the `getContact` method but only send the headers, not the body.
         this.getInterface(req, res, () => {
           res.end(); // End the response without sending the body.
         });
@@ -695,7 +691,6 @@ export class Status extends BaseAPIRoute {
     */
     router.get(
       '/logs/:filename',
-      //Status.validation.validateParams('/api/v1/status/contact'),
       Status.crud.extractCrud(),
       (req, res, next) => this.getLogsDownload(req, res, next)
     );
@@ -785,7 +780,6 @@ export class Status extends BaseAPIRoute {
       '/handover',
       Status.crud.extractCrud(),
       (req, res, next) => {
-        // Call the `getContact` method but only send the headers, not the body.
         this.getHandoverTrigger(req, res, () => {
           res.end(); // End the response without sending the body.
         });
@@ -881,7 +875,6 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-  //getLogsDownload
 
   private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
@@ -965,7 +958,7 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-  //getTle
+
   private async getTle(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
@@ -992,7 +985,7 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  //getSchedule
+
   private async getSchedule(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
