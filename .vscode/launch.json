@@ -18,7 +18,7 @@
       "outputCapture": "std",
       "env": {
         "CONFIGFILE": "bpms_webserver.json",
-        "CONFIGDIR": "${workspaceRoot}",
+        "CONFIGDIR": "/home/bpms/configs",
         "LOG_LEVEL": "debug"
       }
     }

@@ -7,6 +7,7 @@ import { SemVer } from 'semver';
 import { Configuration } from '#templates/configuration';
 
 let configData;
+const defaultPath = '/home/bpms/configs';
 
 class Environment {
   public readonly env: string;
@@ -28,7 +29,7 @@ class Environment {
 
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
-    const configPath = '/home/bpms/configs'; // Fixed path to the config directory
+    const configPath = process.env.CONFIGDIR || defaultPath;
     this.configFile = path.join(configPath, process.env.CONFIGFILE || 'bpms_webserver.json');
 
     this.development = this.env === 'development';
