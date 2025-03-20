@@ -3,7 +3,6 @@ import appRoot from 'app-root-path';
 import fs from 'fs-extra';
 import path from 'path';
 import { SemVer } from 'semver';
-import * as os from 'os';
 
 import { Configuration } from '#templates/configuration';
 
@@ -118,39 +117,26 @@ class Environment {
   }
 
   private readSerialNumber(): string {
-    const platform = os.platform(); // 'linux', 'darwin', 'win32', etc.
-    const arch = os.arch(); // 'arm', 'arm64', 'x64', etc.
+    const EEPROM_PATH = '/sys/bus/i2c/devices/6-0054/eeprom';
+    const SERIAL_OFFSET = 0;
+    const SERIAL_LENGTH = 18;
 
-    switch (platform) {
-      case 'linux':
-        switch (arch) {
-          case 'arm64':
-            const EEPROM_PATH = '/sys/bus/i2c/devices/6-0054/eeprom';
-            const SERIAL_OFFSET = 0;
-            const SERIAL_LENGTH = 18;
-            try {
-              // Read EEPROM data
-              const buffer = fs.readFileSync(EEPROM_PATH);
-              
-              // Extract and convert the serial number to ASCII
-              const serialBuffer = buffer.subarray(SERIAL_OFFSET, SERIAL_OFFSET + SERIAL_LENGTH);
-              const serialNumber = serialBuffer.toString('ascii').trim();
-              
-          
-              console.log(`Serial Number: ${serialNumber}`);
-              return serialNumber || "unknown";
-            } catch (error) {
-              console.error('Error reading serial number:', error);
-              return "unknown";
-            }
-        }
-        break;
+    if (fs.existsSync(EEPROM_PATH)) {
+      try {
+        // Read EEPROM data
+        const buffer = fs.readFileSync(EEPROM_PATH);
+
+        // Extract and convert the serial number to ASCII
+        const serialBuffer = buffer.subarray(SERIAL_OFFSET, SERIAL_OFFSET + SERIAL_LENGTH);
+
+        return serialBuffer.toString('ascii').trim() || 'unknown';
+      } catch (error: any) {
+        // Fallback
+      }
     }
 
-    return "Generic"
+    return process.env.SERIAL_NUMBER || 'generic';
   }
-
 }
-
 
 export const environment = new Environment();

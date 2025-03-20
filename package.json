@@ -20,8 +20,8 @@
     "watch:win32": "yarn exec tsc.cmd -- --watch",
     "watch:default": "yarn exec tsc -- --watch",
     "init-config-force": "run-script-os",
-    "init-config-force:win32": "yarn exec cpy.cmd -- config/default-config.json . --rename=config.json",
-    "init-config-force:default": "yarn exec cpy -- config/default-config.json . --rename=config.json",
+    "init-config-force:win32": "yarn exec cpy.cmd -- config/default-config.json . --rename=bpms-webserver.json",
+    "init-config-force:default": "yarn exec cpy -- config/default-config.json . --rename=bpms-webserver.json",
     "init-config": "yarn run init-config-force --no-overwrite",
     "ncu": "run-script-os",
     "ncu:win32": "yarn exec ncu.cmd",
@@ -41,10 +41,7 @@
     "repack": "yarn concurrently -m 1 yarn:rebuild yarn:alias yarn:jsdoc yarn:pkg yarn:export-release"
   },
   "pkg": {
-    "scripts": [
-      "build/**/*.js",
-      "build/swagger.json"
-    ],
+    "scripts": [ "build/**/*.js", "build/swagger.json" ],
     "assets": [
       "package.json",
       "schemas/**/*.json",
@@ -55,9 +52,7 @@
       "views/**/*.pug",
       "public/**/*"
     ],
-    "targets": [
-      "node22-linux-arm64"
-    ],
+    "targets": [ "node22-linux-arm64" ],
     "outputPath": "dist"
   },
   "_moduleAliases": {

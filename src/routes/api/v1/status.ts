@@ -11,8 +11,7 @@ const logger = new Logger(__filename);
 import path from 'path';
 import fs from 'fs';
 import { environment } from '#utils/environment';
-
-
+import os from 'os';
 
 /**
  * @openapi
@@ -176,51 +175,50 @@ export class Status extends BaseAPIRoute {
     // Implement the HEAD method
 
     /**
-   * @openapi
-   *
-   *  /api/v1/status/contact/{id}:
-   *    head:
-   *      summary: Head for a contact
-   *      description: |
-   *        - ICD: 3.2.1.9.2
-   *        - API: Contact Head
-   *        - Status: No known issues
-   *      tags:
-   *        - Head (v1)
-   *      produces:
-   *        - application/json
-   *      parameters:
-   *        - name: id
-   *          in: path
-   *          description: Unique global contact id
-   *          required: true
-   *          type: integer
-   *          example: 1
-   *      responses:
-   *        200:
-   *          description: Status of the contact
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the contact
-   *        400:
-   *          description: Bad Request
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *        500:
-   *          description: Internal Server Error
-   */
-
+     * @openapi
+     *
+     *  /api/v1/status/contact/{id}:
+     *    head:
+     *      summary: Head for a contact
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Contact Head
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Unique global contact id
+     *          required: true
+     *          type: integer
+     *          example: 1
+     *      responses:
+     *        200:
+     *          description: Status of the contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the contact
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
 
     router.head(
       '/contact/:id',
@@ -232,7 +230,6 @@ export class Status extends BaseAPIRoute {
         });
       }
     );
-
 
     /**
      * @openapi
@@ -288,50 +285,50 @@ export class Status extends BaseAPIRoute {
     );
 
     /**
-       * @openapi
-       *
-       *  /api/v1/status/contact/{contactId}/beam/{beamId}:
-       *    head:
-       *      summary: Head status for a specific beam
-       *      description: |
-       *        - ICD: 3.2.1.9.2
-       *        - API: Beam Status
-       *        - Status: No known issues
-       *      tags:
-       *        - Head (v1)
-       *      produces:
-       *        - application/json
-       *      parameters:
-       *        - name: contactId,beamId
-       *          in: path
-       *          description: Contact ID,Beam ID
-       *          required: true
-       *          schema:
-       *            type: string
-       *      responses:
-       *        200:
-       *          description: Status of the beam
-       *          content:
-       *            application/json:
-       *              schema:
-       *                type: object
-       *                properties:
-       *                  data:
-       *                    type: object
-       *                    description: The status data of the beam
-       *        400:
-       *          description: Bad Request
-       *          content:
-       *            application/json:
-       *              schema:
-       *                type: object
-       *                properties:
-       *                  message:
-       *                    type: string
-       *                    description: Error message
-       *        500:
-       *          description: Internal Server Error
-       */
+     * @openapi
+     *
+     *  /api/v1/status/contact/{contactId}/beam/{beamId}:
+     *    head:
+     *      summary: Head status for a specific beam
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Beam Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: contactId,beamId
+     *          in: path
+     *          description: Contact ID,Beam ID
+     *          required: true
+     *          schema:
+     *            type: string
+     *      responses:
+     *        200:
+     *          description: Status of the beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the beam
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
     router.head(
       '/contact/:contactId/beam/:beamId',
       Status.validation.validateParams('/api/v1/status/beam'),
@@ -384,134 +381,129 @@ export class Status extends BaseAPIRoute {
     router.get('/system', Status.crud.extractCrud(), (req, res, next) => this.getSystem(req, res, next));
 
     /**
-    * @openapi
-    *
-    *  /api/v1/status/tle:
-    *    get:
-    *      summary: Get status for the entire tle
-    *      description: |
-    *        - ICD: 3.2.1.9.7
-    *        - API: Tle Status
-    *        - Status: No known issues
-    *      tags:
-    *        - Status (v1)
-    *      produces:
-    *        - application/json
-    *      responses:
-    *        200:
-    *          description: Status of the tle
-    *          content:
-    *            application/json:
-    *              schema:
-    *                type: object
-    *                properties:
-    *                  data:
-    *                    type: object
-    *                    description: The status data of the tle
-    *        400:
-    *          description: Bad Request
-    *          content:
-    *            application/json:
-    *              schema:
-    *                type: object
-    *                properties:
-    *                  message:
-    *                    type: string
-    *                    description: Error message
-    *        500:
-    *          description: Internal Server Error
-    */
+     * @openapi
+     *
+     *  /api/v1/status/tle:
+     *    get:
+     *      summary: Get status for the entire tle
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: Tle Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the tle
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the tle
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
     router.get('/tle', Status.crud.extractCrud(), (req, res, next) => this.getTle(req, res, next));
 
     /**
-   * @openapi
-   *
-   *  /api/v1/status/system:
-   *    head:
-   *      summary: Head status for the entire system
-   *      description: |
-   *        - ICD: 3.2.1.9.7
-   *        - API: System Status
-   *        - Status: No known issues
-   *      tags:
-   *        - Head (v1)
-   *      produces:
-   *        - application/json
-   *      responses:
-   *        200:
-   *          description: Status of the system
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The status data of the system
-   *        400:
-   *          description: Bad Request
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  message:
-   *                    type: string
-   *                    description: Error message
-   *        500:
-   *          description: Internal Server Error
-   */
+     * @openapi
+     *
+     *  /api/v1/status/system:
+     *    head:
+     *      summary: Head status for the entire system
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: System Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the system
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the system
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
 
     /**
-* @openapi
-*
-*  /api/v1/status/schedule:
-*    get:
-*      summary: Get status for the entire schedule
-*      description: |
-*        - ICD: 3.2.1.9.7
-*        - API: Schedule Status
-*        - Status: No known issues
-*      tags:
-*        - Status (v1)
-*      produces:
-*        - application/json
-*      responses:
-*        200:
-*          description: Status of the schedule
-*          content:
-*            application/json:
-*              schema:
-*                type: object
-*                properties:
-*                  data:
-*                    type: object
-*                    description: The status data of the schedule
-*        400:
-*          description: Bad Request
-*          content:
-*            application/json:
-*              schema:
-*                type: object
-*                properties:
-*                  message:
-*                    type: string
-*                    description: Error message
-*        500:
-*          description: Internal Server Error
-*/
+     * @openapi
+     *
+     *  /api/v1/status/schedule:
+     *    get:
+     *      summary: Get status for the entire schedule
+     *      description: |
+     *        - ICD: 3.2.1.9.7
+     *        - API: Schedule Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      responses:
+     *        200:
+     *          description: Status of the schedule
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the schedule
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
     router.get('/schedule', Status.crud.extractCrud(), (req, res, next) => this.getSchedule(req, res, next));
 
-
-    router.head(
-      '/system',
-      Status.crud.extractCrud(),
-      (req, res, next) => {
-        this.getSystem(req, res, () => {
-          res.end(); // End the response without sending the body.
-        });
-      }
-    );
+    router.head('/system', Status.crud.extractCrud(), (req, res, next) => {
+      this.getSystem(req, res, () => {
+        res.end(); // End the response without sending the body.
+      });
+    });
     /**
      * @openapi
      *
@@ -548,42 +540,38 @@ export class Status extends BaseAPIRoute {
     );
 
     /**
-   * @openapi
-   *
-   *  /api/v1/status/interface/{interface}:
-   *    head:
-   *      summary: Head Status for specific module
-   *      description: |
-   *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-   *        - API: Interface Status
-   *        - Status: No known issues
-   *      tags:
-   *        - Head (v1)
-   *      produces:
-   *        - application/json
-   *      parameters:
-   *        - name: module
-   *          in: path
-   *          description: Module name
-   *          required: true
-   *          type: string
-   *          enum:
-   *            - bpms
-   *            - bbufe
-   *            - satfe
-   *      responses:
-   *        200:
-   *          description: Status of module
-   */
-    router.head(
-      '/interface/:interface',
-      Status.crud.extractCrud(),
-      (req, res, next) => {
-        this.getInterface(req, res, () => {
-          res.end(); // End the response without sending the body.
-        });
-      }
-    );
+     * @openapi
+     *
+     *  /api/v1/status/interface/{interface}:
+     *    head:
+     *      summary: Head Status for specific module
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: Interface Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Head (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: module
+     *          in: path
+     *          description: Module name
+     *          required: true
+     *          type: string
+     *          enum:
+     *            - bpms
+     *            - bbufe
+     *            - satfe
+     *      responses:
+     *        200:
+     *          description: Status of module
+     */
+    router.head('/interface/:interface', Status.crud.extractCrud(), (req, res, next) => {
+      this.getInterface(req, res, () => {
+        res.end(); // End the response without sending the body.
+      });
+    });
     /**
      * @openapi
      *
@@ -666,79 +654,77 @@ export class Status extends BaseAPIRoute {
     router.get('/logs', Status.crud.extractCrud(), (req, res, next) => this.getLogFiles(req, res, next));
 
     /**
-    * @openapi
-    *
-    *  /api/v1/status/logs/{filename}:
-    *    get:
-    *      summary: Get Status for specific logfile
-    *      description: |
-    *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-    *        - API: logfile Status
-    *        - Status: No known issues
-    *      tags:
-    *        - Status (v1)
-    *      produces:
-    *        - application/json
-    *      parameters:
-    *        - name: logfile
-    *          in: path
-    *          description: Logfile name
-    *          required: true
-    *          type: string
-    *         
-    *      responses:
-    *        200:
-    *          description: Status of Logfile
-    */
-    router.get(
-      '/logs/:filename',
-      Status.crud.extractCrud(),
-      (req, res, next) => this.getLogsDownload(req, res, next)
+     * @openapi
+     *
+     *  /api/v1/status/logs/{filename}:
+     *    get:
+     *      summary: Get Status for specific logfile
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: logfile Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: logfile
+     *          in: path
+     *          description: Logfile name
+     *          required: true
+     *          type: string
+     *
+     *      responses:
+     *        200:
+     *          description: Status of Logfile
+     */
+    router.get('/logs/:filename', Status.crud.extractCrud(), (req, res, next) => this.getLogsDownload(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/webserver-version:
+     *    get:
+     *      summary: Get Status for webserver version
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: webserver version Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of Webserver version
+     */
+
+    router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) =>
+      this.getVersionFile(req, res, next)
     );
 
     /**
-   * @openapi
-   *
-   *  /api/v1/status/webserver-version:
-   *    get:
-   *      summary: Get Status for webserver version
-   *      description: |
-   *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-   *        - API: webserver version Status
-   *        - Status: No known issues
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *         
-   *      responses:
-   *        200:
-   *          description: Status of Webserver version
-   */
-
-    router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => this.getVersionFile(req, res, next));
-
-    /**
-   * @openapi
-   *
-   *  /api/v1/status/version:
-   *    get:
-   *      summary: Get Status for version of bpms-manager, satfe,bbufe,fpga,petalinux and webserver
-   *      description: |
-   *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-   *        - API: all apps version Status
-   *        - Status: No known issues
-   *      tags:
-   *        - Status (v1)
-   *      produces:
-   *        - application/json
-   *         
-   *      responses:
-   *        200:
-   *          description: Status of Logfile
-   */
+     * @openapi
+     *
+     *  /api/v1/status/version:
+     *    get:
+     *      summary: Get Status for version of bpms-manager, satfe,bbufe,fpga,petalinux and webserver
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: all apps version Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of Logfile
+     */
     router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
-    
+
     /**
      * @openapi
      *
@@ -747,7 +733,7 @@ export class Status extends BaseAPIRoute {
      *      summary: Head status for the handover trigger
      *      description: |
      *        - ICD: 3.2.1.9.10
-     *        - API: Handover 
+     *        - API: Handover
      *      tags:
      *        - Head (v1)
      *      produces:
@@ -776,17 +762,11 @@ export class Status extends BaseAPIRoute {
      *        500:
      *          description: Internal Server Error
      */
-    router.head(
-      '/handover',
-      Status.crud.extractCrud(),
-      (req, res, next) => {
-        this.getHandover(req, res, () => {
-          res.end(); // End the response without sending the body.
-        });
-      }
-    );
-
-
+    router.head('/handover', Status.crud.extractCrud(), (req, res, next) => {
+      this.getHandover(req, res, () => {
+        res.end(); // End the response without sending the body.
+      });
+    });
 
     return router;
   }
@@ -885,16 +865,16 @@ export class Status extends BaseAPIRoute {
 
     try {
       // Security check: Prevent directory traversal attacks
-      if (!filename || filename.includes("..")) {
+      if (!filename || filename.includes('..')) {
         logger.error(`${method}: Invalid file request`);
-        res.status(400).json({ message: "Invalid file request" });
+        res.status(400).json({ message: 'Invalid file request' });
         return; // ✅ Ensure the function returns void
       }
 
       // Check if the file exists
       if (!fs.existsSync(filePath)) {
         logger.error(`${method}: File not found - ${filename}`);
-        res.status(404).json({ message: "File not found" });
+        res.status(404).json({ message: 'File not found' });
         return; // ✅ Ensure the function returns void
       }
 
@@ -905,15 +885,16 @@ export class Status extends BaseAPIRoute {
       res.download(filePath, filename, (err) => {
         if (err) {
           logger.error(`${method}: Error sending file - ${err.message}`);
-          res.status(500).json({ message: "Error downloading file", error: err.message });
+          res.status(500).json({ message: 'Error downloading file', error: err.message });
         }
       });
 
       return; // ✅ Explicitly return void
-
     } catch (error) {
-      logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : "Unknown error"}`);
-      res.status(500).json({ message: "Internal Server Error", error: error instanceof Error ? error.message : "Unknown error" });
+      logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
+      res
+        .status(500)
+        .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
       return; // ✅ Ensure the function does not return a Response object
     }
   }
@@ -947,7 +928,7 @@ export class Status extends BaseAPIRoute {
 
       const crud = {
         ...res.locals.crud,
-        data: { contactId, beamId },  // Include both IDs in the CRUD data
+        data: { contactId, beamId }, // Include both IDs in the CRUD data
       } as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       // Assuming the operation uses both contactId and beamId
@@ -984,7 +965,6 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
-
 
   private async getSchedule(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -1043,7 +1023,6 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-
   private async getLogFiles(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
     const logDirectory = '/home/bpms/logs';
@@ -1052,27 +1031,26 @@ export class Status extends BaseAPIRoute {
       // Check if the log directory exists
       if (!fs.existsSync(logDirectory)) {
         logger.error(`${method}: Log directory not found`);
-        return res.status(404).json({ message: "Log directory not found" });
+        return res.status(404).json({ message: 'Log directory not found' });
       }
 
       // Read the log directory
       fs.readdir(logDirectory, (err, files) => {
         if (err) {
           logger.error(`${method}: Error reading log directory - ${err.message}`);
-          return res.status(500).json({ message: "Error reading log directory", error: err.message });
+          return res.status(500).json({ message: 'Error reading log directory', error: err.message });
         }
 
         logger.info(`${method}: Successfully retrieved log files`);
         return res.status(200).json({ logFiles: files });
       });
-
     } catch (error) {
       if (error instanceof Error) {
         logger.error(`${method}: Unexpected error - ${error.message}`);
-        return res.status(500).json({ message: "Internal Server Error", error: error.message });
+        return res.status(500).json({ message: 'Internal Server Error', error: error.message });
       } else {
         logger.error(`${method}: Unknown error`);
-        return res.status(500).json({ message: "Internal Server Error", error: "Unknown error occurred" });
+        return res.status(500).json({ message: 'Internal Server Error', error: 'Unknown error occurred' });
       }
     }
   }
@@ -1096,12 +1074,11 @@ export class Status extends BaseAPIRoute {
         reject('Petalinux version not found');
       });
     });
-
   }
 
   /**
- * Reads the build version from the specified file.
- */
+   * Reads the build version from the specified file.
+   */
   private async getFileVersion(filePath: string): Promise<string> {
     return new Promise((resolve, reject) => {
       fs.readFile(filePath, 'utf-8', (err, data) => {
@@ -1165,7 +1142,6 @@ export class Status extends BaseAPIRoute {
 
   //     };
 
-
   //     //BpmsManager.getInstance().handleResult(method, res, combinedResult);
   //     res.status(200).json(response);
   //   }
@@ -1173,73 +1149,57 @@ export class Status extends BaseAPIRoute {
   //     this.defaultError(logger, method, res, error);
   //   }
   // }
-  
-private async getUptimeInSeconds(): Promise<number> {
-    const fs = await import('fs/promises');
-    const data = await fs.readFile('/proc/uptime', 'utf-8');
-    const seconds = parseFloat(data.split(' ')[0]);
-    return Math.floor(seconds);
-}
 
-private async getLastRebootISO8601(): Promise<string> {
-    const uptimeSeconds = await this.getUptimeInSeconds();
-    const rebootDate = new Date(Date.now() - uptimeSeconds * 1000);
-    return rebootDate.toISOString();
-}
-
-private async getReleaseVersion(): Promise<string> {
+  private async getReleaseVersion(): Promise<string> {
     // Example: could be from /etc/os-release or other source
-    return "123456"; // replace with real implementation
-}
-
+    return '123456'; // replace with real implementation
+  }
 
   private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
     try {
-        const crud = res.locals.crud as CrudData;
-        logger.info('value of crud', JSON.stringify(crud));
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
 
-        // Fetch data in parallel
-        const [
-          //  resultApp1, // Assume this is bpms-cli
-            resultApp2, // Assume this is bpms-manager
-          //  resultApp3, // Unused now
-          //  fpgaVersion,
-          //  petalinuxVersion,
-            packageVersion
-        ] = await Promise.allSettled([
-            BbuFeManager.getInstance().requestStatusOperation(crud.operation),
-            BpmsManager.getInstance().requestStatusOperation(crud.operation),
-            SatFeManager.getInstance().requestStatusOperation(crud.operation),
-            this.getFileVersion('/sys/kernel/fpga_info'),
-            this.getPetalinuxVersion('/etc/petalinux/version'),
-            this.fetchVersionFromPackageJson()
-        ]);
+      // Fetch data in parallel
+      const [
+        //  resultApp1, // Assume this is bpms-cli
+        resultApp2, // Assume this is bpms-manager
+        //  resultApp3, // Unused now
+        //  fpgaVersion,
+        //  petalinuxVersion,
+        packageVersion,
+      ] = await Promise.allSettled([
+        BbuFeManager.getInstance().requestStatusOperation(crud.operation),
+        BpmsManager.getInstance().requestStatusOperation(crud.operation),
+        SatFeManager.getInstance().requestStatusOperation(crud.operation),
+        this.getFileVersion('/sys/kernel/fpga_info'),
+        this.getPetalinuxVersion('/etc/petalinux/version'),
+        this.fetchVersionFromPackageJson(),
+      ]);
 
-        const response = {
-            serial: environment.serialNumber,
-            uptime: this.getUptimeInSeconds(),
-            last_reboot: this.getLastRebootISO8601(),
-            release: this.getReleaseVersion(),
-            versions: {
-                "bpms-cli": {
-                    version: packageVersion.status === 'fulfilled' ? packageVersion.value: "N/A"
-                },
-                "bpms-manager": {
-                    version: resultApp2.status === 'fulfilled' ? resultApp2.value : "N/A",
-                    run_time: resultApp2.status === 'fulfilled' ? resultApp2.value : "N/A",
-                    instance: resultApp2.status === 'fulfilled' ? resultApp2.value: "N/A"
-                }
-            }
-        };
+      const response = {
+        serial: environment.serialNumber,
+        uptime: os.uptime(),
+        last_reboot: new Date(Date.now() - 1000 * os.uptime()).toISOString(),
+        run_time: process.uptime(),
+        release: this.getReleaseVersion(),
+        versions: {
+          'bpms-cli': {
+            version: packageVersion.status === 'fulfilled' ? packageVersion.value : 'N/A',
+          },
+          'bpms-manager': {
+            version: resultApp2.status === 'fulfilled' ? resultApp2.value : 'N/A',
+            run_time: resultApp2.status === 'fulfilled' ? resultApp2.value : 'N/A',
+            instance: resultApp2.status === 'fulfilled' ? resultApp2.value : 'N/A',
+          },
+        },
+      };
 
-        res.status(200).json(response);
+      res.status(200).json(response);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
     }
-    catch (error) {
-        this.defaultError(logger, method, res, error);
-    }
-}
-
-
+  }
 }
