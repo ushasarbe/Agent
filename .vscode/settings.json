@@ -28,6 +28,18 @@
     "[x]",
     "[X]"
   ],
+  "terminal.integrated.env.osx": {
+    "CONFIGDIR": "${workspaceRoot}/config",
+    "LOGFILE": "${workspaceRoot}/logs/bpms-webserver.log"
+  },
+  "terminal.integrated.env.linux": {
+    "CONFIGDIR": "${workspaceRoot}/config",
+    "LOGFILE": "${workspaceRoot}/logs/bpms-webserver.log"
+  },
+  "terminal.integrated.env.windows": {
+    "CONFIGDIR": "${workspaceRoot}/config",
+    "LOGFILE": "${workspaceRoot}/logs/bpms-webserver.log"
+  },
   "typescript.tsdk": "./node_modules/typescript/lib",
   "[cpp]": {
     "editor.defaultFormatter": "xaver.clang-format"
