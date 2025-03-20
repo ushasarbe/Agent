@@ -54,3 +54,9 @@ GET {{baseUrl}}/handover HTTP/1.1
 # @name getScheduleStatus
 
 GET {{baseUrl}}/schedule HTTP/1.1
+
+### Get Version
+
+# @name getVersion
+
+GET {{baseUrl}}/version HTTP/1.1

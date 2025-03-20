@@ -3,6 +3,7 @@ import appRoot from 'app-root-path';
 import fs from 'fs-extra';
 import path from 'path';
 import { SemVer } from 'semver';
+import * as os from 'os';
 
 import { Configuration } from '#templates/configuration';
 
@@ -29,6 +30,8 @@ class Environment {
 
   public readonly packaged: boolean;
 
+  public readonly serialNumber: string;
+
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
     const configPath = process.env.CONFIGDIR || defaultPath;
@@ -50,6 +53,8 @@ class Environment {
     this.version = this.loadVersion();
     this.description = this.loadDescription();
     this.packaged = __dirname.startsWith('/snapshot/');
+
+    this.serialNumber = this.readSerialNumber();
   }
 
   public get config(): Configuration {
@@ -111,6 +116,41 @@ class Environment {
 
     return false;
   }
+
+  private readSerialNumber(): string {
+    const platform = os.platform(); // 'linux', 'darwin', 'win32', etc.
+    const arch = os.arch(); // 'arm', 'arm64', 'x64', etc.
+
+    switch (platform) {
+      case 'linux':
+        switch (arch) {
+          case 'arm64':
+            const EEPROM_PATH = '/sys/bus/i2c/devices/6-0054/eeprom';
+            const SERIAL_OFFSET = 0;
+            const SERIAL_LENGTH = 18;
+            try {
+              // Read EEPROM data
+              const buffer = fs.readFileSync(EEPROM_PATH);
+              
+              // Extract and convert the serial number to ASCII
+              const serialBuffer = buffer.subarray(SERIAL_OFFSET, SERIAL_OFFSET + SERIAL_LENGTH);
+              const serialNumber = serialBuffer.toString('ascii').trim();
+              
+          
+              console.log(`Serial Number: ${serialNumber}`);
+              return serialNumber || "unknown";
+            } catch (error) {
+              console.error('Error reading serial number:', error);
+              return "unknown";
+            }
+        }
+        break;
+    }
+
+    return "Generic"
+  }
+
 }
+
 
 export const environment = new Environment();

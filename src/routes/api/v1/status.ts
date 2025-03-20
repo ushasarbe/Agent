@@ -10,6 +10,7 @@ import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 import path from 'path';
 import fs from 'fs';
+import { environment } from '#utils/environment';
 
 
 
@@ -1125,52 +1126,120 @@ export class Status extends BaseAPIRoute {
     });
   }
 
+  // private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
+  //   const method = Logger.methodName();
+
+  //   try {
+  //     const crud = res.locals.crud as CrudData;
+  //     logger.info('value of crud', JSON.stringify(crud));
+
+  //     // Send requests with error handling
+  //     const [resultApp1, resultApp2, resultApp3, fpgaVersion, petalinuxVersion, packageVersion] = await Promise.allSettled([
+  //       BbuFeManager.getInstance().requestStatusOperation(crud.operation),
+  //       BpmsManager.getInstance().requestStatusOperation(crud.operation),
+  //       SatFeManager.getInstance().requestStatusOperation(crud.operation),
+  //       this.getFileVersion('/sys/kernel/fpga_info'), // Read file version
+  //       this.getPetalinuxVersion('/etc/petalinux/version'),
+  //       this.fetchVersionFromPackageJson()
+  //     ]);
+
+  //     const response = {
+  //       ...(
+  //         resultApp1.status === 'fulfilled'
+  //           ? resultApp1.value
+  //           : { error_code: 4, error_message: "BBuFe Failed", error_type: "UnknownOperation" }
+  //       ),
+  //       ...(
+  //         resultApp2.status === 'fulfilled'
+  //           ? resultApp2.value
+  //           : { errorCode: "Failed", errorMessage: "bpms-manager failed" }
+  //       ),
+  //       ...(
+  //         resultApp3.status === 'fulfilled'
+  //           ? resultApp3.value
+  //           : { errorCode: "Failed", errorMessage: "SatFe failed" }
+  //       ),
+  //       ...(packageVersion.status === 'fulfilled' ? packageVersion.value : { error: "Webserver version Read Failed" }),
+  //       FPGA: fpgaVersion.status === 'fulfilled' ? fpgaVersion.value : "fpga file version Read Failed",
+  //       Petalinux: petalinuxVersion.status === 'fulfilled' ? petalinuxVersion.value : "petaLinux file version Read Failed"
+
+  //     };
+
+
+  //     //BpmsManager.getInstance().handleResult(method, res, combinedResult);
+  //     res.status(200).json(response);
+  //   }
+  //   catch (error) {
+  //     this.defaultError(logger, method, res, error);
+  //   }
+  // }
+  
+private async getUptimeInSeconds(): Promise<number> {
+    const fs = await import('fs/promises');
+    const data = await fs.readFile('/proc/uptime', 'utf-8');
+    const seconds = parseFloat(data.split(' ')[0]);
+    return Math.floor(seconds);
+}
+
+private async getLastRebootISO8601(): Promise<string> {
+    const uptimeSeconds = await this.getUptimeInSeconds();
+    const rebootDate = new Date(Date.now() - uptimeSeconds * 1000);
+    return rebootDate.toISOString();
+}
+
+private async getReleaseVersion(): Promise<string> {
+    // Example: could be from /etc/os-release or other source
+    return "123456"; // replace with real implementation
+}
+
+
   private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
     try {
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
+        const crud = res.locals.crud as CrudData;
+        logger.info('value of crud', JSON.stringify(crud));
 
-      // Send requests with error handling
-      const [resultApp1, resultApp2, resultApp3, fpgaVersion, petalinuxVersion, packageVersion] = await Promise.allSettled([
-        BbuFeManager.getInstance().requestStatusOperation(crud.operation),
-        BpmsManager.getInstance().requestStatusOperation(crud.operation),
-        SatFeManager.getInstance().requestStatusOperation(crud.operation),
-        this.getFileVersion('/sys/kernel/fpga_info'), // Read file version
-        this.getPetalinuxVersion('/etc/petalinux/version'),
-        this.fetchVersionFromPackageJson()
-      ]);
+        // Fetch data in parallel
+        const [
+          //  resultApp1, // Assume this is bpms-cli
+            resultApp2, // Assume this is bpms-manager
+          //  resultApp3, // Unused now
+          //  fpgaVersion,
+          //  petalinuxVersion,
+            packageVersion
+        ] = await Promise.allSettled([
+            BbuFeManager.getInstance().requestStatusOperation(crud.operation),
+            BpmsManager.getInstance().requestStatusOperation(crud.operation),
+            SatFeManager.getInstance().requestStatusOperation(crud.operation),
+            this.getFileVersion('/sys/kernel/fpga_info'),
+            this.getPetalinuxVersion('/etc/petalinux/version'),
+            this.fetchVersionFromPackageJson()
+        ]);
 
-      const response = {
-        ...(
-          resultApp1.status === 'fulfilled'
-            ? resultApp1.value
-            : { error_code: 4, error_message: "BBuFe Failed", error_type: "UnknownOperation" }
-        ),
-        ...(
-          resultApp2.status === 'fulfilled'
-            ? resultApp2.value
-            : { errorCode: "Failed", errorMessage: "bpms-manager failed" }
-        ),
-        ...(
-          resultApp3.status === 'fulfilled'
-            ? resultApp3.value
-            : { errorCode: "Failed", errorMessage: "SatFe failed" }
-        ),
-        ...(packageVersion.status === 'fulfilled' ? packageVersion.value : { error: "Webserver version Read Failed" }),
-        FPGA: fpgaVersion.status === 'fulfilled' ? fpgaVersion.value : "fpga file version Read Failed",
-        Petalinux: petalinuxVersion.status === 'fulfilled' ? petalinuxVersion.value : "petaLinux file version Read Failed"
+        const response = {
+            serial: environment.serialNumber,
+            uptime: this.getUptimeInSeconds(),
+            last_reboot: this.getLastRebootISO8601(),
+            release: this.getReleaseVersion(),
+            versions: {
+                "bpms-cli": {
+                    version: packageVersion.status === 'fulfilled' ? packageVersion.value: "N/A"
+                },
+                "bpms-manager": {
+                    version: resultApp2.status === 'fulfilled' ? resultApp2.value : "N/A",
+                    run_time: resultApp2.status === 'fulfilled' ? resultApp2.value : "N/A",
+                    instance: resultApp2.status === 'fulfilled' ? resultApp2.value: "N/A"
+                }
+            }
+        };
 
-      };
-
-
-      //BpmsManager.getInstance().handleResult(method, res, combinedResult);
-      res.status(200).json(response);
+        res.status(200).json(response);
     }
     catch (error) {
-      this.defaultError(logger, method, res, error);
+        this.defaultError(logger, method, res, error);
     }
-  }
+}
+
 
 }
