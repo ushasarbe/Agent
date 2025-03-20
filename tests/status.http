@@ -45,7 +45,7 @@ GET {{baseUrl}}/interface/satfe HTTP/1.1
 
 ### Get Handover Trigger status
 
-# @name getHandoverTriggerStatus
+# @name getHandoverStatus
 
 GET {{baseUrl}}/handover HTTP/1.1
 

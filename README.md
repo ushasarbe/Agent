@@ -3,7 +3,7 @@
 ## Config
 
 The bpms-webserver application requires a config file.
-See [default-config.json](config/default-config.json) for example.
+See [default-config.json](config/bpms-webserver.json) for example.
 
 Run `yarn run init-config` to locally init `config/config.json`
 

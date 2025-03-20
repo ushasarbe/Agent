@@ -17,8 +17,8 @@
       "smartStep": true,
       "outputCapture": "std",
       "env": {
-        "CONFIGFILE": "bpms_webserver.json",
-        "CONFIGDIR": "/home/bpms/configs",
+        "CONFIGDIR": "${workspaceRoot}/config",
+        "LOGFILE": "${workspaceRoot}/logs/bpms-webserver.log",
         "LOG_LEVEL": "debug"
       }
     }

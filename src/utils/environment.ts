@@ -8,6 +8,7 @@ import { Configuration } from '#templates/configuration';
 
 let configData;
 const defaultPath = '/home/bpms/configs';
+const defaultLog = path.join('/home/bpms/logs', 'bpms-webserver.log');
 
 class Environment {
   public readonly env: string;
@@ -17,6 +18,7 @@ class Environment {
   public readonly production: boolean;
   public readonly test: boolean;
 
+  public readonly logFile: string;
   public readonly logLevel: string;
 
   public readonly version: SemVer;
@@ -30,12 +32,14 @@ class Environment {
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
     const configPath = process.env.CONFIGDIR || defaultPath;
-    this.configFile = path.join(configPath, process.env.CONFIGFILE || 'bpms_webserver.json');
+    this.configFile = path.join(configPath, process.env.CONFIGFILE || 'bpms-webserver.json');
 
     this.development = this.env === 'development';
     this.production = this.env === 'production';
 
     this.test = this.env === 'test';
+
+    this.logFile = process.env.LOGFILE || defaultLog;
 
     const logVerbose = process.env.VERBOSE_LOGGING === 'true';
     this.logLevel = (logVerbose ? 'debug' : undefined) || process.env.LOG_LEVEL || 'info';

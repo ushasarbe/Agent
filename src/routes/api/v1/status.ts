@@ -586,7 +586,7 @@ export class Status extends BaseAPIRoute {
     /**
      * @openapi
      *
-     *  /api/v1/status/handover-trigger:
+     *  /api/v1/status/handover:
      *    get:
      *      summary: Get status for the handover trigger
      *      description: |
@@ -622,7 +622,7 @@ export class Status extends BaseAPIRoute {
      *          description: Internal Server Error
      */
 
-    router.get('/handover', Status.crud.extractCrud(), (req, res, next) => this.getHandoverTrigger(req, res, next));
+    router.get('/handover', Status.crud.extractCrud(), (req, res, next) => this.getHandover(req, res, next));
 
     /**
      * @openapi
@@ -737,17 +737,16 @@ export class Status extends BaseAPIRoute {
    *          description: Status of Logfile
    */
     router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
+    
     /**
      * @openapi
      *
-     *  /api/v1/status/handover-trigger:
+     *  /api/v1/status/handover:
      *    head:
      *      summary: Head status for the handover trigger
      *      description: |
      *        - ICD: 3.2.1.9.10
      *        - API: Handover 
-     * Status
-     *        - Status: No known issues
      *      tags:
      *        - Head (v1)
      *      produces:
@@ -780,7 +779,7 @@ export class Status extends BaseAPIRoute {
       '/handover',
       Status.crud.extractCrud(),
       (req, res, next) => {
-        this.getHandoverTrigger(req, res, () => {
+        this.getHandover(req, res, () => {
           res.end(); // End the response without sending the body.
         });
       }
@@ -1029,7 +1028,7 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async getHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
+  private async getHandover(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
     try {
