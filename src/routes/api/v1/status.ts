@@ -5,7 +5,6 @@ import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { SatFeManager } from '#libs/managers/satFeManager';
 import { BbuFeManager } from '#libs/managers/bbuFeManager';
 import { BpmsManager } from '#libs/managers/bpmsManager';
-import appRoot from 'app-root-path';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 import path from 'path';
@@ -700,9 +699,9 @@ export class Status extends BaseAPIRoute {
      *          description: Status of Webserver version
      */
 
-    router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) =>
-      this.getVersionFile(req, res, next)
-    );
+    router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => {
+      res.status(200).json({ 'bpms-webserver': environment.version.toString() });
+    });
 
     /**
      * @openapi
@@ -899,26 +898,6 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async fetchVersionFromPackageJson(): Promise<{ [key: string]: string }> {
-    try {
-      const packageJsonPath = path.join(appRoot.path, 'package.json');
-      const packageData = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
-      return { [packageData.name]: `v${packageData.version}` };
-    } catch (error) {
-      logger.error(`Error while fetching version from package.json: ${error}`);
-      throw new Error('Failed to retrieve version');
-    }
-  }
-
-  private async getVersionFile(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const versionInfo = await this.fetchVersionFromPackageJson();
-      res.status(200).json(versionInfo);
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to retrieve version' });
-    }
-  }
-
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
 
@@ -1055,100 +1034,68 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async getPetalinuxVersion(filePath: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      fs.readFile(filePath, 'utf-8', (err, data) => {
-        if (err) {
-          logger.error(`Error: Cannot open ${filePath}`);
-          reject('Error reading file');
-          return;
-        }
+  private async readLinuxVersion(filename: string): Promise<string | null> {
+    if (fs.existsSync(filename)) {
+      return new Promise((resolve, reject) => {
+        return fs.readFile(filename, 'utf-8', (err, data) => {
+          if (err) {
+            logger.error(`Cannot open ${filename}`);
+            reject('error');
+          }
 
-        const lines = data.split('\n');
-        if (lines.length > 0) {
-          logger.info(`Petalinux version found: ${lines[0].trim()}`);
-          resolve(lines[0].trim());
-          return;
-        }
+          if (data.trim().length > 0) {
+            resolve(data.trim());
+          }
 
-        reject('Petalinux version not found');
+          reject('missing');
+        });
       });
-    });
+    }
+
+    return null;
+  }
+
+  private async getLinuxVersion(): Promise<string> {
+    let version;
+
+    version = await this.readLinuxVersion('/etc/petalinux/version');
+    if (version) return version;
+
+    if (fs.existsSync('/etc/os-release')) return os.release();
+
+    return 'unknown';
   }
 
   /**
-   * Reads the build version from the specified file.
+   * Reads the fpga version
    */
-  private async getFileVersion(filePath: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      fs.readFile(filePath, 'utf-8', (err, data) => {
-        if (err) {
-          logger.error(`Error: Cannot open ${filePath}`);
-          reject('Error reading file');
-          return;
-        }
-
-        const lines = data.split('\n');
-        for (const line of lines) {
-          const [key, value] = line.split(':');
-          if (key.trim() === 'Build version') {
-            logger.info(`fpga version found: ${value.trim()}`);
-            resolve(value.trim());
-            return;
+  private async getFpgaVersion(): Promise<string> {
+    const fpgaInfo = '/sys/kernel/fpga_info';
+    if (fs.existsSync(fpgaInfo)) {
+      return new Promise((resolve, reject) => {
+        return fs.readFile(fpgaInfo, 'utf-8', (err, data) => {
+          if (err) {
+            logger.error(`Cannot open ${fpgaInfo}`);
+            reject('error');
           }
-        }
 
-        reject('Build version not found');
+          const lines = data.split('\n');
+          for (const line of lines) {
+            const [key, value] = line.split(':');
+            if (key.trim() === 'Build version') {
+              logger.info(`fpga version found: ${value.trim()}`);
+              resolve(value.trim());
+              return;
+            }
+          }
+
+          reject('missing');
+        });
       });
-    });
+    }
+
+    return 'unknown';
   }
-
-  // private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
-  //   const method = Logger.methodName();
-
-  //   try {
-  //     const crud = res.locals.crud as CrudData;
-  //     logger.info('value of crud', JSON.stringify(crud));
-
-  //     // Send requests with error handling
-  //     const [resultApp1, resultApp2, resultApp3, fpgaVersion, petalinuxVersion, packageVersion] = await Promise.allSettled([
-  //       BbuFeManager.getInstance().requestStatusOperation(crud.operation),
-  //       BpmsManager.getInstance().requestStatusOperation(crud.operation),
-  //       SatFeManager.getInstance().requestStatusOperation(crud.operation),
-  //       this.getFileVersion('/sys/kernel/fpga_info'), // Read file version
-  //       this.getPetalinuxVersion('/etc/petalinux/version'),
-  //       this.fetchVersionFromPackageJson()
-  //     ]);
-
-  //     const response = {
-  //       ...(
-  //         resultApp1.status === 'fulfilled'
-  //           ? resultApp1.value
-  //           : { error_code: 4, error_message: "BBuFe Failed", error_type: "UnknownOperation" }
-  //       ),
-  //       ...(
-  //         resultApp2.status === 'fulfilled'
-  //           ? resultApp2.value
-  //           : { errorCode: "Failed", errorMessage: "bpms-manager failed" }
-  //       ),
-  //       ...(
-  //         resultApp3.status === 'fulfilled'
-  //           ? resultApp3.value
-  //           : { errorCode: "Failed", errorMessage: "SatFe failed" }
-  //       ),
-  //       ...(packageVersion.status === 'fulfilled' ? packageVersion.value : { error: "Webserver version Read Failed" }),
-  //       FPGA: fpgaVersion.status === 'fulfilled' ? fpgaVersion.value : "fpga file version Read Failed",
-  //       Petalinux: petalinuxVersion.status === 'fulfilled' ? petalinuxVersion.value : "petaLinux file version Read Failed"
-
-  //     };
-
-  //     //BpmsManager.getInstance().handleResult(method, res, combinedResult);
-  //     res.status(200).json(response);
-  //   }
-  //   catch (error) {
-  //     this.defaultError(logger, method, res, error);
-  //   }
-  // }
 
   private async getReleaseVersion(): Promise<string> {
     // Example: could be from /etc/os-release or other source
@@ -1163,36 +1110,41 @@ export class Status extends BaseAPIRoute {
       logger.info('value of crud', JSON.stringify(crud));
 
       // Fetch data in parallel
-      const [
-        //  resultApp1, // Assume this is bpms-cli
-        resultApp2, // Assume this is bpms-manager
-        //  resultApp3, // Unused now
-        //  fpgaVersion,
-        //  petalinuxVersion,
-        packageVersion,
-      ] = await Promise.allSettled([
+      const [versionBbuFE, versionManager, versionSatFe] = await Promise.allSettled([
         BbuFeManager.getInstance().requestStatusOperation(crud.operation),
         BpmsManager.getInstance().requestStatusOperation(crud.operation),
         SatFeManager.getInstance().requestStatusOperation(crud.operation),
-        this.getFileVersion('/sys/kernel/fpga_info'),
-        this.getPetalinuxVersion('/etc/petalinux/version'),
-        this.fetchVersionFromPackageJson(),
       ]);
 
       const response = {
         serial: environment.serialNumber,
-        uptime: os.uptime(),
+        uptime: os.uptime().toFixed(0),
         last_reboot: new Date(Date.now() - 1000 * os.uptime()).toISOString(),
-        run_time: process.uptime(),
-        release: this.getReleaseVersion(),
+        run_time: process.uptime().toFixed(0),
+        release: await this.getReleaseVersion(),
+        linux: await this.getLinuxVersion(),
+        fpga: await this.getFpgaVersion(),
         versions: {
           'bpms-cli': {
-            version: packageVersion.status === 'fulfilled' ? packageVersion.value : 'N/A',
+            version: 'TODO',
+          },
+          'bpms-webserver': {
+            version: environment.version.toString(),
           },
           'bpms-manager': {
-            version: resultApp2.status === 'fulfilled' ? resultApp2.value : 'N/A',
-            run_time: resultApp2.status === 'fulfilled' ? resultApp2.value : 'N/A',
-            instance: resultApp2.status === 'fulfilled' ? resultApp2.value : 'N/A',
+            version: versionManager.status === 'fulfilled' ? versionManager.value : 'N/A',
+            run_time: versionManager.status === 'fulfilled' ? versionManager.value : 'N/A',
+            instance: versionManager.status === 'fulfilled' ? versionManager.value : 'N/A',
+          },
+          'bbufe-manager': {
+            version: versionBbuFE.status === 'fulfilled' ? versionBbuFE.value : 'N/A',
+            run_time: versionBbuFE.status === 'fulfilled' ? versionBbuFE.value : 'N/A',
+            instance: versionBbuFE.status === 'fulfilled' ? versionBbuFE.value : 'N/A',
+          },
+          'satfe-manager': {
+            version: versionSatFe.status === 'fulfilled' ? versionSatFe.value : 'N/A',
+            run_time: versionSatFe.status === 'fulfilled' ? versionSatFe.value : 'N/A',
+            instance: versionSatFe.status === 'fulfilled' ? versionSatFe.value : 'N/A',
           },
         },
       };
