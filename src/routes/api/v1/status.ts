@@ -1098,8 +1098,14 @@ export class Status extends BaseAPIRoute {
   }
 
   private async getReleaseVersion(): Promise<string> {
-    // Example: could be from /etc/os-release or other source
-    return '123456'; // replace with real implementation
+    let version;
+
+    version = await this.readLinuxVersion('/opt/ast/configs/bpms_version');
+    if (version) return version;
+
+    if (fs.existsSync('/etc/os-release')) return os.release();
+
+    return 'unknown';
   }
 
   private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
