@@ -30,6 +30,7 @@ class Environment {
   public readonly packaged: boolean;
 
   public readonly serialNumber: string;
+  public readonly boardName: string;
 
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
@@ -54,6 +55,7 @@ class Environment {
     this.packaged = __dirname.startsWith('/snapshot/');
 
     this.serialNumber = this.readSerialNumber();
+    this.boardName = this.readBoardName();
   }
 
   public get config(): Configuration {
@@ -136,6 +138,28 @@ class Environment {
     }
 
     return process.env.SERIAL_NUMBER || 'generic';
+  }
+
+  private readBoardName(): string {
+    const EEPROM_PATH = '/sys/bus/i2c/devices/6-0054/eeprom';
+    const BOARD_OFFSET = 0xd0;
+    const BOARD_LENGTH = 6;
+
+    if (fs.existsSync(EEPROM_PATH)) {
+      try {
+        // Read EEPROM data
+        const buffer = fs.readFileSync(EEPROM_PATH);
+
+        // Extract and convert the serial number to ASCII
+        const boardBuffer = buffer.subarray(BOARD_OFFSET, BOARD_OFFSET + BOARD_LENGTH);
+
+        return boardBuffer.toString('ascii').trim() || 'unknown';
+      } catch (error: any) {
+        // Fallback
+      }
+    }
+
+    return process.env.BOARD || 'generic';
   }
 }
 

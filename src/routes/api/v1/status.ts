@@ -1117,6 +1117,7 @@ export class Status extends BaseAPIRoute {
       ]);
 
       const response = {
+        board: environment.boardName,
         serial: environment.serialNumber,
         uptime: os.uptime().toFixed(0),
         last_reboot: new Date(Date.now() - 1000 * os.uptime()).toISOString(),
