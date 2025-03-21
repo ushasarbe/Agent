@@ -1113,14 +1113,6 @@ export class Status extends BaseAPIRoute {
 
     try {
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-
-      // Fetch data in parallel
-      const [versionBbuFE, versionManager, versionSatFe] = await Promise.allSettled([
-        BbuFeManager.getInstance().requestStatusOperation(crud.operation),
-        BpmsManager.getInstance().requestStatusOperation(crud.operation),
-        SatFeManager.getInstance().requestStatusOperation(crud.operation),
-      ]);
 
       const response = {
         board: environment.boardName,
@@ -1139,24 +1131,9 @@ export class Status extends BaseAPIRoute {
           'bpms-webserver': {
             version: environment.version.toString(),
           },
-          'bpms-manager': {
-            version: versionManager.status === 'fulfilled' ? versionManager.value : 'N/A',
-            //TODO:-
-            // run_time: versionManager.status === 'fulfilled' ? versionManager.value : 'N/A',
-            // instance: versionManager.status === 'fulfilled' ? versionManager.value : 'N/A',
-          },
-          'bbufe-manager': {
-            version: versionBbuFE.status === 'fulfilled' ? versionBbuFE.value : 'N/A',
-            //TODO:-
-            // run_time: versionBbuFE.status === 'fulfilled' ? versionBbuFE.value : 'N/A',
-            // instance: versionBbuFE.status === 'fulfilled' ? versionBbuFE.value : 'N/A',
-          },
-          'satfe-manager': {
-            version: versionSatFe.status === 'fulfilled' ? versionSatFe.value : 'N/A',
-            //TODO:-
-            // run_time: versionSatFe.status === 'fulfilled' ? versionSatFe.value : 'N/A',
-            // instance: versionSatFe.status === 'fulfilled' ? versionSatFe.value : 'N/A',
-          },
+          'bpms-manager': (await BpmsManager.getInstance().requestStatusOperation(crud.operation)) || 'unknown',
+          'bbufe-manager': (await BbuFeManager.getInstance().requestStatusOperation(crud.operation)) || 'unknown',
+          'satfe-manager': (await SatFeManager.getInstance().requestStatusOperation(crud.operation)) || 'unknown',
         },
       };
 
