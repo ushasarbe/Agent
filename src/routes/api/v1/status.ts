@@ -1034,7 +1034,7 @@ export class Status extends BaseAPIRoute {
     }
   }
 
-  private async readLinuxVersion(filename: string): Promise<string | null> {
+  private async readVersionFromFile(filename: string): Promise<string | null> {
     if (fs.existsSync(filename)) {
       return new Promise((resolve, reject) => {
         return fs.readFile(filename, 'utf-8', (err, data) => {
@@ -1058,7 +1058,7 @@ export class Status extends BaseAPIRoute {
   private async getLinuxVersion(): Promise<string> {
     let version;
 
-    version = await this.readLinuxVersion('/etc/petalinux/version');
+    version = await this.readVersionFromFile('/etc/petalinux/version');
     if (version) return version;
 
     if (fs.existsSync('/etc/os-release')) return os.release();
@@ -1100,7 +1100,7 @@ export class Status extends BaseAPIRoute {
   private async getReleaseVersion(): Promise<string> {
     let version;
 
-    version = await this.readLinuxVersion('/opt/ast/configs/bpms_version');
+    version = await this.readVersionFromFile('/opt/ast/config/bpms_version');
     if (version) return version;
 
     if (fs.existsSync('/etc/os-release')) return os.release();

@@ -7,7 +7,7 @@ import { SemVer } from 'semver';
 import { Configuration } from '#templates/configuration';
 
 let configData;
-const defaultPath = '/home/bpms/configs';
+const defaultPath = '/opt/ast/config';
 const defaultLog = path.join('/home/bpms/logs', 'bpms-webserver.log');
 
 class Environment {
