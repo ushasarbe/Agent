@@ -116,7 +116,12 @@ export abstract class BaseManager {
 
     await request.send(JSON.stringify(message));
 
-    const [response] = await request.receive();
-    return JSON.parse(response.toString('utf-8'));
+    const [responseBytes] = await request.receive();
+    const response = responseBytes.toString('utf-8');
+    try {
+      return JSON.parse(response);
+    } catch {
+      return { error: 'zmq-invalid-json', data: response };
+    }
   }
 }

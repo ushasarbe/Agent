@@ -1113,7 +1113,6 @@ export class Status extends BaseAPIRoute {
 
     try {
       const crud = res.locals.crud as CrudData;
-
       const response = {
         board: environment.boardName,
         serial: environment.serialNumber,
