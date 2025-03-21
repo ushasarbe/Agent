@@ -10,13 +10,15 @@
       "name": "Server",
       "program": "${workspaceRoot}/build/www.js",
       "cwd": "${workspaceRoot}",
-      "outFiles": [ "${workspaceRoot}/build/**/*.js" ],
+      "outFiles": [
+        "${workspaceRoot}/build/**/*.js"
+      ],
       "sourceMaps": true,
       "smartStep": true,
       "outputCapture": "std",
       "env": {
-        "CONFIGFILE": "config/config.json",
-        "CONFIGDIR": "${workspaceRoot}",
+        "CONFIGDIR": "${workspaceRoot}/config",
+        "LOGFILE": "${workspaceRoot}/logs/bpms-webserver.log",
         "LOG_LEVEL": "debug"
       }
     }

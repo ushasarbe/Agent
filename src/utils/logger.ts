@@ -4,9 +4,6 @@ import winston, { Profiler } from 'winston';
 
 import { environment } from '#utils/environment';
 
-// Define log file path
-const logFilePath = path.join('/home/bpms/logs', 'bpms-webserver.log');
-
 const logger = winston.createLogger({
   level: environment.logLevel,
   levels: winston.config.npm.levels,
@@ -22,7 +19,7 @@ const logger = winston.createLogger({
     new winston.transports.Console({
       handleExceptions: true,
     }),
-    new winston.transports.File({ filename: logFilePath }),
+    new winston.transports.File({ filename: environment.logFile }),
   ],
   exitOnError: false,
 });

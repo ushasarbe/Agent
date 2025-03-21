@@ -7,6 +7,8 @@ import { SemVer } from 'semver';
 import { Configuration } from '#templates/configuration';
 
 let configData;
+const defaultPath = '/opt/ast/config';
+const defaultLog = path.join('/home/bpms/logs', 'bpms-webserver.log');
 
 class Environment {
   public readonly env: string;
@@ -16,6 +18,7 @@ class Environment {
   public readonly production: boolean;
   public readonly test: boolean;
 
+  public readonly logFile: string;
   public readonly logLevel: string;
 
   public readonly version: SemVer;
@@ -26,15 +29,20 @@ class Environment {
 
   public readonly packaged: boolean;
 
+  public readonly serialNumber: string;
+  public readonly boardName: string;
+
   constructor() {
     this.env = process.env.NODE_ENV || 'development';
-    const configPath = '/home/bpms'; // Fixed path to the config directory
-    this.configFile = path.join(configPath, process.env.CONFIGFILE || 'config/config.json');
+    const configPath = process.env.CONFIGDIR || defaultPath;
+    this.configFile = path.join(configPath, process.env.CONFIGFILE || 'bpms-webserver.json');
 
     this.development = this.env === 'development';
     this.production = this.env === 'production';
 
     this.test = this.env === 'test';
+
+    this.logFile = process.env.LOGFILE || defaultLog;
 
     const logVerbose = process.env.VERBOSE_LOGGING === 'true';
     this.logLevel = (logVerbose ? 'debug' : undefined) || process.env.LOG_LEVEL || 'info';
@@ -45,6 +53,9 @@ class Environment {
     this.version = this.loadVersion();
     this.description = this.loadDescription();
     this.packaged = __dirname.startsWith('/snapshot/');
+
+    this.serialNumber = this.readSerialNumber();
+    this.boardName = this.readBoardName();
   }
 
   public get config(): Configuration {
@@ -105,6 +116,50 @@ class Environment {
     }
 
     return false;
+  }
+
+  private readSerialNumber(): string {
+    const EEPROM_PATH = '/sys/bus/i2c/devices/6-0054/eeprom';
+    const SERIAL_OFFSET = 0;
+    const SERIAL_LENGTH = 18;
+
+    if (fs.existsSync(EEPROM_PATH)) {
+      try {
+        // Read EEPROM data
+        const buffer = fs.readFileSync(EEPROM_PATH);
+
+        // Extract and convert the serial number to ASCII
+        const serialBuffer = buffer.subarray(SERIAL_OFFSET, SERIAL_OFFSET + SERIAL_LENGTH);
+
+        return serialBuffer.toString('ascii').trim() || 'unknown';
+      } catch (error: any) {
+        // Fallback
+      }
+    }
+
+    return process.env.SERIAL_NUMBER || 'generic';
+  }
+
+  private readBoardName(): string {
+    const EEPROM_PATH = '/sys/bus/i2c/devices/6-0054/eeprom';
+    const BOARD_OFFSET = 0xd0;
+    const BOARD_LENGTH = 6;
+
+    if (fs.existsSync(EEPROM_PATH)) {
+      try {
+        // Read EEPROM data
+        const buffer = fs.readFileSync(EEPROM_PATH);
+
+        // Extract and convert the serial number to ASCII
+        const boardBuffer = buffer.subarray(BOARD_OFFSET, BOARD_OFFSET + BOARD_LENGTH);
+
+        return boardBuffer.toString('ascii').trim() || 'unknown';
+      } catch (error: any) {
+        // Fallback
+      }
+    }
+
+    return process.env.BOARD || 'generic';
   }
 }
 

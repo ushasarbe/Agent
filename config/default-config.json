@@ -5,13 +5,16 @@
   },
   "endpoints": {
     "bpms": {
-      "uri": "tcp://localhost:5555"
+      "uri": "tcp://localhost:5555",
+      "receive_timeout": 3000
     },
     "satfe": {
-      "uri": "tcp://localhost:5556"
+      "uri": "tcp://localhost:5556",
+      "receive_timeout": 3000
     },
     "bbufe": {
-      "uri": "tcp://localhost:5557"
+      "uri": "tcp://localhost:5557",
+      "receive_timeout": 3000
     }
   }
 }

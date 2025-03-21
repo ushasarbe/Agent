@@ -1,5 +1,7 @@
 // NOTICE: Required to enable module aliases, Do not move lines
 import 'module-alias/register';
+// NOTICE: Required to provide CLI, Do not move lines
+import '#utils/cli';
 
 import { ajv } from '#libs/schemas';
 import express from 'express';
