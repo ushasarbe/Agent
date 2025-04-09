@@ -1,7 +1,4 @@
 import { NextFunction, Request, Response, Router } from 'express';
-
-// import { SatFeManager } from '#libs/managers/satFeManager';
-// import { BbuFeManager } from '#libs/managers/bbuFeManager';
 import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { BpmsManager } from '#libs/managers/bpmsManager';
 import { Logger } from '#utils/logger';
@@ -36,226 +33,6 @@ export class Config extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-
-    /**
-    * @openapi
-    *
-    *  /api/v1/config/contact:
-    *    options:
-    *      summary: Option for contact
-    *      description: |
-    *        - ICD: 3.2.1.9.1
-    *        - API: Contact Option
-    *        - Status: No known issues
-    *      tags:
-    *        - Option (v1)
-    * 
-    *      responses:
-    *        200:
-    *          description: Successfully checked options for contact
-    *          content:
-    *            application/json:
-    *              schema:
-    *                type: object
-    *                properties:
-    *                  data:
-    *                    type: object
-    *                    description: The created contact data
-    */
-
-    // Define the OPTIONS route for /contact/:id
-    router.options('/contact', (req, res) => {
-      // List of available methods for the /contact/:id endpoint
-      const availableMethods = ['GET', 'OPTIONS', 'POST', 'PUT', 'DELETE', 'HEAD'];
-      // Set the Allow header with the available methods
-      res.setHeader('Allow', availableMethods.join(', '));
-      // Respond with the allowed methods
-      res.status(200).json({ availableMethods });
-    });
-
-    /**
-    * @openapi
-    *
-    *  /api/v1/config/beam:
-    *    options:
-    *      summary: Option for beam
-    *      description: |
-    *        - ICD: 3.2.1.9.3
-    *        - API: Beam config
-    *        - Status: No known issues
-    *      tags:
-    *        - Option (v1)
-    *      responses:
-    *        200:
-    *          description: Successfully created beam
-    *          content:
-    *            application/json:
-    *              schema:
-    *                type: object
-    *                properties:
-    *                  data:
-    *                    type: object
-    *                    description: The created beam data
-    */
-
-    router.options('/beam', (req, res) => {
-      const availableMethods = ['GET', 'OPTIONS', 'PUT', 'DELETE', 'HEAD'];
-      res.setHeader('Allow', availableMethods.join(', '));
-      res.status(200).json({ availableMethods });
-    });
-
-    /**
-    * @openapi
-    *
-    *  /api/v1/config/gateway-station:
-    *    options:
-    *      summary: Option for gateway-station
-    *      description: |
-    *        - ICD: 3.2.1.9.5
-    *        - API: Gateway Option
-    *        - Status: No known issues
-    *      tags:
-    *        - Option (v1)
-    *      responses:
-    *        200:
-    *          description: Successfully created gateway-station
-    *          content:
-    *            application/json:
-    *              schema:
-    *                type: object
-    *                properties:
-    *                  data:
-    *                    type: object
-    *                    description: The created gateway-station data
-    */
-
-    router.options('/gateway-station', (req, res) => {
-      const availableMethods = ['OPTIONS', 'POST', 'PUT', 'DELETE', 'HEAD'];
-      res.setHeader('Allow', availableMethods.join(', '));
-      res.status(200).json({ availableMethods });
-    });
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/config/system:
-     *    options:
-     *      summary: Options for system
-     *      description: |
-     *        - ICD: 3.2.1.9.6
-     *        - API: System Config
-     *        - Status: No known issues
-     *      tags:
-     *        - Option (v1)
-     *      responses:
-     *        200:
-     *          description: Successfully created system
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The created system data
-     */
-
-    router.options('/system', (req, res) => {
-      const availableMethods = ['GET', 'OPTIONS', 'POST', 'PUT', 'HEAD'];
-      res.setHeader('Allow', availableMethods.join(', '));
-      res.status(200).json({ availableMethods });
-    });
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/config/handover-trigger:
-     *    options:
-     *      summary: Options for handover-trigger
-     *      description: |
-     *        - ICD: 3.2.1.9.9
-     *        - API: Handover Option
-     *        - Status: No known issues
-     *      tags:
-     *        - Option (v1)
-     *      responses:
-     *        200:
-     *          description: Successfully created handover-trigger
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The created handover-trigger data
-     */
-    router.options('/handover-trigger', (req, res) => {
-      const availableMethods = ['GET', 'OPTIONS', 'POST', 'HEAD'];
-      res.setHeader('Allow', availableMethods.join(', '));
-      res.status(200).json({ availableMethods });
-    });
-
-    /**
-    * @openapi
-    *
-    *  /api/v1/config/interface:
-    *    options:
-    *      summary: Options for interface
-    *      description: |
-    *        - ICD: 3.2.1.9.9
-    *        - API: Interface Option
-    *        - Status: No known issues
-    *      tags:
-    *        - Option (v1)
-    *      responses:
-    *        200:
-    *          description: option for interface
-    *          content:
-    *            application/json:
-    *              schema:
-    *                type: object
-    *                properties:
-    *                  data:
-    *                    type: object
-    *                    description: option for interface
-    */
-    router.options('/interface', (req, res) => {
-      const availableMethods = ['GET', 'OPTIONS', 'HEAD'];
-      res.setHeader('Allow', availableMethods.join(', '));
-      res.status(200).json({ availableMethods });
-    });
-
-    /**
-  * @openapi
-  *
-  *  /api/v1/config/operational:
-  *    options:
-  *      summary: Options for operational
-  *      description: |
-  *        - ICD: 3.2.1.9.9
-  *        - API: Operational Option
-  *        - Status: No known issues
-  *      tags:
-  *        - Option (v1)
-  *      responses:
-  *        200:
-  *          description: option for operatonal
-  *          content:
-  *            application/json:
-  *              schema:
-  *                type: object
-  *                properties:
-  *                  data:
-  *                    type: object
-  *                    description: option for operatonal
-  */
-    router.options('/operational', (req, res) => {
-      const availableMethods = ['POST', 'OPTIONS'];
-      res.setHeader('Allow', availableMethods.join(', '));
-      res.status(200).json({ availableMethods });
-    });
-
     /**
      * @openapi
      *
@@ -304,46 +81,46 @@ export class Config extends BaseAPIRoute {
     router.post('/contact', Config.crud.extractCrud(), (req, res, next) => this.postContact(req, res, next));
 
     /**
-   * @openapi
-   *
-   *  /api/v1/config/tle:
-   *    post:
-   *      summary: Create a new tle configuration
-   *      description: |
-   *        - ICD: 3.2.1.9.6
-   *        - API: Tle Config
-   *        - Status: No known issues
-   *      tags:
-   *        - Create (v1)
-   *      requestBody:
-   *        description: Tle data to be created
-   *        required: true
-   *        content:
-   *          application/json:
-   *            schema:
-   *              type: object
-   *              properties:
-   *                satellite_id:
-   *                  type: string
-   *                  description: satellite_id
-   *                satellite_position_data:
-   *                  type: string
-   *                  description: satellite_position_data
-   *              required:
-   *                - satellite_id
-   *                - satellite_position_data
-   *      responses:
-   *        200:
-   *          description: Successfully created tle
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The created tle data
-   */
+     * @openapi
+     *
+     *  /api/v1/config/tle:
+     *    post:
+     *      summary: Create a new tle configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.6
+     *        - API: Tle Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Create (v1)
+     *      requestBody:
+     *        description: Tle data to be created
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                satellite_id:
+     *                  type: string
+     *                  description: satellite_id
+     *                satellite_position_data:
+     *                  type: string
+     *                  description: satellite_position_data
+     *              required:
+     *                - satellite_id
+     *                - satellite_position_data
+     *      responses:
+     *        200:
+     *          description: Successfully created tle
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The created tle data
+     */
     router.post('/tle', Config.crud.extractCrud(), (req, res, next) => this.postTle(req, res, next));
 
     /**
@@ -429,7 +206,6 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The created gateway-station data
      */
-    // router.post('/gateway', Config.crud.extractCrud(), (req, res, next) => this.postGatewayStation(req, res, next));
     router.post('/gateway', Config.crud.extractCrud(), (req, res, next) => {
       // Call the actual handler function
       this.postGatewayStation(req, res, next);
@@ -753,47 +529,47 @@ export class Config extends BaseAPIRoute {
     router.put('/system', Config.crud.extractCrud(), (req, res, next) => this.updateSystem(req, res, next));
 
     /**
-  * @openapi
-  *
-  *  /api/v1/config/contact/{id}:
-  *    delete:
-  *      summary: Delete a contact configuration
-  *      description: |
-  *        - ICD: 3.2.1.9.9
-  *        - API: Contact Config
-  *        - Status: No known issues
-  *      tags:
-  *        - Delete (v1)
-  *      requestBody:
-  *        description: contact data to be deleted
-  *        required: true
-  *        content:
-  *          application/json:
-  *            schema:
-  *              type: object
-  *              properties:
-  *                SettingCellPciId:
-  *                  type: integer
-  *                  description: SettingCellPciId
-  *                RisingCellPciId:
-  *                  type: integer
-  *                  description: RisingCellPciId
-  *
-  *              required:
-  *                - SettingCellPciId
-  *                - RisingCellPciId
-  *      responses:
-  *        200:
-  *          description: Successfully deleted contact
-  *          content:
-  *            application/json:
-  *              schema:
-  *                type: object
-  *                properties:
-  *                  data:
-  *                    type: object
-  *                    description: The deleted contact data
-  */
+     * @openapi
+     *
+     *  /api/v1/config/contact/{id}:
+     *    delete:
+     *      summary: Delete a contact configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Contact Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Delete (v1)
+     *      requestBody:
+     *        description: contact data to be deleted
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully deleted contact
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The deleted contact data
+     */
     router.delete(
       '/contact/:id',
       Config.validation.validateParams('/api/v1/config/contact'),
@@ -802,47 +578,47 @@ export class Config extends BaseAPIRoute {
     );
 
     /**
-   * @openapi
-   *
-   *  /api/v1/config/contact/{contactId}/beam/{beamId}:
-   *    delete:
-   *      summary: Delete a beam configuration
-   *      description: |
-   *        - ICD: 3.2.1.9.9
-   *        - API: Beam Config
-   *        - Status: No known issues
-   *      tags:
-   *        - Delete (v1)
-   *      requestBody:
-   *        description: beam data to be deleted
-   *        required: true
-   *        content:
-   *          application/json:
-   *            schema:
-   *              type: object
-   *              properties:
-   *                SettingCellPciId:
-   *                  type: integer
-   *                  description: SettingCellPciId
-   *                RisingCellPciId:
-   *                  type: integer
-   *                  description: RisingCellPciId
-   *
-   *              required:
-   *                - SettingCellPciId
-   *                - RisingCellPciId
-   *      responses:
-   *        200:
-   *          description: Successfully deleted beam
-   *          content:
-   *            application/json:
-   *              schema:
-   *                type: object
-   *                properties:
-   *                  data:
-   *                    type: object
-   *                    description: The deleted beam data
-   */
+     * @openapi
+     *
+     *  /api/v1/config/contact/{contactId}/beam/{beamId}:
+     *    delete:
+     *      summary: Delete a beam configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Beam Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Delete (v1)
+     *      requestBody:
+     *        description: beam data to be deleted
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *              properties:
+     *                SettingCellPciId:
+     *                  type: integer
+     *                  description: SettingCellPciId
+     *                RisingCellPciId:
+     *                  type: integer
+     *                  description: RisingCellPciId
+     *
+     *              required:
+     *                - SettingCellPciId
+     *                - RisingCellPciId
+     *      responses:
+     *        200:
+     *          description: Successfully deleted beam
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The deleted beam data
+     */
     router.delete(
       '/contact/:contactId/beam/:beamId',
       Config.validation.validateParams('/api/v1/config/beam'),
@@ -899,7 +675,7 @@ export class Config extends BaseAPIRoute {
      *
      *  /api/v1/config/logs/{filename}:
      *    delete:
-     *      summary: Delete a log file 
+     *      summary: Delete a log file
      *      description: |
      *        - ICD: 3.2.1.9.9
      *        - API: Log Config
@@ -928,11 +704,7 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The deleted logfile
      */
-    router.delete(
-      '/logs/:filename',
-      Config.crud.extractCrud(),
-      (req, res, next) => this.deleteLogFile(req, res, next)
-    );
+    router.delete('/logs/:filename', Config.crud.extractCrud(), (req, res, next) => this.deleteLogFile(req, res, next));
     return router;
   }
 
@@ -941,7 +713,7 @@ export class Config extends BaseAPIRoute {
 
     try {
       const postData = req.body;
-      logger.debug('value of tle data %s', JSON.stringify(postData))
+      logger.debug('value of tle data %s', JSON.stringify(postData));
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
@@ -1028,7 +800,7 @@ export class Config extends BaseAPIRoute {
       const putData = req.body;
       const crud = {
         ...res.locals.crud,
-        data: { id: req.params.id, ...req.body },  // Merge the ID with the incoming update data
+        data: { id: req.params.id, ...req.body },
       } as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
@@ -1047,7 +819,7 @@ export class Config extends BaseAPIRoute {
 
       const crud = {
         ...res.locals.crud,
-        data: { contactId, beamId },  // Include both IDs in the CRUD data
+        data: { contactId, beamId },
       } as CrudData;
 
       logger.info('value of crud', JSON.stringify(crud));
@@ -1066,7 +838,7 @@ export class Config extends BaseAPIRoute {
       const putData = req.body;
       const crud = {
         ...res.locals.crud,
-        data: { id, ...req.body },  // Merge the ID with the incoming update data
+        data: { id, ...req.body },
       } as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
@@ -1097,7 +869,6 @@ export class Config extends BaseAPIRoute {
   private async deleteContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
     try {
-
       const crud = {
         ...res.locals.crud,
         data: { id: req.params.id },
@@ -1113,16 +884,14 @@ export class Config extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      // Extract contactId and beamId from the request parameters
       const { contactId, beamId } = req.params;
 
       const crud = {
         ...res.locals.crud,
-        data: { contactId, beamId },  // Include both IDs in the CRUD data
+        data: { contactId, beamId },
       } as CrudData;
 
       logger.info('value of crud', JSON.stringify(crud));
-      // Assuming the operation involves deleting a record with both contactId and beamId
       const result = await BpmsManager.getInstance().deleteDescOperationId(crud.operation, crud.data);
 
       BpmsManager.getInstance().handleResult(method, res, result);
@@ -1137,7 +906,7 @@ export class Config extends BaseAPIRoute {
       const id = decodeURIComponent(req.params.id);
       const crud = {
         ...res.locals.crud,
-        data: { id, ...req.body },  // Merge the ID with the incoming update data
+        data: { id, ...req.body },
       } as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().deleteOperation(crud.operation);
@@ -1149,37 +918,31 @@ export class Config extends BaseAPIRoute {
 
   private async deleteLogFile(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
-    //-----------TODO:- change the path to
     const logDirectory = '/home/bpms/logs';
     const filename = req.params.filename;
     const filePath = path.join(logDirectory, filename);
 
     try {
-      // Security check: Prevent directory traversal attacks
-      if (!filename || filename.includes("..")) {
+      if (!filename || filename.includes('..')) {
         logger.error(`${method}: Invalid file request`);
-        res.status(400).json({ message: "Invalid file request" });
-        return; // Ensure the function returns void
+        res.status(400).json({ message: 'Invalid file request' });
+        return;
       }
 
-      // Check if the file exists
       if (!fs.existsSync(filePath)) {
         logger.error(`${method}: File not found - ${filename}`);
-        res.status(404).json({ message: "File not found" });
-        return; // Ensure the function returns void
+        res.status(404).json({ message: 'File not found' });
+        return;
       }
 
-      // Delete the file
       fs.unlinkSync(filePath);
       logger.info(`${method}: File deleted successfully - ${filename}`);
-
-      // Respond to the client
       res.status(200).json({ message: `File '${filename}' deleted successfully` });
-
     } catch (error) {
-      logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : "Unknown error"}`);
-      res.status(500).json({ message: "Internal Server Error", error: error instanceof Error ? error.message : "Unknown error" });
+      logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
+      res
+        .status(500)
+        .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
     }
   }
-
 }
