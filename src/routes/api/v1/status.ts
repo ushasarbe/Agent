@@ -547,7 +547,7 @@ export class Status extends BaseAPIRoute {
      */
 
     router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => {
-      res.status(200).json({ 'bpms-webserver': environment.version.toString() });
+      res.status(httpStatus.OK).json({ 'bpms-webserver': environment.version.toString() });
     });
 
     /**
@@ -668,12 +668,12 @@ export class Status extends BaseAPIRoute {
     try {
       if (!filename || filename.includes('..')) {
         logger.error(`${method}: Invalid file request`);
-        res.status(400).json({ message: 'Invalid file request' });
+        res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid file request' });
         return; // ✅ Ensure the function returns void
       }
       if (!fs.existsSync(filePath)) {
         logger.error(`${method}: File not found - ${filename}`);
-        res.status(404).json({ message: 'File not found' });
+        res.status(httpStatus.NOT_FOUND).json({ message: 'File not found' });
         return; // ✅ Ensure the function returns void
       }
       logger.info(`${method}: Downloading file - ${filename}`);
@@ -681,7 +681,7 @@ export class Status extends BaseAPIRoute {
       res.download(filePath, filename, (err) => {
         if (err) {
           logger.error(`${method}: Error sending file - ${err.message}`);
-          res.status(500).json({ message: 'Error downloading file', error: err.message });
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: 'Error downloading file', error: err.message });
         }
       });
 
@@ -689,7 +689,7 @@ export class Status extends BaseAPIRoute {
     } catch (error) {
       logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
       res
-        .status(500)
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
         .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
       return; // ✅ Ensure the function does not return a Response object
     }
@@ -804,24 +804,30 @@ export class Status extends BaseAPIRoute {
     try {
       if (!fs.existsSync(logDirectory)) {
         logger.error(`${method}: Log directory not found`);
-        return res.status(404).json({ message: 'Log directory not found' });
+        return res.status(httpStatus.NOT_FOUND).json({ message: 'Log directory not found' });
       }
       fs.readdir(logDirectory, (err, files) => {
         if (err) {
           logger.error(`${method}: Error reading log directory - ${err.message}`);
-          return res.status(500).json({ message: 'Error reading log directory', error: err.message });
+          return res
+            .status(httpStatus.INTERNAL_SERVER_ERROR)
+            .json({ message: 'Error reading log directory', error: err.message });
         }
 
         logger.info(`${method}: Successfully retrieved log files`);
-        return res.status(200).json({ logFiles: files });
+        return res.status(httpStatus.OK).json({ logFiles: files });
       });
     } catch (error) {
       if (error instanceof Error) {
         logger.error(`${method}: Unexpected error - ${error.message}`);
-        return res.status(500).json({ message: 'Internal Server Error', error: error.message });
+        return res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .json({ message: 'Internal Server Error', error: error.message });
       } else {
         logger.error(`${method}: Unknown error`);
-        return res.status(500).json({ message: 'Internal Server Error', error: 'Unknown error occurred' });
+        return res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .json({ message: 'Internal Server Error', error: 'Unknown error occurred' });
       }
     }
   }
@@ -928,7 +934,7 @@ export class Status extends BaseAPIRoute {
         },
       };
 
-      res.status(200).json(response);
+      res.status(httpStatus.OK).json(response);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }

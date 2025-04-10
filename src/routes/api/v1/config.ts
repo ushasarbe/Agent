@@ -3,6 +3,7 @@ import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { BpmsManager } from '#libs/managers/bpmsManager';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
+import httpStatus from 'http-status-codes';
 
 import path from 'path';
 
@@ -925,23 +926,23 @@ export class Config extends BaseAPIRoute {
     try {
       if (!filename || filename.includes('..')) {
         logger.error(`${method}: Invalid file request`);
-        res.status(400).json({ message: 'Invalid file request' });
+        res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid file request' });
         return;
       }
 
       if (!fs.existsSync(filePath)) {
         logger.error(`${method}: File not found - ${filename}`);
-        res.status(404).json({ message: 'File not found' });
+        res.status(httpStatus.NOT_FOUND).json({ message: 'File not found' });
         return;
       }
 
       fs.unlinkSync(filePath);
       logger.info(`${method}: File deleted successfully - ${filename}`);
-      res.status(200).json({ message: `File '${filename}' deleted successfully` });
+      res.status(httpStatus.OK).json({ message: `File '${filename}' deleted successfully` });
     } catch (error) {
       logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
       res
-        .status(500)
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
         .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
     }
   }
