@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import httpStatus from 'http-status-codes';
+//import httpStatus from 'http-status-codes';
+import httpStatus, { ReasonPhrases } from 'http-status-codes';
 
 import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { SatFeManager } from '#libs/managers/satFeManager';
@@ -660,6 +661,7 @@ export class Status extends BaseAPIRoute {
   }
 
   private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const { ReasonPhrases } = require('http-status-codes');
     const method = Logger.methodName();
     const logDirectory = '/home/bpms/logs';
     const filename = req.params.filename;
@@ -688,9 +690,10 @@ export class Status extends BaseAPIRoute {
       return; // ✅ Explicitly return void
     } catch (error) {
       logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
+      res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+        message: ReasonPhrases.INTERNAL_SERVER_ERROR,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
       return; // ✅ Ensure the function does not return a Response object
     }
   }
@@ -811,7 +814,7 @@ export class Status extends BaseAPIRoute {
           logger.error(`${method}: Error reading log directory - ${err.message}`);
           return res
             .status(httpStatus.INTERNAL_SERVER_ERROR)
-            .json({ message: 'Error reading log directory', error: err.message });
+            .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: err.message });
         }
 
         logger.info(`${method}: Successfully retrieved log files`);
@@ -822,12 +825,12 @@ export class Status extends BaseAPIRoute {
         logger.error(`${method}: Unexpected error - ${error.message}`);
         return res
           .status(httpStatus.INTERNAL_SERVER_ERROR)
-          .json({ message: 'Internal Server Error', error: error.message });
+          .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: error.message });
       } else {
         logger.error(`${method}: Unknown error`);
         return res
           .status(httpStatus.INTERNAL_SERVER_ERROR)
-          .json({ message: 'Internal Server Error', error: 'Unknown error occurred' });
+          .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: 'Unknown error occurred' });
       }
     }
   }

@@ -3,7 +3,7 @@ import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { BpmsManager } from '#libs/managers/bpmsManager';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
-import httpStatus from 'http-status-codes';
+import httpStatus, { ReasonPhrases } from 'http-status-codes';
 
 import path from 'path';
 
@@ -941,9 +941,10 @@ export class Config extends BaseAPIRoute {
       res.status(httpStatus.OK).json({ message: `File '${filename}' deleted successfully` });
     } catch (error) {
       logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
+      res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+        message: ReasonPhrases.INTERNAL_SERVER_ERROR,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
     }
   }
 }
