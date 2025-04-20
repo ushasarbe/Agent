@@ -34,9 +34,7 @@ export class BpmsManager extends BaseManager {
     this.sendRequestOperation(operation);
   public deleteDescOperationId = async (operation: string, id: number): Promise<ResponseZeroMQ> =>
     this.sendRequestOperationId(operation, id);
-  public deleteOperation = async (operation: string): Promise<ResponseZeroMQ> =>
-    this.sendRequestOperation(operation);
-  
+  public deleteOperation = async (operation: string): Promise<ResponseZeroMQ> => this.sendRequestOperation(operation);
 
   public requestDescriptor = async (operation: string, data: any): Promise<ResponseZeroMQ> =>
     this.sendRequestOperationData(operation, data);
@@ -52,8 +50,6 @@ export class BpmsManager extends BaseManager {
           return;
       }
     }
-
-    // Default handling
     return this.responseJsonError(logger, method, res, error);
   }
 

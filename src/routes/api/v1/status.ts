@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import httpStatus from 'http-status-codes';
+//import httpStatus from 'http-status-codes';
+import httpStatus, { ReasonPhrases } from 'http-status-codes';
 
 import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { SatFeManager } from '#libs/managers/satFeManager';
@@ -171,65 +172,6 @@ export class Status extends BaseAPIRoute {
       (req, res, next) => this.getContact(req, res, next)
     );
 
-    // Implement the HEAD method
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/contact/{id}:
-     *    head:
-     *      summary: Head for a contact
-     *      description: |
-     *        - ICD: 3.2.1.9.2
-     *        - API: Contact Head
-     *        - Status: No known issues
-     *      tags:
-     *        - Head (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: id
-     *          in: path
-     *          description: Unique global contact id
-     *          required: true
-     *          type: integer
-     *          example: 1
-     *      responses:
-     *        200:
-     *          description: Status of the contact
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The status data of the contact
-     *        400:
-     *          description: Bad Request
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  message:
-     *                    type: string
-     *                    description: Error message
-     *        500:
-     *          description: Internal Server Error
-     */
-
-    router.head(
-      '/contact/:id',
-      Status.validation.validateParams('/api/v1/status/contact'),
-      Status.crud.extractCrud(),
-      (req, res, next) => {
-        this.getContact(req, res, () => {
-          res.end(); // End the response without sending the body.
-        });
-      }
-    );
-
     /**
      * @openapi
      *
@@ -281,62 +223,6 @@ export class Status extends BaseAPIRoute {
       Status.validation.validateParams('/api/v1/status/beam'),
       Status.crud.extractCrud(),
       (req, res, next) => this.getBeam(req, res, next)
-    );
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/contact/{contactId}/beam/{beamId}:
-     *    head:
-     *      summary: Head status for a specific beam
-     *      description: |
-     *        - ICD: 3.2.1.9.2
-     *        - API: Beam Status
-     *        - Status: No known issues
-     *      tags:
-     *        - Head (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: contactId,beamId
-     *          in: path
-     *          description: Contact ID,Beam ID
-     *          required: true
-     *          schema:
-     *            type: string
-     *      responses:
-     *        200:
-     *          description: Status of the beam
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The status data of the beam
-     *        400:
-     *          description: Bad Request
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  message:
-     *                    type: string
-     *                    description: Error message
-     *        500:
-     *          description: Internal Server Error
-     */
-    router.head(
-      '/contact/:contactId/beam/:beamId',
-      Status.validation.validateParams('/api/v1/status/beam'),
-      Status.crud.extractCrud(),
-      (req, res, next) => {
-        this.getBeam(req, res, () => {
-          res.end(); // End the response without sending the body.
-        });
-      }
     );
 
     /**
@@ -498,11 +384,6 @@ export class Status extends BaseAPIRoute {
      */
     router.get('/schedule', Status.crud.extractCrud(), (req, res, next) => this.getSchedule(req, res, next));
 
-    router.head('/system', Status.crud.extractCrud(), (req, res, next) => {
-      this.getSystem(req, res, () => {
-        res.end(); // End the response without sending the body.
-      });
-    });
     /**
      * @openapi
      *
@@ -538,39 +419,6 @@ export class Status extends BaseAPIRoute {
       (req, res, next) => this.getInterface(req, res, next)
     );
 
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/interface/{interface}:
-     *    head:
-     *      summary: Head Status for specific module
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: Interface Status
-     *        - Status: No known issues
-     *      tags:
-     *        - Head (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: module
-     *          in: path
-     *          description: Module name
-     *          required: true
-     *          type: string
-     *          enum:
-     *            - bpms
-     *            - bbufe
-     *            - satfe
-     *      responses:
-     *        200:
-     *          description: Status of module
-     */
-    router.head('/interface/:interface', Status.crud.extractCrud(), (req, res, next) => {
-      this.getInterface(req, res, () => {
-        res.end(); // End the response without sending the body.
-      });
-    });
     /**
      * @openapi
      *
@@ -700,7 +548,7 @@ export class Status extends BaseAPIRoute {
      */
 
     router.get('/webserver-version', Status.crud.extractCrud(), (req, res, next) => {
-      res.status(200).json({ 'bpms-webserver': environment.version.toString() });
+      res.status(httpStatus.OK).json({ 'bpms-webserver': environment.version.toString() });
     });
 
     /**
@@ -723,49 +571,6 @@ export class Status extends BaseAPIRoute {
      *          description: Status of Logfile
      */
     router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/handover:
-     *    head:
-     *      summary: Head status for the handover trigger
-     *      description: |
-     *        - ICD: 3.2.1.9.10
-     *        - API: Handover
-     *      tags:
-     *        - Head (v1)
-     *      produces:
-     *        - application/json
-     *      responses:
-     *        200:
-     *          description: Status of the handover trigger
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The status data of the handover trigger
-     *        400:
-     *          description: Bad Request
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  message:
-     *                    type: string
-     *                    description: Error message
-     *        500:
-     *          description: Internal Server Error
-     */
-    router.head('/handover', Status.crud.extractCrud(), (req, res, next) => {
-      this.getHandover(req, res, () => {
-        res.end(); // End the response without sending the body.
-      });
-    });
 
     return router;
   }
@@ -856,44 +661,39 @@ export class Status extends BaseAPIRoute {
   }
 
   private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const { ReasonPhrases } = require('http-status-codes');
     const method = Logger.methodName();
-    //const logDirectory = '/home/bpms/logs';
     const logDirectory = '/home/bpms/logs';
     const filename = req.params.filename;
     const filePath = path.join(logDirectory, filename);
 
     try {
-      // Security check: Prevent directory traversal attacks
       if (!filename || filename.includes('..')) {
         logger.error(`${method}: Invalid file request`);
-        res.status(400).json({ message: 'Invalid file request' });
+        res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid file request' });
         return; // ✅ Ensure the function returns void
       }
-
-      // Check if the file exists
       if (!fs.existsSync(filePath)) {
         logger.error(`${method}: File not found - ${filename}`);
-        res.status(404).json({ message: 'File not found' });
+        res.status(httpStatus.NOT_FOUND).json({ message: 'File not found' });
         return; // ✅ Ensure the function returns void
       }
-
-      // Log the download action
       logger.info(`${method}: Downloading file - ${filename}`);
 
-      // Send the file for download
       res.download(filePath, filename, (err) => {
         if (err) {
           logger.error(`${method}: Error sending file - ${err.message}`);
-          res.status(500).json({ message: 'Error downloading file', error: err.message });
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: 'Error downloading file', error: err.message });
         }
       });
 
       return; // ✅ Explicitly return void
     } catch (error) {
       logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
-      res
-        .status(500)
-        .json({ message: 'Internal Server Error', error: error instanceof Error ? error.message : 'Unknown error' });
+      res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+        message: ReasonPhrases.INTERNAL_SERVER_ERROR,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
       return; // ✅ Ensure the function does not return a Response object
     }
   }
@@ -902,15 +702,13 @@ export class Status extends BaseAPIRoute {
     const method = Logger.methodName();
 
     try {
-      // Extract contactId and beamId from the request parameters
       const { contactId, beamId } = req.params;
 
       const crud = {
         ...res.locals.crud,
-        data: { contactId, beamId }, // Include both IDs in the CRUD data
+        data: { contactId, beamId },
       } as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
-      // Assuming the operation uses both contactId and beamId
       const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data);
 
       BpmsManager.getInstance().handleResult(method, res, result);
@@ -1007,29 +805,32 @@ export class Status extends BaseAPIRoute {
     const logDirectory = '/home/bpms/logs';
 
     try {
-      // Check if the log directory exists
       if (!fs.existsSync(logDirectory)) {
         logger.error(`${method}: Log directory not found`);
-        return res.status(404).json({ message: 'Log directory not found' });
+        return res.status(httpStatus.NOT_FOUND).json({ message: 'Log directory not found' });
       }
-
-      // Read the log directory
       fs.readdir(logDirectory, (err, files) => {
         if (err) {
           logger.error(`${method}: Error reading log directory - ${err.message}`);
-          return res.status(500).json({ message: 'Error reading log directory', error: err.message });
+          return res
+            .status(httpStatus.INTERNAL_SERVER_ERROR)
+            .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: err.message });
         }
 
         logger.info(`${method}: Successfully retrieved log files`);
-        return res.status(200).json({ logFiles: files });
+        return res.status(httpStatus.OK).json({ logFiles: files });
       });
     } catch (error) {
       if (error instanceof Error) {
         logger.error(`${method}: Unexpected error - ${error.message}`);
-        return res.status(500).json({ message: 'Internal Server Error', error: error.message });
+        return res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: error.message });
       } else {
         logger.error(`${method}: Unknown error`);
-        return res.status(500).json({ message: 'Internal Server Error', error: 'Unknown error occurred' });
+        return res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: 'Unknown error occurred' });
       }
     }
   }
@@ -1136,7 +937,7 @@ export class Status extends BaseAPIRoute {
         },
       };
 
-      res.status(200).json(response);
+      res.status(httpStatus.OK).json(response);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }

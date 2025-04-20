@@ -98,8 +98,6 @@ export abstract class BaseManager {
           return;
       }
     }
-
-    // Default handling
     res.status(statusCode).json(error);
   }
 
