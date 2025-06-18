@@ -123,6 +123,58 @@ export class Status extends BaseAPIRoute {
     /**
      * @openapi
      *
+     *  /api/v1/status/fullcontact/{id}:
+     *    get:
+     *      summary: Get Status for a contact descriptor
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Contact descriptor Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Unique global contact id
+     *          required: true
+     *          type: integer
+     *          example: 1
+     *      responses:
+     *        200:
+     *          description: Status of the contact descriptor
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the contact descriptor
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.get(
+      '/fullcontact/:id',
+      Status.validation.validateParams('/api/v1/status/contact'),
+      Status.crud.extractCrud(),
+      (req, res, next) => this.getContactDesc(req, res, next)
+    );
+
+    /**
+     * @openapi
+     *
      *  /api/v1/status/contact/{id}:
      *    get:
      *      summary: Get Status for a contact
@@ -639,6 +691,22 @@ export class Status extends BaseAPIRoute {
 
       logger.info(method, 'Result %s', JSON.stringify(result));
       res.json({ success, data: result });
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+  //getContactDesc
+  private async getContactDesc(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = Logger.methodName();
+
+    try {
+      const crud = {
+        ...res.locals.crud,
+        data: { id: req.params.id },
+      } as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
+      BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
