@@ -361,7 +361,7 @@ export class Status extends BaseAPIRoute {
     /**
      * @openapi
      *
-     *  /api/v1/status/fullgateway/{id}:
+     *  /api/v1/status/gateway/{id}:
      *    get:
      *      summary: Get Status for a getway descriptor
      *      description: |
