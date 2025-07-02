@@ -594,19 +594,6 @@ export class Config extends BaseAPIRoute {
      *        required: true
      *        content:
      *          application/json:
-     *            schema:
-     *              type: object
-     *              properties:
-     *                SettingCellPciId:
-     *                  type: integer
-     *                  description: SettingCellPciId
-     *                RisingCellPciId:
-     *                  type: integer
-     *                  description: RisingCellPciId
-     *
-     *              required:
-     *                - SettingCellPciId
-     *                - RisingCellPciId
      *      responses:
      *        200:
      *          description: Successfully deleted gateway

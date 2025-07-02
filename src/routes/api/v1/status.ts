@@ -355,7 +355,60 @@ export class Status extends BaseAPIRoute {
      *        500:
      *          description: Internal Server Error
      */
+
     router.get('/tle', Status.crud.extractCrud(), (req, res, next) => this.getTle(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/fullgateway/{id}:
+     *    get:
+     *      summary: Get Status for a getway descriptor
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Gateway descriptor Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Unique global gateway id
+     *          required: true
+     *          type: integer
+     *          example: 1
+     *      responses:
+     *        200:
+     *          description: Status of the gateway descriptor
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the gateway descriptor
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.get(
+      '/gateway/:id',
+      Status.validation.validateParams('/api/v1/status/gateway'),
+      Status.crud.extractCrud(),
+      (req, res, next) => this.getGatewayDesc(req, res, next)
+    );
 
     /**
      * @openapi
@@ -792,6 +845,23 @@ export class Status extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async getGatewayDesc(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = Logger.methodName();
+
+    try {
+      const id = decodeURIComponent(req.params.id);
+      const crud = {
+        ...res.locals.crud,
+        data: { id, ...req.body },
+      } as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);
