@@ -448,7 +448,7 @@ export class Config extends BaseAPIRoute {
      * @openapi
      *
      *  /api/v1/config/operational:
-     *    update:
+     *    put:
      *      summary: Update a operational configuration
      *      description: |
      *        - ICD: 3.2.1.9.9
