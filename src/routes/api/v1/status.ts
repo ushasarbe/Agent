@@ -413,45 +413,6 @@ export class Status extends BaseAPIRoute {
     /**
      * @openapi
      *
-     *  /api/v1/status/system:
-     *    head:
-     *      summary: Head status for the entire system
-     *      description: |
-     *        - ICD: 3.2.1.9.7
-     *        - API: System Status
-     *        - Status: No known issues
-     *      tags:
-     *        - Head (v1)
-     *      produces:
-     *        - application/json
-     *      responses:
-     *        200:
-     *          description: Status of the system
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The status data of the system
-     *        400:
-     *          description: Bad Request
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  message:
-     *                    type: string
-     *                    description: Error message
-     *        500:
-     *          description: Internal Server Error
-     */
-
-    /**
-     * @openapi
-     *
      *  /api/v1/status/schedule:
      *    get:
      *      summary: Get status for the entire schedule
