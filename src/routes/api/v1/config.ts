@@ -211,91 +211,6 @@ export class Config extends BaseAPIRoute {
       // Call the actual handler function
       this.postGatewayStation(req, res, next);
     });
-    /**
-     * @openapi
-     *
-     *  /api/v1/config/system:
-     *    post:
-     *      summary: Create a new system configuration
-     *      description: |
-     *        - ICD: 3.2.1.9.6
-     *        - API: System Config
-     *        - Status: No known issues
-     *      tags:
-     *        - Create (v1)
-     *      requestBody:
-     *        description: system data to be created
-     *        required: true
-     *        content:
-     *          application/json:
-     *            schema:
-     *              type: object
-     *              properties:
-     *                NtpServerIp:
-     *                  type: string
-     *                  description: NtpServerIp
-     *                SocIp:
-     *                  type: string
-     *                  description: SocIp
-     *              required:
-     *                - NtpServerIp
-     *                - SocIp
-     *      responses:
-     *        200:
-     *          description: Successfully created system
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The created system data
-     */
-    router.post('/system', Config.crud.extractCrud(), (req, res, next) => this.postsystemConfig(req, res, next));
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/config/operational:
-     *    post:
-     *      summary: Create a new operational configuration
-     *      description: |
-     *        - ICD: 3.2.1.9.8
-     *        - API: Operational Config
-     *        - Status: No known issues
-     *      tags:
-     *        - Create (v1)
-     *      requestBody:
-     *        description: operational data to be created
-     *        required: true
-     *        content:
-     *          application/json:
-     *            schema:
-     *              type: object
-     *              properties:
-     *                BpmsSchedulerEnable:
-     *                  type: integer
-     *                  description: BpmsSchedulerEnable
-     *                ClearBpmsScheduler:
-     *                  type: integer
-     *                  description: ClearBpmsScheduler
-     *              required:
-     *                - BpmsSchedulerEnable
-     *                - ClearBpmsScheduler
-     *      responses:
-     *        200:
-     *          description: Successfully created operational
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The created operational data
-     */
-    router.post('/operational', Config.crud.extractCrud(), (req, res, next) => this.postOperational(req, res, next));
 
     /**
      * @openapi
@@ -532,6 +447,40 @@ export class Config extends BaseAPIRoute {
     /**
      * @openapi
      *
+     *  /api/v1/config/operational:
+     *    put:
+     *      summary: Update a operational configuration
+     *      description: |
+     *        - ICD: 3.2.1.9.9
+     *        - API: Operational Config
+     *        - Status: No known issues
+     *      tags:
+     *        - Update (v1)
+     *      requestBody:
+     *        description: config data to be updated
+     *        required: true
+     *        content:
+     *          application/json:
+     *            schema:
+     *              type: object
+     *
+     *      responses:
+     *        200:
+     *          description: Successfully updated operational config
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The updated operational data
+     */
+    router.put('/operational', Config.crud.extractCrud(), (req, res, next) => this.updateOperational(req, res, next));
+
+    /**
+     * @openapi
+     *
      *  /api/v1/config/contact/{id}:
      *    delete:
      *      summary: Delete a contact configuration
@@ -571,6 +520,7 @@ export class Config extends BaseAPIRoute {
      *                    type: object
      *                    description: The deleted contact data
      */
+
     router.delete(
       '/contact/:id',
       Config.validation.validateParams('/api/v1/config/contact'),
@@ -644,19 +594,6 @@ export class Config extends BaseAPIRoute {
      *        required: true
      *        content:
      *          application/json:
-     *            schema:
-     *              type: object
-     *              properties:
-     *                SettingCellPciId:
-     *                  type: integer
-     *                  description: SettingCellPciId
-     *                RisingCellPciId:
-     *                  type: integer
-     *                  description: RisingCellPciId
-     *
-     *              required:
-     *                - SettingCellPciId
-     *                - RisingCellPciId
      *      responses:
      *        200:
      *          description: Successfully deleted gateway
@@ -753,34 +690,6 @@ export class Config extends BaseAPIRoute {
     }
   }
 
-  private async postsystemConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-
-    try {
-      const postData = req.body;
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async postOperational(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-
-    try {
-      const postData = req.body;
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
   private async postHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
@@ -852,6 +761,22 @@ export class Config extends BaseAPIRoute {
   }
 
   private async updateSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+
+    try {
+      const putData = req.body;
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
+
+      logger.info(method, 'Result %s', JSON.stringify(result));
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async updateOperational(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
 
     try {

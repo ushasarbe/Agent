@@ -123,6 +123,58 @@ export class Status extends BaseAPIRoute {
     /**
      * @openapi
      *
+     *  /api/v1/status/fullcontact/{id}:
+     *    get:
+     *      summary: Get Status for a contact descriptor
+     *      description: |
+     *        - ICD: 3.2.1.9.2
+     *        - API: Contact descriptor Status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Unique global contact id
+     *          required: true
+     *          type: integer
+     *          example: 1
+     *      responses:
+     *        200:
+     *          description: Status of the contact descriptor
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  data:
+     *                    type: object
+     *                    description: The status data of the contact descriptor
+     *        400:
+     *          description: Bad Request
+     *          content:
+     *            application/json:
+     *              schema:
+     *                type: object
+     *                properties:
+     *                  message:
+     *                    type: string
+     *                    description: Error message
+     *        500:
+     *          description: Internal Server Error
+     */
+    router.get(
+      '/fullcontact/:id',
+      Status.validation.validateParams('/api/v1/status/contact'),
+      Status.crud.extractCrud(),
+      (req, res, next) => this.getContactDesc(req, res, next)
+    );
+
+    /**
+     * @openapi
+     *
      *  /api/v1/status/contact/{id}:
      *    get:
      *      summary: Get Status for a contact
@@ -303,25 +355,33 @@ export class Status extends BaseAPIRoute {
      *        500:
      *          description: Internal Server Error
      */
+
     router.get('/tle', Status.crud.extractCrud(), (req, res, next) => this.getTle(req, res, next));
 
     /**
      * @openapi
      *
-     *  /api/v1/status/system:
-     *    head:
-     *      summary: Head status for the entire system
+     *  /api/v1/status/gateway/{id}:
+     *    get:
+     *      summary: Get Status for a getway descriptor
      *      description: |
-     *        - ICD: 3.2.1.9.7
-     *        - API: System Status
+     *        - ICD: 3.2.1.9.2
+     *        - API: Gateway descriptor Status
      *        - Status: No known issues
      *      tags:
-     *        - Head (v1)
+     *        - Status (v1)
      *      produces:
      *        - application/json
+     *      parameters:
+     *        - name: id
+     *          in: path
+     *          description: Unique global gateway id
+     *          required: true
+     *          type: integer
+     *          example: 1
      *      responses:
      *        200:
-     *          description: Status of the system
+     *          description: Status of the gateway descriptor
      *          content:
      *            application/json:
      *              schema:
@@ -329,7 +389,7 @@ export class Status extends BaseAPIRoute {
      *                properties:
      *                  data:
      *                    type: object
-     *                    description: The status data of the system
+     *                    description: The status data of the gateway descriptor
      *        400:
      *          description: Bad Request
      *          content:
@@ -343,6 +403,12 @@ export class Status extends BaseAPIRoute {
      *        500:
      *          description: Internal Server Error
      */
+    router.get(
+      '/gateway/:id',
+      Status.validation.validateParams('/api/v1/status/gateway'),
+      Status.crud.extractCrud(),
+      (req, res, next) => this.getGatewayDesc(req, res, next)
+    );
 
     /**
      * @openapi
@@ -643,6 +709,22 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
+  //getContactDesc
+  private async getContactDesc(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = Logger.methodName();
+
+    try {
+      const crud = {
+        ...res.locals.crud,
+        data: { id: req.params.id },
+      } as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
 
   private async getContact(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
@@ -724,6 +806,23 @@ export class Status extends BaseAPIRoute {
       const crud = res.locals.crud as CrudData;
       logger.info('value of crud', JSON.stringify(crud));
       const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async getGatewayDesc(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const method = Logger.methodName();
+
+    try {
+      const id = decodeURIComponent(req.params.id);
+      const crud = {
+        ...res.locals.crud,
+        data: { id, ...req.body },
+      } as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
       BpmsManager.getInstance().handleResult(method, res, result);
     } catch (error) {
       this.defaultError(logger, method, res, error);

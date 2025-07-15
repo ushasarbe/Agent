@@ -1,0 +1,12 @@
+{
+  "$id": "/api/v1/status/gateway",
+  "$schema": "https://json-schema.org/draft/2019-09/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "/definitions/gateway-id"
+    }
+  },
+  "required": [ "id" ]
+}
