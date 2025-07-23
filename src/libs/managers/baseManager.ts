@@ -24,6 +24,10 @@ export enum ErrorCode {
   NotImplemented,
 }
 
+export enum ErrorCode {
+  BpmsGenericError = 1000,
+}
+
 export abstract class BaseManager {
   static readonly name: string = 'unknown';
   readonly server: Endpoint;
@@ -120,6 +124,28 @@ export abstract class BaseManager {
       return JSON.parse(response);
     } catch {
       return { error: 'zmq-invalid-json', data: response };
+    }
+  }
+
+  public handleResponseError(method: string, res: Response, error: any) {
+    logger.error(method, error.error_message || error.message || error);
+
+    if (error.hasOwnProperty('error_code')) {
+      switch (error.error_code) {
+        case ErrorCode.BpmsGenericError:
+          res.status(httpStatus.BAD_REQUEST).json(error);
+          return;
+      }
+    }
+    return this.responseJsonError(logger, method, res, error);
+  }
+
+  public handleResult(method: string, res: Response, result: any) {
+    if (result && typeof result === 'object' && 'error_code' in result) {
+      this.handleResponseError(method, res, result);
+    } else {
+      logger.debug(method, 'Result %s', JSON.stringify(result));
+      res.json(result);
     }
   }
 }

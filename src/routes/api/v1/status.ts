@@ -638,6 +638,111 @@ export class Status extends BaseAPIRoute {
      */
     router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
 
+        /**
+     * @openapi
+     *
+     *  /api/v1/status/mcstat:
+     *    get:
+     *      summary: Get Status for M&C lock status
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: M&C lock status
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of M&C lock status
+     */
+      router.get('/mcstat', Status.crud.extractCrud(), (req, res, next) => this.getMcstat(req, res, next));
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/satfeconfig:
+     *    get:
+     *      summary: Get configuration for satfe
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: configuration for satfe
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of satfe configuration
+     */
+      router.get('/satfeconfig', Status.crud.extractCrud(), (req, res, next) => this.getSatfeConfig(req, res, next));
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/bbufeconfig:
+     *    get:
+     *      summary: Get configuration for bbufe
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: configuration for bbufe
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of bbufe configuration
+     */
+      router.get('/bbufeconfig', Status.crud.extractCrud(), (req, res, next) => this.getBbufeConfig(req, res, next));
+
+    /**
+     * @openapi
+     *
+     *  /api/v1/status/bpmsconfig:
+     *    get:
+     *      summary: Get configuration for bpms
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: configuration for bpms
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of bpms configuration
+     */
+      router.get('/bpmsconfig', Status.crud.extractCrud(), (req, res, next) => this.getBpmsConfig(req, res, next));
+
+      /**
+     * @openapi
+     *
+     *  /api/v1/status/ltemode:
+     *    get:
+     *      summary: Get ltemode configuration in BPMS
+     *      description: |
+     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
+     *        - API: ltemode configuration in BPMS
+     *        - Status: No known issues
+     *      tags:
+     *        - Status (v1)
+     *      produces:
+     *        - application/json
+     *
+     *      responses:
+     *        200:
+     *          description: Status of ltemode configuration
+     */
+      router.get('/ltemode', Status.crud.extractCrud(), (req, res, next) => this.getLteModeConfig(req, res, next));
+
     return router;
   }
 
@@ -1041,4 +1146,77 @@ export class Status extends BaseAPIRoute {
       this.defaultError(logger, method, res, error);
     }
   }
+
+  private async getMcstat(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    
+    try {
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await SatFeManager.getInstance().requestStatusOperation(crud.operation);
+
+      SatFeManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async getSatfeConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    
+    try {
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await SatFeManager.getInstance().requestStatusOperation(crud.operation);
+
+      SatFeManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async getBbufeConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    
+    try {
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BbuFeManager.getInstance().requestStatusOperation(crud.operation);
+
+      BbuFeManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+
+  private async getBpmsConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    
+    try {
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
+  private async getLteModeConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    
+    try {
+      const crud = res.locals.crud as CrudData;
+      logger.info('value of crud', JSON.stringify(crud));
+      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
+
+      BpmsManager.getInstance().handleResult(method, res, result);
+    } catch (error) {
+      this.defaultError(logger, method, res, error);
+    }
+  }
+
 }
+  
