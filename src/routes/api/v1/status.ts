@@ -1,17 +1,12 @@
 import { NextFunction, Request, Response, Router } from 'express';
-//import httpStatus from 'http-status-codes';
 import httpStatus, { ReasonPhrases } from 'http-status-codes';
-
 import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
-import { SatFeManager } from '#libs/managers/satFeManager';
-import { BbuFeManager } from '#libs/managers/bbuFeManager';
-import { BpmsManager } from '#libs/managers/bpmsManager';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 import path from 'path';
 import fs from 'fs';
 import { environment } from '#utils/environment';
-import os from 'os';
+import axios from 'axios';
 
 /**
  * @openapi
@@ -39,86 +34,6 @@ export class Status extends BaseAPIRoute {
    * @static
    */
   public use(router: Router): Router {
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/module/{module}:
-     *    get:
-     *      summary: Get Status for specific module
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *      parameters:
-     *        - name: module
-     *          in: path
-     *          description: Module name
-     *          required: true
-     *          schema:
-     *            $ref: /definitions/module-name
-     *      responses:
-     *        200:
-     *          description: Status of module
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The status data of the module
-     *        400:
-     *          description: Bad Request - Unknown module provided
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  message:
-     *                    type: string
-     *                    description: Error message
-     *                  module:
-     *                    type: string
-     *                    description: Provided module name
-     *        408:
-     *          description: Timeout communicating with ZeroMQ
-     *        500:
-     *          description: Internal Server Error
-     */
-    router.get('/module/:module', Status.validation.validateParams('/api/v1/status/module'), (req, res, next) =>
-      this.getModule(req, res, next)
-    );
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/modules:
-     *    get:
-     *      summary: Get status for all modules
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *      responses:
-     *        200:
-     *          description: Status of all modules
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  success:
-     *                    type: boolean
-     *                    description: Indicates if all module status requests were successful
-     *                  data:
-     *                    type: array
-     *                    items:
-     *                      type: object
-     *                      description: The status data of each module or error message if failed
-     *        500:
-     *          description: Internal Server Error
-     */
-    router.get('/module', (req, res, next) => this.getModules(req, res, next));
 
     /**
      * @openapi
@@ -617,235 +532,79 @@ export class Status extends BaseAPIRoute {
       res.status(httpStatus.OK).json({ 'bpms-webserver': environment.version.toString() });
     });
 
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/version:
-     *    get:
-     *      summary: Get Status for version of bpms-manager, satfe,bbufe,fpga,petalinux and webserver
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: all apps version Status
-     *        - Status: No known issues
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *
-     *      responses:
-     *        200:
-     *          description: Status of Logfile
-     */
-    router.get('/version', Status.crud.extractCrud(), (req, res, next) => this.getVersion(req, res, next));
-
-        /**
-     * @openapi
-     *
-     *  /api/v1/status/mcstat:
-     *    get:
-     *      summary: Get Status for M&C lock status
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: M&C lock status
-     *        - Status: No known issues
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *
-     *      responses:
-     *        200:
-     *          description: Status of M&C lock status
-     */
-      router.get('/mcstat', Status.crud.extractCrud(), (req, res, next) => this.getMcstat(req, res, next));
-
-      /**
-     * @openapi
-     *
-     *  /api/v1/status/satfeconfig:
-     *    get:
-     *      summary: Get configuration for satfe
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: configuration for satfe
-     *        - Status: No known issues
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *
-     *      responses:
-     *        200:
-     *          description: Status of satfe configuration
-     */
-      router.get('/satfeconfig', Status.crud.extractCrud(), (req, res, next) => this.getSatfeConfig(req, res, next));
-
-      /**
-     * @openapi
-     *
-     *  /api/v1/status/bbufeconfig:
-     *    get:
-     *      summary: Get configuration for bbufe
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: configuration for bbufe
-     *        - Status: No known issues
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *
-     *      responses:
-     *        200:
-     *          description: Status of bbufe configuration
-     */
-      router.get('/bbufeconfig', Status.crud.extractCrud(), (req, res, next) => this.getBbufeConfig(req, res, next));
-
-    /**
-     * @openapi
-     *
-     *  /api/v1/status/bpmsconfig:
-     *    get:
-     *      summary: Get configuration for bpms
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: configuration for bpms
-     *        - Status: No known issues
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *
-     *      responses:
-     *        200:
-     *          description: Status of bpms configuration
-     */
-      router.get('/bpmsconfig', Status.crud.extractCrud(), (req, res, next) => this.getBpmsConfig(req, res, next));
-
-      /**
-     * @openapi
-     *
-     *  /api/v1/status/ltemode:
-     *    get:
-     *      summary: Get ltemode configuration in BPMS
-     *      description: |
-     *        - ICD: 3.2.1.9.7.1/3.2.1.9.7.2
-     *        - API: ltemode configuration in BPMS
-     *        - Status: No known issues
-     *      tags:
-     *        - Status (v1)
-     *      produces:
-     *        - application/json
-     *
-     *      responses:
-     *        200:
-     *          description: Status of ltemode configuration
-     */
-      router.get('/ltemode', Status.crud.extractCrud(), (req, res, next) => this.getLteModeConfig(req, res, next));
-
     return router;
   }
 
-  private async getModule(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = Logger.methodName();
-
-    try {
-      const module = req.params.module as string;
-      let result;
-
-      switch (module) {
-        case SatFeManager.name:
-          result = await SatFeManager.getInstance().requestStatus();
-          break;
-
-        case BbuFeManager.name:
-          result = await BbuFeManager.getInstance().requestStatus();
-          break;
-
-        case BpmsManager.name:
-          result = await BpmsManager.getInstance().requestStatus();
-          break;
-
-        default:
-          res.status(httpStatus.BAD_REQUEST).json({ message: 'Unknown module provided', module });
-          return;
-      }
-
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      res.json({ data: result });
-    } catch (error: any) {
+    private buildFullUrl(req: Request): string {
+      const baseTarget = 'http://172.16.91.10:3000';
+      const path = `${req.baseUrl}${req.url}`.replace(/\/{2,}/g, '/');
+      return `${baseTarget}${path}`;
+    }
+  
+    
+    private handleExternalResponse(method: string, res: Response, result: any): void {
+      logger.info(method, 'Response received from external server: %s', JSON.stringify(result));
+      //BpmsManager.getInstance().handleResult(method, res, result);
+    }
+    
+    private handleExternalError(method: string, res: Response, error: any): void {
+      const status = error.response?.status;
+      const result = error.response?.data || { error: 'Unknown error from external server.' };
+    
+      logger.error(method, 'Error status: %s', status || 'No status');
+      logger.error(method, 'Error body: %s', JSON.stringify(result));
+    
+      //BpmsManager.getInstance().handleResult(method, res, result);
       this.defaultError(logger, method, res, error);
     }
-  }
 
-  private async getModules(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = Logger.methodName();
-
-    try {
-      let success = true;
-
-      // Define an array of asynchronous functions to call getStatus for each module
-      const asyncFunctions = [
-        SatFeManager.getInstance()
-          .requestStatus()
-          .catch((error) => {
-            success = false;
-            return { message: `${SatFeManager.name} ${error.message}` };
-          }),
-        BbuFeManager.getInstance()
-          .requestStatus()
-          .catch((error) => {
-            success = false;
-            return { message: `${BbuFeManager.name} ${error.message}` };
-          }),
-        BpmsManager.getInstance()
-          .requestStatus()
-          .catch((error) => {
-            success = false;
-            return { message: `${BpmsManager.name} ${error.message}` };
-          }),
-      ];
-
-      const result = await Promise.all(asyncFunctions);
-
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      res.json({ success, data: result });
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+    private async forwardGetRequest(url: string): Promise<any> {
+      return axios.get(url, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
     }
-  }
-  //getContactDesc
+    
+
   private async getContactDesc(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
-
+  
     try {
-      const crud = {
-        ...res.locals.crud,
-        data: { id: req.params.id },
-      } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      const crud = res.locals.crud as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
-
+  
   private async getContact(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
-
+  
     try {
-      const crud = {
-        ...res.locals.crud,
-        data: { id: req.params.id },
-      } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      const crud = res.locals.crud as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+  
 
   private async getLogsDownload(req: Request, res: Response, next: NextFunction): Promise<void> {
     const { ReasonPhrases } = require('http-status-codes');
@@ -887,78 +646,101 @@ export class Status extends BaseAPIRoute {
 
   private async getBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
-
+  
     try {
-      const { contactId, beamId } = req.params;
-
-      const crud = {
-        ...res.locals.crud,
-        data: { contactId, beamId },
-      } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data);
-
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      const crud = res.locals.crud as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req); 
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
 
   private async getTle(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
-
+  
   private async getGatewayDesc(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
-
+  
     try {
       const id = decodeURIComponent(req.params.id);
       const crud = {
         ...res.locals.crud,
         data: { id, ...req.body },
       } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperationId(crud.operation, crud.data.id);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+  
 
   private async getSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+      
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
-
+  
   private async getSchedule(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+  
 
   private async getInterface(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
@@ -981,10 +763,9 @@ export class Status extends BaseAPIRoute {
           return;
       }
 
-      const result = await BpmsManager.getInstance().requestStatusOperation(operation);
       logger.info('value of operation', JSON.stringify(operation));
 
-      BpmsManager.getInstance().handleResult(method, res, result);
+
     } catch (error) {
       this.defaultError(logger, method, res, error);
     }
@@ -992,17 +773,22 @@ export class Status extends BaseAPIRoute {
 
   private async getHandover(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding GET to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardGetRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+  
 
   private async getLogFiles(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
@@ -1036,185 +822,6 @@ export class Status extends BaseAPIRoute {
           .status(httpStatus.INTERNAL_SERVER_ERROR)
           .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR, error: 'Unknown error occurred' });
       }
-    }
-  }
-
-  private async readVersionFromFile(filename: string): Promise<string | null> {
-    if (fs.existsSync(filename)) {
-      return new Promise((resolve, reject) => {
-        return fs.readFile(filename, 'utf-8', (err, data) => {
-          if (err) {
-            logger.error(`Cannot open ${filename}`);
-            reject('error');
-          }
-
-          if (data.trim().length > 0) {
-            resolve(data.trim());
-          }
-
-          reject('missing');
-        });
-      });
-    }
-
-    return null;
-  }
-
-  private async getLinuxVersion(): Promise<string> {
-    let version;
-
-    version = await this.readVersionFromFile('/etc/petalinux/version');
-    if (version) return version;
-
-    if (fs.existsSync('/etc/os-release')) return os.release();
-
-    return 'unknown';
-  }
-
-  /**
-   * Reads the fpga version
-   */
-  private async getFpgaVersion(): Promise<string> {
-    const fpgaInfo = '/sys/kernel/fpga_info';
-    if (fs.existsSync(fpgaInfo)) {
-      return new Promise((resolve, reject) => {
-        return fs.readFile(fpgaInfo, 'utf-8', (err, data) => {
-          if (err) {
-            logger.error(`Cannot open ${fpgaInfo}`);
-            reject('error');
-          }
-
-          const lines = data.split('\n');
-          for (const line of lines) {
-            const [key, value] = line.split(':');
-            if (key.trim() === 'Build version') {
-              logger.info(`fpga version found: ${value.trim()}`);
-              resolve(value.trim());
-              return;
-            }
-          }
-
-          reject('missing');
-        });
-      });
-    }
-
-    return 'unknown';
-  }
-
-  private async getReleaseVersion(): Promise<string> {
-    let version;
-
-    version = await this.readVersionFromFile('/opt/ast/config/bpms_version');
-    if (version) return version;
-
-    if (fs.existsSync('/etc/os-release')) return os.release();
-
-    return 'unknown';
-  }
-
-  private async getVersion(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-
-    try {
-      const crud = res.locals.crud as CrudData;
-      const response = {
-        board: environment.boardName,
-        serial: environment.serialNumber,
-        uptime: os.uptime().toFixed(0),
-        last_reboot: new Date(Date.now() - 1000 * os.uptime()).toISOString(),
-        run_time: process.uptime().toFixed(0),
-        release: await this.getReleaseVersion(),
-        linux: await this.getLinuxVersion(),
-        fpga: await this.getFpgaVersion(),
-        versions: {
-          //TODO :- implement version extract for CLI
-          // 'bpms-cli': {
-          //   version: 'TODO',
-          // },
-          'bpms-webserver': {
-            version: environment.version.toString(),
-          },
-          'bpms-manager': (await BpmsManager.getInstance().requestStatusOperation(crud.operation)) || 'unknown',
-          'bbufe-manager': (await BbuFeManager.getInstance().requestStatusOperation(crud.operation)) || 'unknown',
-          'satfe-manager': (await SatFeManager.getInstance().requestStatusOperation(crud.operation)) || 'unknown',
-        },
-      };
-
-      res.status(httpStatus.OK).json(response);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async getMcstat(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-    
-    try {
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await SatFeManager.getInstance().requestStatusOperation(crud.operation);
-
-      SatFeManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async getSatfeConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-    
-    try {
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await SatFeManager.getInstance().requestStatusOperation(crud.operation);
-
-      SatFeManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async getBbufeConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-    
-    try {
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BbuFeManager.getInstance().requestStatusOperation(crud.operation);
-
-      BbuFeManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-
-  private async getBpmsConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-    
-    try {
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-
-  private async getLteModeConfig(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-    
-    try {
-      const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestStatusOperation(crud.operation);
-
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
     }
   }
 

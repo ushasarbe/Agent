@@ -1,0 +1,46 @@
+{
+  "$id": "/runtime/agent-config",
+  "$schema": "https://json-schema.org/draft/2019-09/schema#",
+  "$async": true,
+  "type": "object",
+  "properties": {
+    "agent": {
+      "type": "object",
+      "properties": {
+        "ip": {
+          "type": "string",
+          "format": "ipv4",
+          "minLength": 7
+        }
+      },
+      "required": ["ip"]
+    },
+    "gateway_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregators_ip_mac": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "minLength": 7
+          },
+          "mac": {
+            "type": "string",
+            "pattern": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
+          }
+        },
+        "required": ["id", "ip", "mac"]
+      }
+    }
+  },
+  "required": ["agent", "gateway_id", "aggregators_ip_mac"]
+}

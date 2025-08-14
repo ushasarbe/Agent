@@ -5,14 +5,18 @@ import path from 'path';
 import { SemVer } from 'semver';
 
 import { Configuration } from '#templates/configuration';
+import { Aggregators } from '#templates/configuration';
+
 
 let configData;
+let agentConfigData;
 const defaultPath = '/opt/ast/config';
 const defaultLog = path.join('/home/bpms/logs', 'bpms-webserver.log');
 
 class Environment {
   public readonly env: string;
   public readonly configFile: string;
+  public readonly agentConfigFile: string;
 
   public readonly development: boolean;
   public readonly production: boolean;
@@ -36,6 +40,7 @@ class Environment {
     this.env = process.env.NODE_ENV || 'development';
     const configPath = process.env.CONFIGDIR || defaultPath;
     this.configFile = path.join(configPath, process.env.CONFIGFILE || 'bpms-webserver.json');
+    this.agentConfigFile = path.join(configPath, process.env.CONFIGFILE || 'agent-config.json');
 
     this.development = this.env === 'development';
     this.production = this.env === 'production';
@@ -62,11 +67,28 @@ class Environment {
     return configData || {};
   }
 
+
+  public get agentConfig(): Aggregators {
+    return agentConfigData || {};
+  }
+
   public async validateConfig(): Promise<{ valid: boolean; validate: string; errors?: any }> {
     const validate = '/runtime/config';
 
     try {
       configData = await ajv.validate(`${validate}`, this.resolveConfig());
+      return { valid: true, validate };
+    } catch (errors) {
+      return { valid: false, validate, errors };
+    }
+  }
+
+  public async validateAgentConfig(): Promise<{ valid: boolean; validate: string; errors?: any }> {
+    const validate = '/runtime/agent-config';
+
+    try {
+      //agentConfigData = await ajv.validate(`${validate}`, this.resolveAgentConfig());
+      agentConfigData = this.resolveAgentConfig();
       return { valid: true, validate };
     } catch (errors) {
       return { valid: false, validate, errors };
@@ -87,6 +109,14 @@ class Environment {
     if (typeof configEnv === 'object') return configEnv;
     else if (configEnv) return JSON.parse(configEnv);
     else return fs.readJsonSync(this.configFile);
+  }
+
+  private resolveAgentConfig(): Aggregators {
+    const configEnv = process.env.EXPRESS_CONFIG;
+
+    if (typeof configEnv === 'object') return configEnv;
+    else if (configEnv) return JSON.parse(configEnv);
+    else return fs.readJsonSync(this.agentConfigFile);
   }
 
   private loadVersion(): SemVer {

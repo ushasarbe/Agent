@@ -36,6 +36,19 @@ class WWW {
       process.exit(1);
     }
 
+    const res = await environment.validateAgentConfig();
+    if (res.valid) {
+      logger.info(method, '(%s) Valid', res.validate);
+    } else {
+      if (res.errors.errors) {
+        logger.error(method, '(%s) %s', res.validate, ajv.errorsText(res.errors.errors));
+      } else {
+        logger.error(method, '(%s) %s', res.validate, res.errors.message);
+      }
+      process.exit(1);
+    }
+
+
     return new WWW(environment.development);
   }
 

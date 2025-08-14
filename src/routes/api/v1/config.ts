@@ -1,12 +1,11 @@
+import axios from 'axios';
 import { NextFunction, Request, Response, Router } from 'express';
 import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
-import { BpmsManager } from '#libs/managers/bpmsManager';
+import { config } from '#utils/config';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
 import httpStatus, { ReasonPhrases } from 'http-status-codes';
-
 import path from 'path';
-
 import fs from 'fs';
 
 /**
@@ -646,201 +645,335 @@ export class Config extends BaseAPIRoute {
     return router;
   }
 
+  private async forwardDeleteRequest(url: string): Promise<any> {
+    return axios.delete(url, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+  
+
+  private async forwardPutRequest(url: string, data: any): Promise<any> {
+    return axios.put(url, data, {
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+  }  
+  
+  private async forwardRequest(url: string, data: any): Promise<any> {
+    return axios.post(url, data, {
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+  }
+
+  private buildFullUrl(req: Request, ip?: string): string {
+    const finalIp = ip && ip.trim() !== "" ? ip : "172.16.91.10"; // fallback
+    const baseTarget = `http://${finalIp}:3000`;
+    const path = `${req.baseUrl}${req.url}`.replace(/\/{2,}/g, "/");
+    return `${baseTarget}${path}`;
+  }
+  
+  private handleExternalResponse(method: string, res: Response, result: any): void {
+    logger.info(method, 'Response received from external server: %s', JSON.stringify(result));
+    //BpmsManager.getInstance().handleResult(method, res, result);
+  }
+  
+  private handleExternalError(method: string, res: Response, error: any): void {
+    const status = error.response?.status;
+    const result = error.response?.data || { error: 'Unknown error from external server.' };
+  
+    logger.error(method, 'Error status: %s', status || 'No status');
+    logger.error(method, 'Error body: %s', JSON.stringify(result));
+  
+    //BpmsManager.getInstance().handleResult(method, res, result);
+    this.defaultError(logger, method, res, error);
+  }
+
   private async postTle(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const postData = req.body;
-      logger.debug('value of tle data %s', JSON.stringify(postData));
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding POST to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
-
+  
   private async postContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding POST to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
-
-  private async postGatewayStation(req: Request, res: Response, next: NextFunction): Promise<any> {
+  
+  private async postGatewayStation(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<any> {
     const method = Logger.methodName();
-
+    const results: any[] = [];
+  
     try {
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const aggs = config.Aggregators.aggregators_ip_mac;
+  
+      for (const agg of aggs) {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+  
+        try {
+          logger.info(method, 'Forwarding POST to: %s', fullUrl);
+          const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+          results.push({
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data
+          });
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+        logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+
+          results.push({
+            ip: agg.ip,
+            success: false,
+            error: result
+          });
+        }
+      }
+  
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+  
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
+  
+  
 
   private async postHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().requestDescriptor(crud.operation, postData);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding POST to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+
   private async updateContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
-    try {
-      const putData = req.body;
-      const crud = {
-        ...res.locals.crud,
-        data: { id: req.params.id, ...req.body },
-      } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-  private async updateBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-
-    try {
-      const putData = req.body;
-      const { contactId, beamId } = req.params;
-
-      const crud = {
-        ...res.locals.crud,
-        data: { contactId, beamId },
-      } as CrudData;
-
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
-    }
-  }
-  private async updateGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-
+  
     try {
       const id = decodeURIComponent(req.params.id);
       const putData = req.body;
+  
       const crud = {
         ...res.locals.crud,
-        data: { id, ...req.body },
+        data: { id, ...putData },
       } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
-
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+
+  private async updateBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+  
+    try {
+      const { contactId, beamId } = req.params;
+      const putData = req.body;
+  
+      const crud = {
+        ...res.locals.crud,
+        data: { contactId, beamId, ...putData },
+      } as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
+    }
+  }  
+
+  private async updateGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+  
+    try {
+      const id = decodeURIComponent(req.params.id);
+      const putData = req.body;
+  
+      // Construct CRUD with ID injected into data
+      const crud = {
+        ...res.locals.crud,
+        data: { id, ...putData },
+      } as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
+    }
+  }
+  
 
   private async updateSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const putData = req.body;
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
-
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
-  }
+  }  
 
   private async updateOperational(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
       const putData = req.body;
       const crud = res.locals.crud as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().updateDescriptor(crud.operation, putData);
-
-      logger.info(method, 'Result %s', JSON.stringify(result));
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
 
   private async deleteContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+  
     try {
-      const crud = {
-        ...res.locals.crud,
-        data: { id: req.params.id },
-      } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().deleteDescOperationId(crud.operation, crud.data.id);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      const crud = res.locals.crud as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+
   private async deleteBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();
-
+  
     try {
-      const { contactId, beamId } = req.params;
-
-      const crud = {
-        ...res.locals.crud,
-        data: { contactId, beamId },
-      } as CrudData;
-
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().deleteDescOperationId(crud.operation, crud.data);
-
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      const crud = res.locals.crud as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+  
   private async deleteGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
-
+  
     try {
-      const id = decodeURIComponent(req.params.id);
-      const crud = {
-        ...res.locals.crud,
-        data: { id, ...req.body },
-      } as CrudData;
-      logger.info('value of crud', JSON.stringify(crud));
-      const result = await BpmsManager.getInstance().deleteOperation(crud.operation);
-      BpmsManager.getInstance().handleResult(method, res, result);
-    } catch (error) {
-      this.defaultError(logger, method, res, error);
+      const crud = res.locals.crud as CrudData;
+  
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      const fullUrl = this.buildFullUrl(req);
+      logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
+  
+      const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
+      this.handleExternalResponse(method, res, forwardedResponse.data);
+  
+    } catch (error: any) {
+      this.handleExternalError(method, res, error);
     }
   }
+  
 
   private async deleteLogFile(req: Request, res: Response, next: NextFunction): Promise<void> {
     const method = Logger.methodName();

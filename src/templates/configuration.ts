@@ -21,3 +21,15 @@ export type Configuration = Readonly<{
   secrets: Secrets;
   endpoints: Endpoints;
 }>;
+
+export type Aggregators = Readonly<{
+  agent: Readonly<{
+    ip: string;
+  }>;
+  gateway_id: string;
+  aggregators_ip_mac: ReadonlyArray<Readonly<{
+    id: string;
+    ip: string;
+    mac: string;
+  }>>;
+}>;

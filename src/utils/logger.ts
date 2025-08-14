@@ -127,7 +127,9 @@ export class Logger {
       this.logTrace(level, method, ...args);
     } else {
       const message = args.shift() || '';
-      logger.log(level, `[${this.moduleName}] (${method}) ${message}`, ...args);
+      //logger.log(level, `[${this.moduleName}] (${method}) ${message}`, ...args);
+      logger.log(level, `[${this.moduleName}] [${method}] ${message}`, ...args);
+
     }
   }
 

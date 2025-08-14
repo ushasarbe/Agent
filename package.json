@@ -112,6 +112,7 @@
     "ajv-merge-patch": "^5.0.1",
     "app-root-path": "^3.1.0",
     "async": "^3.2.6",
+    "axios": "^1.11.0",
     "body-parser": "^1.20.3",
     "buffer-equal-constant-time": "^1.0.1",
     "commander": "^13.1.0",
