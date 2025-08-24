@@ -4,9 +4,6 @@ import { BaseAPIRoute, CrudData } from '#baseRoutes/baseAPIRoute';
 import { config } from '#utils/config';
 import { Logger } from '#utils/logger';
 const logger = new Logger(__filename);
-import httpStatus, { ReasonPhrases } from 'http-status-codes';
-import path from 'path';
-import fs from 'fs';
 
 /**
  *
@@ -607,41 +604,6 @@ export class Config extends BaseAPIRoute {
      */
     router.delete('/gateway/:id', Config.crud.extractCrud(), (req, res, next) => this.deleteGateway(req, res, next));
 
-    /**
-     * @openapi
-     *
-     *  /api/v1/config/logs/{filename}:
-     *    delete:
-     *      summary: Delete a log file
-     *      description: |
-     *        - ICD: 3.2.1.9.9
-     *        - API: Log Config
-     *        - Status: No known issues
-     *      tags:
-     *        - Delete (v1)
-     *      requestBody:
-     *        description: log file to be deleted
-     *        required: true
-     *        content:
-     *          application/json:
-     *            schema:
-     *              type: object
-     *
-     *              required:
-     *                - Filename
-     *      responses:
-     *        200:
-     *          description: Successfully deleted a log file
-     *          content:
-     *            application/json:
-     *              schema:
-     *                type: object
-     *                properties:
-     *                  data:
-     *                    type: object
-     *                    description: The deleted logfile
-     */
-    router.delete('/logs/:filename', Config.crud.extractCrud(), (req, res, next) => this.deleteLogFile(req, res, next));
     return router;
   }
 
@@ -676,59 +638,90 @@ export class Config extends BaseAPIRoute {
     const path = `${req.baseUrl}${req.url}`.replace(/\/{2,}/g, "/");
     return `${baseTarget}${path}`;
   }
-  
-  private handleExternalResponse(method: string, res: Response, result: any): void {
-    logger.info(method, 'Response received from external server: %s', JSON.stringify(result));
-    //BpmsManager.getInstance().handleResult(method, res, result);
-  }
-  
-  private handleExternalError(method: string, res: Response, error: any): void {
-    const status = error.response?.status;
-    const result = error.response?.data || { error: 'Unknown error from external server.' };
-  
-    logger.error(method, 'Error status: %s', status || 'No status');
-    logger.error(method, 'Error body: %s', JSON.stringify(result));
-  
-    //BpmsManager.getInstance().handleResult(method, res, result);
-    this.defaultError(logger, method, res, error);
-  }
 
   private async postTle(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
-  
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding POST to: %s', fullUrl);
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding POST to: %s', fullUrl);
+          const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
   
-      const forwardedResponse = await this.forwardRequest(fullUrl, postData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
   
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
   
   private async postContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac; // Assuming similar structure as in postGatewayStation
   
     try {
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding POST to: %s', fullUrl);
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding POST to: %s', fullUrl);
+          const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
   
-      const forwardedResponse = await this.forwardRequest(fullUrl, postData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
   
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
   
@@ -738,271 +731,408 @@ export class Config extends BaseAPIRoute {
     next: NextFunction
   ): Promise<any> {
     const method = Logger.methodName();
-    const results: any[] = [];
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
       const postData = req.body;
       const crud = res.locals.crud as CrudData;
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const aggs = config.Aggregators.aggregators_ip_mac;
-  
-      for (const agg of aggs) {
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
         const fullUrl = this.buildFullUrl(req, agg.ip);
-  
         try {
           logger.info(method, 'Forwarding POST to: %s', fullUrl);
           const forwardedResponse = await this.forwardRequest(fullUrl, postData);
-          results.push({
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
             ip: agg.ip,
             success: true,
-            data: forwardedResponse.data
-          });
+            data: forwardedResponse.data,
+          };
         } catch (err: any) {
           const result = err.response?.data || { error: 'Unknown error from external server.' };
-        logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
-
-          results.push({
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
             ip: agg.ip,
             success: false,
-            error: result
-          });
+            error: result,
+          };
         }
-      }
+      });
+  
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
   
       // Send one final response after all are processed
       res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
+    }
+  }
+
+  private async postHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
+    try {
+      const postData = req.body;
+      const crud = res.locals.crud as CrudData;
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      // TODO: use respective aggregator IP of the beam
+      const agg = aggs[0];
+      const fullUrl = this.buildFullUrl(req, agg.ip);
+  
+      try {
+        logger.info(method, 'Forwarding POST to: %s', fullUrl);
+        const forwardedResponse = await this.forwardRequest(fullUrl, postData);
+        logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+        res.status(200).json({
+          ip: agg.ip,
+          success: true,
+          data: forwardedResponse.data,
+        });
+      } catch (err: any) {
+        const result = err.response?.data || { error: 'Unknown error from external server.' };
+        logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+        res.status(500).json({
+          ip: agg.ip,
+          success: false,
+          error: result,
+        });
+      }
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
+    }
+  }
+
+  private async updateContact(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac; // Assuming similar structure as in postContact
+  
+    try {
+      const putData = req.body;
+      const crud = res.locals.crud as CrudData;
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+          const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
+  
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
+  
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
+    }
+  }
+
+  private async updateBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
+  
+    try {
+      const putData = req.body;
+  
+      //TODO: Use a specific aggregator IP of the beam 
+      const agg = aggs[0];
+      const fullUrl = this.buildFullUrl(req, agg.ip);
+  
+      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+  
+      try {
+        const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+        logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+        res.status(200).json({
+          ip: agg.ip,
+          success: true,
+          data: forwardedResponse.data,
+        });
+      } catch (err: any) {
+        const result = err.response?.data || { error: 'Unknown error from external server.' };
+        logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+        res.status(500).json({
+          ip: agg.ip,
+          success: false,
+          error: result,
+        });
+      }
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
+    }
+  }
+
+  private async updateGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
+    const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
+  
+    try {
+      const putData = req.body;
+      const crud = res.locals.crud as CrudData;
+      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
+  
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+          const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
+  
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
+  
+      // Send one final response after all are processed
+      res.status(200).json({ results });
     } catch (outerErr: any) {
       logger.error(method, 'Unexpected error: %o', outerErr);
       res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
   
-  
-
-  private async postHandoverTrigger(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-  
-    try {
-      const postData = req.body;
-      const crud = res.locals.crud as CrudData;
-      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
-
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding POST to: %s', fullUrl);
-  
-      const forwardedResponse = await this.forwardRequest(fullUrl, postData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
-  
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
-    }
-  }
-
-  private async updateContact(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-  
-    try {
-      const id = decodeURIComponent(req.params.id);
-      const putData = req.body;
-  
-      const crud = {
-        ...res.locals.crud,
-        data: { id, ...putData },
-      } as CrudData;
-  
-      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
-  
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
-  
-      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
-  
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
-    }
-  }
-
-  private async updateBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-  
-    try {
-      const { contactId, beamId } = req.params;
-      const putData = req.body;
-  
-      const crud = {
-        ...res.locals.crud,
-        data: { contactId, beamId, ...putData },
-      } as CrudData;
-  
-      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
-  
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
-  
-      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
-  
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
-    }
-  }  
-
-  private async updateGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
-    const method = Logger.methodName();
-  
-    try {
-      const id = decodeURIComponent(req.params.id);
-      const putData = req.body;
-  
-      // Construct CRUD with ID injected into data
-      const crud = {
-        ...res.locals.crud,
-        data: { id, ...putData },
-      } as CrudData;
-  
-      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
-  
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
-  
-      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
-  
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
-    }
-  }
-  
 
   private async updateSystem(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
       const putData = req.body;
       const crud = res.locals.crud as CrudData;
-  
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+          const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
   
-      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
   
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
-  }  
+  } 
 
   private async updateOperational(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
       const putData = req.body;
       const crud = res.locals.crud as CrudData;
-  
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding PUT to: %s', fullUrl);
+          const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
+          logger.info(method, `Success forwarding to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
   
-      const forwardedResponse = await this.forwardPutRequest(fullUrl, putData);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
   
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
 
   private async deleteContact(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
       const crud = res.locals.crud as CrudData;
-  
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
+          const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
+          logger.info(method, `Success forwarding DELETE to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding DELETE to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
+      });
   
-      const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
   
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
 
-  private async deleteBeam(req: Request, res: Response, next: NextFunction): Promise<void> {
+  private async deleteBeam(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
-      const crud = res.locals.crud as CrudData;
+      // Use a specific aggregator IP of the beam
+      const agg = aggs[0];
+      const fullUrl = this.buildFullUrl(req, agg.ip);
   
-      logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
-  
-      const fullUrl = this.buildFullUrl(req);
       logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
   
-      const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
-  
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
+      try {
+        const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
+        logger.info(method, `Success forwarding DELETE to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+        res.status(200).json({
+          ip: agg.ip,
+          success: true,
+          data: forwardedResponse.data,
+        });
+      } catch (err: any) {
+        const result = err.response?.data || { error: 'Unknown error from external server.' };
+        logger.error(method, `Error forwarding DELETE to ${agg.ip}: %s`, JSON.stringify(result));
+        res.status(500).json({
+          ip: agg.ip,
+          success: false,
+          error: result,
+        });
+      }
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
   
   private async deleteGateway(req: Request, res: Response, next: NextFunction): Promise<any> {
     const method = Logger.methodName();
+    const aggs = config.Aggregators.aggregators_ip_mac;
   
     try {
       const crud = res.locals.crud as CrudData;
-  
       logger.info(method, 'Received CRUD info: %s', JSON.stringify(crud));
   
-      const fullUrl = this.buildFullUrl(req);
-      logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
-  
-      const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
-      this.handleExternalResponse(method, res, forwardedResponse.data);
-  
-    } catch (error: any) {
-      this.handleExternalError(method, res, error);
-    }
-  }
-  
-
-  private async deleteLogFile(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const method = Logger.methodName();
-    const logDirectory = '/home/bpms/logs';
-    const filename = req.params.filename;
-    const filePath = path.join(logDirectory, filename);
-
-    try {
-      if (!filename || filename.includes('..')) {
-        logger.error(`${method}: Invalid file request`);
-        res.status(httpStatus.BAD_REQUEST).json({ message: 'Invalid file request' });
-        return;
-      }
-
-      if (!fs.existsSync(filePath)) {
-        logger.error(`${method}: File not found - ${filename}`);
-        res.status(httpStatus.NOT_FOUND).json({ message: 'File not found' });
-        return;
-      }
-
-      fs.unlinkSync(filePath);
-      logger.info(`${method}: File deleted successfully - ${filename}`);
-      res.status(httpStatus.OK).json({ message: `File '${filename}' deleted successfully` });
-    } catch (error) {
-      logger.error(`${method}: Unexpected error - ${error instanceof Error ? error.message : 'Unknown error'}`);
-      res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
-        message: ReasonPhrases.INTERNAL_SERVER_ERROR,
-        error: error instanceof Error ? error.message : 'Unknown error',
+      // Build an array of promises for parallel execution
+      const requests = aggs.map(async (agg) => {
+        const fullUrl = this.buildFullUrl(req, agg.ip);
+        try {
+          logger.info(method, 'Forwarding DELETE to: %s', fullUrl);
+          const forwardedResponse = await this.forwardDeleteRequest(fullUrl);
+          logger.info(method, `Success forwarding DELETE to ${agg.ip}: %s`, JSON.stringify(forwardedResponse.data));
+          return {
+            ip: agg.ip,
+            success: true,
+            data: forwardedResponse.data,
+          };
+        } catch (err: any) {
+          const result = err.response?.data || { error: 'Unknown error from external server.' };
+          logger.error(method, `Error forwarding DELETE to ${agg.ip}: %s`, JSON.stringify(result));
+          return {
+            ip: agg.ip,
+            success: false,
+            error: result,
+          };
+        }
       });
+  
+      // Execute all requests in parallel
+      const results = await Promise.all(requests);
+  
+      // Send one final response after all are processed
+      res.status(200).json({ results });
+    } catch (outerErr: any) {
+      logger.error(method, 'Unexpected error: %o', outerErr);
+      res.status(500).json({ error: outerErr.message || 'Unexpected error' });
     }
   }
 }
