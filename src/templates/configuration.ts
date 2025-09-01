@@ -22,14 +22,37 @@ export type Configuration = Readonly<{
   endpoints: Endpoints;
 }>;
 
-export type Aggregators = Readonly<{
-  agent: Readonly<{
+export type Aggregators = {
+  agent: {
     ip: string;
-  }>;
+  };
   gateway_id: string;
-  aggregators_ip_mac: ReadonlyArray<Readonly<{
+  aggregators_ip_mac: Array<{
     id: string;
     ip: string;
     mac: string;
-  }>>;
-}>;
+  }>;
+};
+
+
+export type InterfaceStatus = {
+  interface_id: string;
+  available?: boolean;
+  connected?: boolean;
+  synchronized?: boolean;
+};
+
+export type SystemCapabilities = {
+  aggregator_index?: number;
+  agent_software_version?: string;
+  agent_mac_address?: string;
+  qvt_port?: number;
+  num_qv_channels?: number;
+  container_bandwidths?: number[];
+  container_multiplexing?: boolean;
+  aggregator_hardware_type?: string[];
+  aggregator_mac_addresses?: string[];
+  aggregator_software_versions?: string[];
+  aggregator_firmware_versions?: string[];
+  interface_status?: InterfaceStatus[];
+};

@@ -22,7 +22,8 @@
       "#logic/*": [ "logic/*" ],
       "#middleware/*": [ "middleware/*" ],
       "#templates/*": [ "templates/*" ],
-      "#utils/*": [ "utils/*" ]
+      "#utils/*": [ "utils/*" ],
+      "#services/*": [ "services/*" ]
     },
 
     "noImplicitAny": false,

@@ -1,7 +1,10 @@
 import { Random, RandomType } from '#libs/random';
 
-import { Secrets, Endpoints ,Aggregators } from '#templates/configuration';
+import { Secrets, Endpoints ,Aggregators ,SystemCapabilities} from '#templates/configuration';
 import { environment } from '#utils/environment';
+import fs from 'fs-extra';
+import { Logger } from '#utils/logger';
+const logger = new Logger(__filename);
 
 type TokenSecret = string | Buffer;
 
@@ -13,7 +16,8 @@ interface TokenSecrets {
 class Config {
   public readonly secrets: TokenSecrets;
   public readonly endpoints: Endpoints;
-  public readonly Aggregators: Aggregators;
+  public Aggregators: Aggregators;
+  public systemCapability: SystemCapabilities = {} as SystemCapabilities;
 
   constructor() {
     const configData = environment.config;
@@ -37,6 +41,23 @@ class Config {
       Random.generate(RandomType.RandomString, 64); // INFO Failsafe
 
     return { auth, secret };
+  }
+
+    saveAggregatorsToFile() {
+    try {
+      fs.writeFileSync(environment.agentConfigFile, JSON.stringify(this.Aggregators, null, 2));
+      logger.info("Agent config saved successfully %s ", environment.agentConfigFile);
+    } catch (err) {
+      logger.error("Failed to save agent config:", err);
+    }
+  }
+
+  storeCapabilities(caps: SystemCapabilities) {
+    this.systemCapability = caps;
+    logger.info("Stored latest SystemCapabilities snapshot.");
+  }
+  getCapabilities(): SystemCapabilities {
+    return this.systemCapability;
   }
 }
 
